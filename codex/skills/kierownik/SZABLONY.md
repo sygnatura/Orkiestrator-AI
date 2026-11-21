@@ -159,7 +159,7 @@ Cel: <1 zdanie z PROJEKT.md>
 Etap: E2 — <nazwa>: <obserwowalny cel etapu>
 Tryb etapu: pełny | zwarty — <powód, np. „12 zadań, jeden moduł, bez decyzji projektowych”>
 Ostatni zweryfikowany: <sha scalenia> (<co potwierdzono>)
-W toku: T-007 | W TOKU | kier-wykonawca (<klasa>) | task/T-007-import
+W toku: T-007 | W TOKU | kier-wykonawca (<klasa>) | task/T-007-import | wynik: <worktree albo plik wyniku CLI>
         przydział rec.: autor sonnet/Anthropic, ryzyko NISKIE → MOCNY, inna rodzina → codex-cli <model>
 Blokady: brak
 Następny krok: <konkretnie: zadanie, wykonawca, czynność>

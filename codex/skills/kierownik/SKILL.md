@@ -108,7 +108,9 @@ Read the rules, PROJEKT, the TODO header and current stage, and the active task 
 Compare with Git and evidence. Never repeat an order whose outcome is unknown: check the result place its W TOKU
 line names (run_agent.py result file, worktree); no session of it here and no new commits don't prove it ended.
 Claude worktrees and local commits may exist on another machine; their absence here doesn't prove lost work. W TOKU
-with a finished commit → acceptance/review. Unfinished → the same branch/directory, or a safe recreation from the recorded version, without
+whose fate is unknown or that may still run → don't touch its directory/worktree, send no duplicate, note it in
+„Blokady”, work on other tasks. Ended (its report in the result place) or confirmed dead: a finished commit →
+acceptance/review; unfinished → the same branch/directory, or a safe recreation from the recorded version, without
 deleting unsaved work. DO SPRAWDZENIA → the missing review or integration. GOTOWE with evidence → next task.
 Explain facts yourself or through an analysis; ask only about a missing decision or an unavailable artefact.
 
