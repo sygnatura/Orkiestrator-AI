@@ -79,6 +79,9 @@ class MiernikTest(unittest.TestCase):
         (r / ".kierownik" / "log").mkdir(parents=True)
         for n in ("T-1.log", "T-1-main.log", "T-2-lint.log", "notatka.txt"):
             (r / ".kierownik" / "log" / n).write_text("x", encoding="utf-8")
+        # katalog i zerwane dowiązanie z końcówką .log nie są plikami logów
+        (r / ".kierownik" / "log" / "katalog.log").mkdir()
+        (r / ".kierownik" / "log" / "zerwany-main.log").symlink_to("brak-celu")
 
     @classmethod
     def tearDownClass(cls):
@@ -210,6 +213,76 @@ Uwaga: bez recenzji innej rodziny poza listą.
         # rundy: T-050 = max(1, 2) = 2, T-051 = 1; tokeny T-050 = 10k + 5k
         self.assertEqual(d["RUNDY"], "0: 0, 1: 1, 2: 1, ≥3: 0, bez danych: 0 (zadań 2)")
         self.assertEqual(d["TOKENY"], "15k (w 1 z 2 zadań; wpisy bez ID: 4k w 1)")
+
+
+def repo_z(todo, done=None):
+    """Tymczasowe repo z docs/TODO.md (i opcjonalnie docs/DONE.md) w HEAD; zwraca (TemporaryDirectory, ścieżka)."""
+    t = tempfile.TemporaryDirectory()
+    r = Path(t.name)
+    run("git", "init", "-q", cwd=r)
+    (r / "docs").mkdir()
+    (r / "docs" / "TODO.md").write_text(todo, encoding="utf-8")
+    if done is not None:
+        (r / "docs" / "DONE.md").write_text(done, encoding="utf-8")
+    run("git", "add", "-A", cwd=r)
+    run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x", cwd=r)
+    return t, r
+
+
+class MiernikWpisyTest(unittest.TestCase):
+    """Rozpoznawanie wpisów: znaczniki list `-`, `*`, `1.` i kontynuacja po pustej linii."""
+
+    def m(self, todo, done=None):
+        t, r = repo_z(todo, done)
+        with t:
+            p = run(sys.executable, str(MIERNIK), str(r))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return parse(p.stdout)
+
+    def zadania(self, n, bez_id=0):
+        return "%d unikalnych ID we wpisach (TODO.md „Zrobione” + docs/DONE.md), wpisów bez ID: %d" % (n, bez_id)
+
+    def test_lista_myslnik(self):
+        d = self.m("## Zrobione\n- T-001 | 2 rundy | 10k\n")
+        self.assertEqual(d["ZROBIONE"], "1 wpisów, średnio 1.0 linii, najdłuższy 1")
+        self.assertEqual(d["ZADANIA"], self.zadania(1))
+
+    def test_lista_gwiazdka(self):
+        d = self.m("## Zrobione\n* T-001 | 2 rundy | 10k\n  bez recenzji innej rodziny — limit\n")
+        self.assertEqual(d["ZROBIONE"], "1 wpisów, średnio 2.0 linii, najdłuższy 2")
+        self.assertEqual(d["ZADANIA"], self.zadania(1))
+        self.assertEqual(d["BEZ_RECENZJI_INNEJ_RODZINY"], "wystąpień 1, zadań 1, poza wpisem z ID 0")
+        self.assertEqual(d["RUNDY"], "0: 0, 1: 0, 2: 1, ≥3: 0, bez danych: 0 (zadań 1)")
+        self.assertEqual(d["TOKENY"], "10k (w 1 z 1 zadań; wpisy bez ID: brak)")
+
+    def test_lista_numerowana(self):
+        d = self.m("## Zrobione\n1. T-001 | 2 rundy | 10k\n2. T-002 | 1 runda\n",
+                   "# Zrobione\n10. T-003 | 5k\n")
+        self.assertEqual(d["ZROBIONE"], "2 wpisów, średnio 1.0 linii, najdłuższy 1")
+        self.assertEqual(d["ZADANIA"], self.zadania(3))
+        self.assertEqual(d["RUNDY"], "0: 0, 1: 1, 2: 1, ≥3: 0, bez danych: 1 (zadań 3)")
+        self.assertEqual(d["TOKENY"], "15k (w 2 z 3 zadań; wpisy bez ID: brak)")
+
+    def test_wcieta_kontynuacja_po_pustej_linii(self):
+        d = self.m("## Zrobione\n- T-001 | wynik\n\n  2 rundy | 10k\n")
+        self.assertEqual(d["ZROBIONE"], "1 wpisów, średnio 2.0 linii, najdłuższy 2")
+        self.assertEqual(d["RUNDY"], "0: 0, 1: 0, 2: 1, ≥3: 0, bez danych: 0 (zadań 1)")
+        self.assertEqual(d["TOKENY"], "10k (w 1 z 1 zadań; wpisy bez ID: brak)")
+
+    def test_naglowek_i_tekst_bez_wciecia_koncza_wpis(self):
+        # po pustej linii tekst bez wcięcia nie należy do T-001; nagłówek kończy T-002
+        d = self.m("## Zrobione\n- T-001 | wynik\n\nUwaga 2 rundy 10k\n  3 rundy\n- T-002\n## Inne\n  5k\n")
+        self.assertEqual(d["ZROBIONE"], "2 wpisów, średnio 1.0 linii, najdłuższy 1")
+        self.assertEqual(d["RUNDY"], "0: 0, 1: 0, 2: 0, ≥3: 0, bez danych: 2 (zadań 2)")
+        self.assertEqual(d["TOKENY"], "brak (w 0 z 2 zadań; wpisy bez ID: brak)")
+
+    def test_wcieta_lista_pod_akapitem_i_kryteria_we_wpisie(self):
+        # wcięte pozycje pod akapitem to osobne wpisy; numerowane kryteria wcięte pod wpisem to jego kontynuacja
+        d = self.m("## Zrobione\n", "W toku:\n  * CDI-1 | 1 runda\n    10k\n  * CDI-2 | 2 rundy\n"
+                   "- T-005 | GOTOWE\n  1. kryterium 3 rundy\n  2. kryterium 20k\n")
+        self.assertEqual(d["ZADANIA"], self.zadania(3))
+        self.assertEqual(d["RUNDY"], "0: 0, 1: 1, 2: 1, ≥3: 1, bez danych: 0 (zadań 3)")
+        self.assertEqual(d["TOKENY"], "30k (w 2 z 3 zadań; wpisy bez ID: brak)")
 
 
 if __name__ == "__main__":

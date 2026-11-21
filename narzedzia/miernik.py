@@ -28,14 +28,24 @@ def show(repo, path):
     return out if code == 0 else None
 
 
+ITEM_RE = re.compile(r"([ \t]*)(?:[-*+]|\d+[.)])[ \t]")
+
+
 def entries(text):
-    """Wpis = pozycja listy (linia od `- `) z wierszami kontynuacji (wcięte, niepuste). Lista list linii."""
-    res, cur = [], None
+    """Wpis = pozycja listy (`- `, `* `, `+ `, `1. `) z wierszami kontynuacji. Lista niepustych linii wpisu.
+
+    Kontynuacja = linia wcięta głębiej niż znacznik wpisu, także po pustej linii; pozycja z wcięciem nie
+    większym niż bieżący wpis zaczyna nowy wpis; tekst bez wcięcia lub nagłówek kończy wpis.
+    """
+    res, cur, ind = [], None, 0
     for line in text.splitlines():
-        if line.startswith("- "):
-            cur = [line]
+        if not line.strip():
+            continue
+        lead = len(line) - len(line.lstrip(" \t"))
+        if ITEM_RE.match(line) and (cur is None or lead <= ind):
+            cur, ind = [line], lead
             res.append(cur)
-        elif cur is not None and line.startswith((" ", "\t")) and line.strip():
+        elif cur is not None and lead > ind:
             cur.append(line)
         else:
             cur = None
@@ -168,7 +178,7 @@ def main(argv):
 
     logdir = repo / ".kierownik" / "log"
     if logdir.is_dir():
-        logs = [p.name for p in logdir.glob("*.log")]
+        logs = [p.name for p in logdir.glob("*.log") if p.is_file()]
         print("LOGI: %d, w tym main: %d" % (len(logs), sum(1 for x in logs if "-main" in x)))
     else:
         print("LOGI: brak")
