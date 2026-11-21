@@ -1,4 +1,4 @@
-# SZABLONY v12 — wspólny stan projektu i reguły Codex
+# SZABLONY — wspólny stan projektu i reguły Codex
 
 Czytaj przy tworzeniu/naprawie plików, nie w każdym wznowieniu.
 Wzory PROJEKT/TODO/karty pochodzą z Claude v10. Nie nadpisuj działających

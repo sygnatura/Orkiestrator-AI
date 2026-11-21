@@ -214,4 +214,3 @@ jego odnowieniu. Po powrocie wystarczy `/kierownik`.
 | `kierownik/SZABLONY.md` | Wzory plików projektu + zasady AGENTS.md/CLAUDE.md wg OpenAI i Anthropic (po polsku) |
 | `agents/kier-*.md` | Definicje subagentów: analityk, wykonawca, recenzent, architekt |
 | `ANALIZA.md` | Dlaczego tak; lekcje z poprzednich wersji; źródła |
-| `archiwum/` | Wersje v6, SDD, v7 |

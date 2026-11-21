@@ -87,6 +87,20 @@ class SharedFilesTest(unittest.TestCase):
             for rule in SAME_RULES:
                 self.assertIn(rule, text, skill.relative_to(REPO))
 
+    def test_installed_files_name_no_version_but_the_current_one(self):
+        def headline(path: Path) -> str:
+            lines = read(path).splitlines()
+            if lines and lines[0] == '---':  # YAML frontmatter of skills and agents
+                lines = lines[lines.index('---', 1) + 1:]
+            return next((line for line in lines if line.strip() and not line.startswith('#!')), '')
+
+        current = re.search(r'\bv\d+\b', headline(CLAUDE / 'SKILL.md')).group()
+        files = [*CLAUDE.rglob('*'), *(REPO / 'claude' / 'agents').glob('*.md'), *CODEX.rglob('*')]
+        stale = [f'{path.relative_to(REPO).as_posix()}: {headline(path)}' for path in sorted(files)
+                 if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc'
+                 and set(re.findall(r'\bv\d+\b', headline(path))) - {current}]
+        self.assertEqual(stale, [], f'wersje inne niż {current}')
+
     def test_skill_stays_short(self):
         for skill in (CLAUDE / 'SKILL.md', CODEX / 'SKILL.md'):
             self.assertLessEqual(len(read(skill).splitlines()), SKILL_LIMIT, str(skill.relative_to(REPO)))

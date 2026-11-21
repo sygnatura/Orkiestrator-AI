@@ -27,7 +27,7 @@ Zestaw ma być w pełni zgodny z mechaniką Claude Code i nie może być przypis
 | Kierownik „ustawia effort” subagentowi, którego ustawić nie może | Założenie, że effort jest parametrem wywołania | (v10) Effort tylko we frontmatter agentów; przy wywołaniu zmienia się wyłącznie klasę modelu. (v13) Claude Code ≥ 2.1.292 przyjmuje `effort` przy wywołaniu — kierownik go podaje (decyzja 14) |
 
 
-## 3. Kluczowe decyzje (v8–v10)
+## 3. Kluczowe decyzje (v8–v13)
 
 1. **Skill zamiast promptu.** `disable-model-invocation: true` sprawia, że opis skilla nie trafia
    do kontekstu innych sesji, a treść ładuje się tylko po `/kierownik`. Pliki pomocnicze
@@ -39,7 +39,7 @@ Zestaw ma być w pełni zgodny z mechaniką Claude Code i nie może być przypis
 3. **Claude Max jako główny zespół.** Przy dużym zapasie limitów Claude cała pętla działa na subagentach
    Claude Code z klasą modelu dobraną do roli: analityk STANDARDOWY (trywialne pytania → SZYBKI),
    wykonawca STANDARDOWY/MOCNY, recenzent MOCNY/NAJMOCNIEJSZY, architekt NAJMOCNIEJSZY, kierownik MOCNY
-   (mapowanie klas na aliasy Claude Code: kierownik/ZESPOL.md). Subagenci są zdefiniowani w
+   (mapowanie klas na aliasy Claude Code: rejestr `~/.kierownik/ZESPOL.md`). Subagenci są zdefiniowani w
    `agents/kier-*.md` (model, effort, narzędzia, worktree), więc zlecenia są krótkie, a zasady ról nie
    rozjeżdżają się między sesjami.
 4. **Niezależność weryfikacji w jednej rodzinie**: recenzent to model klasy wyżej niż autor
@@ -183,7 +183,8 @@ Zestaw ma być w pełni zgodny z mechaniką Claude Code i nie może być przypis
    - **Mechanika gita w skrypcie `scripts/kier.py`** (wspólny, bajtowo identyczny w obu pakietach). Anthropic
      zaleca, żeby przewidywalne kroki wykonywał kod, a model podejmował decyzje; skrypt skilla działa bez
      wczytywania do kontekstu. `env`, `worktree`, `ro-check`, `merge`, `cleanup`, `fix-round`, `sync`, `test`
-     zastąpiły ~60 linii poleceń w SKILL.md (443 → ~375 linii) i są pokryte testami (`tests/test_kier.py`).
+     zastąpiły ~60 linii poleceń w SKILL.md (początkowo 443 → ~375 linii; obecnie 390) i są pokryte testami
+     (`tests/test_kier.py`).
      Czerwone testy po scaleniu: lokalne, niewypchnięte scalenie jest cofane (`reset --keep`) zamiast
      `revert -m 1` — bez rewertów w historii i bez „rewertu rewertu” przy ponownym scaleniu; rewert z v12
      w historii `merge` przywraca sam.

@@ -1,8 +1,8 @@
 # Kierownik v13 dla Codex
 
-Odpowiednik **kierownika v10 z gałęzi
-`claude/eloquent-meitner-98b5px`**, commit
-[`c45c525`](https://github.com/sygnatura/Orkiestrator-AI/commit/c45c525445034b7859f66dda158e2226489db4b2).
+Odpowiednik [kierownika dla Claude Code](../claude/README.md) w tej samej wersji. Port powstał
+z wersji v10 (gałąź `claude/eloquent-meitner-98b5px`, commit
+[`c45c525`](https://github.com/sygnatura/Orkiestrator-AI/commit/c45c525445034b7859f66dda158e2226489db4b2)).
 Zastępuje wcześniejszy port v6/SDD w tym folderze. Od v12 zespół obejmuje wielu
 dostawców: wspólny rejestr runnerów `~/.kierownik/ZESPOL.md` (ten sam co dla kierownika
 w Claude Code) mówi, kto i jakim modelem może wykonać rolę, a limit u jednego dostawcy
@@ -102,7 +102,7 @@ Konkretnych modeli nie pinujemy. Rejestr `~/.kierownik/ZESPOL.md` (wzór:
 [URUCHAMIANIE_CLI.md](skills/kierownik/URUCHAMIANIE_CLI.md)) mapuje klasy na modele
 każdej Twojej subskrypcji, z priorytetem i stanem limitu. TOML ról początkowo
 dziedziczy model; po rozpoznaniu można ustawić `model` i obsługiwany effort.
-Każde zadanie recenzuje najpierw inna rodzina niż autor (Claude CLI, `agy`); gdy żadna nie jest dostępna, wyjątek v10 dopuszcza tę samą klasę/model
+Każde zadanie recenzuje najpierw inna rodzina niż autor (Claude CLI, `agy`); gdy żadna nie jest dostępna, wyjątek dopuszcza tę samą klasę/model
 w świeżym kontekście z własnymi testami kierownika i zapisem odstępstwa.
 Wykonawca pracuje domyślnie w klasie MOCNY; STANDARDOWY tylko przy prostych zadaniach (ryzyko NISKIE, typowa
 trudność). `agy` bez sandboxa kierownik uruchamia dopiero po Twojej zgodzie zapisanej w rejestrze
@@ -148,8 +148,9 @@ ustawienia; nowe role są wzorcami z modelami dziedziczonymi. Kierownik sprawdza
 zgodność rejestru z faktycznie działającą konfiguracją, nie z samą tabelą.
 
 Jeśli instalowałeś pierwszy port, zaktualizuj `kierownik` z `--upgrade`.
-Starszego osobnego `$architekt` installer nie usuwa; v10 korzysta z roli
-`kier-architekt`, a nie z tamtego skilla.
+Starszy osobny skill `$architekt` z pierwszego portu usuwa wspólny instalator z katalogu głównego
+(`python3 install.py`, z kopią zapasową; instalacje projektowe przez `--project <katalog>`), nie
+`codex/install.py`. Kierownik korzysta z roli `kier-architekt`, a nie z tamtego skilla.
 
 ## Skróty i sprawdzenie
 
@@ -164,3 +165,4 @@ python3 -B -m unittest discover -s tests -v
 [VALIDATION.md](docs/VALIDATION.md) rozróżnia wykonane testy adaptera i konfiguracji
 od niewykonanego pilota z modelem. [ANALIZA.md](docs/ANALIZA.md) wyjaśnia różnice
 architektury; [SOURCE.json](docs/SOURCE.json) wskazuje dokładne źródła v10.
+VALIDATION.md i SOURCE.json to zapis historyczny portu v10.

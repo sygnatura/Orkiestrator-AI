@@ -1,4 +1,4 @@
-# Resuming the v12 lead — Claude ↔ Codex
+# Resuming the lead — Claude ↔ Codex
 
 ## Shared sources
 
