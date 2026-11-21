@@ -581,6 +581,8 @@ class ReviewFindingsTest(Fixture):
         code, output = self.kier('merge', 'T-012', '--push')
         self.assertEqual(code, 1, output)
         self.assertIn('STASH', output)
+        self.assertIn('ZMIENIONE: f.txt', output)
+        self.assertIn('testy albo równoległa edycja', output)
         self.assertEqual(self.git('rev-parse', 'HEAD'), before)
         self.assertEqual(self.git('rev-parse', 'origin/main'), before)
         self.assertEqual(self.git('status', '--porcelain'), '')

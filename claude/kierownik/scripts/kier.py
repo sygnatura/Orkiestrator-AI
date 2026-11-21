@@ -652,13 +652,15 @@ def cmd_merge(args) -> int:
     merge_sha = text('rev-parse', 'HEAD')
     out('MERGE', f'{merge_sha[:9]} {message}')
     code = run_test(f'{args.task}-main', command, REPO, args.tail)
-    touched = dirty(REPO, untracked=False)
+    touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
+    for path in touched[:10]:
+        out('ZMIENIONE', path)
     if code or touched:
         undo(before, args.task)
         out('COFNIĘTO', f'{main} @ {before[:9]} (bez push — gałąź {branch} zostaje)')
-        reason = ('testy zmieniły pliki śledzone — wynik niewiarygodny' if touched else
-                  'testy czerwone') + '; zadanie wraca do W TOKU z obserwacjami z logu'
-        raise Stop(1, 'CZERWONE', reason)
+        reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) — '
+                  'wynik niewiarygodny' if touched else 'testy czerwone')
+        raise Stop(1, 'CZERWONE', reason + '; zadanie wraca do W TOKU z obserwacjami z logu')
     done = 'scalone i zielone, bez push'
     if args.push and has_remote():
         if not ok('push', 'origin', main):

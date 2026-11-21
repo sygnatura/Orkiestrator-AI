@@ -129,7 +129,8 @@ verdict; the task returns to W TOKU. Don't impose statuses or artefacts of the o
 4. **Check:** formal check, your own tests when section 8 requires them, a fresh reviewer, verdict.
 5. **Integration:** only after ZALICZONE, locally on a clean main: `KIER merge T-NNN --push --opis "<opis>"`
    — merge --no-ff, the AGENTS.md tests of that version, a normal push (never force), cleanup of the task's
-   worktrees and merged branches. Exit 3 → nothing changed (e.g. it would overwrite ignored local files). Exit 6 →
+   worktrees and merged branches. A changed tracked file undoes the merge, so write nothing in the main directory
+   until its `WYNIK:` line: answer the owner at once, record in TODO after it. Exit 3 → nothing changed (e.g. it would overwrite ignored local files). Exit 6 →
    merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why — compare with the
    report, never delete unsecured work. Don't delete other people's `worktree-*`.
 6. **Red after merge (exit 1):** main is back where it was (test changes to tracked files in a named stash), nothing pushed

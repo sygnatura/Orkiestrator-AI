@@ -20,6 +20,10 @@ ORDER_FIELDS = ('ZADANIE', 'PO CO', 'PRZECZYTAJ', 'ŚRODOWISKO', 'ZAKRES', 'KRYT
                 'RECENZJA', 'PYTANIE')
 SHORTCUTS = ('status', 'dalej', 'pomysł:', 'zmiana:', 'zespół:', 'tryb:', 'stop')
 SKILL_LIMIT = 390
+# The same rule, word for word, in both skills (whitespace normalised).
+SAME_RULES = (
+    'write nothing in the main directory until its `WYNIK:` line',  # T-004: KIER merge undoes on changed files
+)
 
 
 def read(path: Path) -> str:
@@ -74,6 +78,12 @@ class SharedFilesTest(unittest.TestCase):
     def test_no_stale_versions_in_codex_metadata(self):
         for path in (CODEX / 'agents' / 'openai.yaml', REPO / 'codex' / 'install.py'):
             self.assertNotRegex(read(path), r'v1[01]\b', str(path.relative_to(REPO)))
+
+    def test_shared_rules_are_worded_the_same_in_both_skills(self):
+        for skill in (CLAUDE / 'SKILL.md', CODEX / 'SKILL.md'):
+            text = ' '.join(read(skill).split())
+            for rule in SAME_RULES:
+                self.assertIn(rule, text, skill.relative_to(REPO))
 
     def test_skill_stays_short(self):
         for skill in (CLAUDE / 'SKILL.md', CODEX / 'SKILL.md'):

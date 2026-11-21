@@ -67,12 +67,9 @@ which model of which provider stands behind each class today.
    but not these files (or they exist in another form, e.g. ROADMAP.md) → TAKEOVER; no code → NEW PROJECT
    (both: section 3).
 4. Check that the `kier-*` subagents exist (agent types of the Agent tool); record the result in the registry.
-   Missing → ask the owner in one sentence to run the package installer (`python3 install.py`); until
-   then use `general-purpose` with the `model` and `effort` parameters and the order template with its `[CLI]`
-   lines (ZLECENIA.md); the executor gets `isolation: worktree` at the call and works like `kier-wykonawca` (no
-   KATALOG line; add the "On start" steps from the package's `agents/kier-wykonawca.md`). If the installed agents
-   differ from the registry's host table, the owner hasn't re-run the installer — ask once, don't edit the table to
-   match the old files.
+   Missing → ask the owner once to run the package installer (`python3 install.py`); until then use
+   `general-purpose` with `model` and `effort` (the executor also `isolation: worktree`) per ZLECENIA.md. Installed
+   agents differing from the registry's host table → ask once for the installer; don't edit the table to match.
 5. Your model is the „Kierownik” row of the registry's host table (class MOCNY). If the session runs another
    model, suggest `/model <alias>` once — don't block work. Leave effort at the model default (`/model` doesn't
    change it); suggest `/effort high` only after observing shallow decisions, and note it in the registry.
@@ -127,7 +124,8 @@ For the next task of the current stage (by dependencies):
 4. **Check** (section 8) → DO SPRAWDZENIA → verdict.
 5. **Merge** (when ZALICZONE), in the main directory on a clean main (commit your own changes first):
    `KIER merge T-NNN --push --opis "<opis>"` — merge --no-ff, the AGENTS.md tests on main, push, cleanup of the
-   task's worktrees and branches. Exit 1 → main is back where it was (changes the tests made to tracked files are in
+   task's worktrees and branches. A changed tracked file undoes the merge, so write nothing in the main directory
+   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 → main is back where it was (changes the tests made to tracked files are in
    a stash it names), the branch stays: the task returns to W TOKU with the log's observations (a fix round).
    Exit 3 → nothing changed (e.g. the merge would overwrite an ignored local file — it lists them). Exit 4 →
    CONFLICT below (detected before merging, so main is untouched; with git < 2.38 the conflict may stay open — it
