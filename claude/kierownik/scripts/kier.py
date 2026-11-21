@@ -161,9 +161,16 @@ def leftovers(cwd: Path) -> list[str]:
                    if not matches(entry, CACHE + OUTPUT) and not env_copy(entry, cwd)]
 
 
-def remove_worktree(path: Path) -> str:
+def remove_worktree(tree: dict) -> str:
     """`git worktree remove` without --force, called only after leftovers() found no work; untracked caches (which
-    Git refuses on) go first. Returns '' when removed, otherwise why the worktree stays."""
+    Git refuses on) go first. Returns '' when removed, otherwise why the worktree stays. A locked worktree (e.g. one
+    a running agent still uses) is not touched at all."""
+    path = tree['path']
+    if tree.get('locked'):
+        note = f' ({tree["locked"]})' if isinstance(tree['locked'], str) else ''
+        shown = f'"{path}"' if ' ' in str(path) else str(path)
+        return (f'zablokowany przez `git worktree lock`{note} — może go używać działający agent; gdy nikt w nim '
+                f'nie pracuje: `git worktree unlock {shown}` i sprzątanie jeszcze raz')
     failed = []
     for entry in untracked(path):
         target = path / entry
@@ -175,7 +182,11 @@ def remove_worktree(path: Path) -> str:
     if failed:
         return ('nie usunięto plików odtwarzalnych: ' + ', '.join(failed[:5])
                 + ' — zmień uprawnienia albo usuń je ręcznie')
-    return '' if ok('worktree', 'remove', str(path)) else 'git nie usunął worktree'
+    removed = git('worktree', 'remove', str(path), check=False)
+    if removed.returncode:
+        said = (removed.stderr.strip() or removed.stdout.strip() or f'exit {removed.returncode}').splitlines()[0]
+        return f'git odmówił usunięcia: {said}'
+    return ''
 
 
 def names(*args: str, cwd: Path | None = None) -> list[str]:
@@ -468,8 +479,16 @@ def cmd_env(args) -> int:
         out('WORKTREE', f'{tree["typ"]} {relative(tree["path"])} '
             f'{tree["branch"] or "odłączony @ " + tree.get("HEAD", "")[:9]} ({state})')
     merged = set(text('branch', '--merged', main, '--format=%(refname:short)').splitlines())
+    first_parent = set(text('rev-list', '--first-parent', main).split())
     for name in text('for-each-ref', '--format=%(refname:short)', 'refs/heads/task/').splitlines():
-        out('ZADANIE', f'{name} ({"scalona" if name in merged else "niescalona"})')
+        if name not in merged:
+            out('ZADANIE', f'{name} (niescalona)')
+        elif text('rev-parse', name) in first_parent:  # a new branch with no commits of its own yet
+            out('ZADANIE', f'{name} (scalona)')
+        else:
+            task = re.match(r'task/([A-Za-z]+-?\d+)', name)
+            out('ZADANIE', f'{name} (scalona) — pozostałość po scaleniu: kier.py cleanup '
+                f'{task.group(1) if task else name.removeprefix("task/")}')
     claude_dirs = {tree['path'].name for tree in trees if tree['typ'] == 'claude'}
     for name in text('for-each-ref', '--format=%(refname:short)', 'refs/heads/worktree-*').splitlines():
         if name.removeprefix('worktree-') not in claude_dirs:
@@ -661,22 +680,22 @@ def cmd_merge(args) -> int:
 
 
 def cleanup(task: str, branch: str | None) -> int:
-    refused = False
+    refused = []
     rec = REPO / '.kierownik' / 'wt' / f'{task}-rec'
     for tree in worktrees():
         if tree['typ'] == 'główny' or not (tree['branch'] == branch and branch or tree['path'] == rec):
             continue
         work = leftovers(tree['path']) if tree['path'].is_dir() else []
         if work:
-            refused = True
+            refused.append(f'{relative(tree["path"])}: pliki poza commitami')
             out('ZOSTAWIONO', f'{relative(tree["path"])} — pliki poza commitami, które nie są odtwarzalne:')
             for entry in work[:10]:
                 print('   ' + entry)
             continue
         changes = dirty(tree['path'], untracked=False)
-        reason = 'pliki poza commitami:' if changes else remove_worktree(tree['path'])
+        reason = 'pliki poza commitami:' if changes else remove_worktree(tree)
         if reason:
-            refused = True
+            refused.append(f'{relative(tree["path"])}: {reason.rstrip(":")}')
             out('ZOSTAWIONO', f'{relative(tree["path"])} — {reason}')
             for line in changes[:10]:
                 print('   ' + line)
@@ -690,11 +709,12 @@ def cleanup(task: str, branch: str | None) -> int:
         if ok('branch', '-d', branch):
             out('USUNIĘTO', branch)
         else:
-            refused = True
+            refused.append(f'{branch}: niescalona')
             out('ZOSTAWIONO', f'{branch} — niescalona z bieżącą gałęzią')
     git('worktree', 'prune', check=False)
     if refused:
-        raise Stop(3, 'ODMOWA', 'część sprzątania odmówiona — sprawdź wyżej; --force tylko po wykluczeniu zapomnianej pracy')
+        raise Stop(3, 'ODMOWA', f'część sprzątania odmówiona — {"; ".join(refused)}; --force tylko po wykluczeniu '
+                   'zapomnianej pracy')
     return 0
 
 
@@ -716,7 +736,7 @@ def cmd_fix_round(args) -> int:
         if changes:
             raise Stop(3, 'ODMOWA', f'{relative(tree["path"])} ma niezapisaną pracę ({len(changes)} zmian) — '
                        'zabezpiecz ją commitem na gałęzi zadania')
-        reason = remove_worktree(tree['path'])
+        reason = remove_worktree(tree)
         if reason:
             raise Stop(3, 'ODMOWA', f'{relative(tree["path"])} zostaje: {reason} — sprawdź `git -C <katalog> status`')
         out('USUNIĘTO', relative(tree['path']))

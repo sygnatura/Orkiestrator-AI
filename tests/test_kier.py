@@ -265,6 +265,51 @@ class ReviewFindingsTest(Fixture):
         self.assertNotIn('Traceback', output)
         self.assertIn('merge(T-025)', self.git('log', '-1', '--format=%s', 'main'))
 
+    def test_cleanup_names_a_worktree_lock_and_how_to_lift_it(self):
+        path = self.task('T-027', 'lock', 'a\n', 'A\n')
+        self.assertEqual(self.kier('merge', 'T-027', '--no-cleanup')[0], 0)
+        self.git('worktree', 'lock', str(path))
+        code, output = self.kier('cleanup', 'T-027')
+        self.assertEqual(code, 3, output)
+        reason = next(line for line in output.splitlines() if line.startswith('POWÓD:'))
+        self.assertIn('zablokowany', reason)
+        self.assertIn(f'git worktree unlock {path}', reason)
+        self.assertNotIn('pliki poza commitami', output)
+        self.assertTrue(path.is_dir())
+        self.git('worktree', 'unlock', str(path))
+        code, output = self.kier('cleanup', 'T-027')
+        self.assertEqual(code, 0, output)
+        self.assertFalse(path.exists())
+
+    @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'uprawnienia katalogu POSIX (root je omija)')
+    def test_cleanup_quotes_the_first_line_of_another_git_refusal(self):
+        path = self.task('T-028', 'git', 'a\n', 'A\n')
+        self.assertEqual(self.kier('merge', 'T-028', '--no-cleanup')[0], 0)
+        (path / 'dist').mkdir()
+        (path / 'dist/app.whl').write_text('x')
+        (path / 'dist').chmod(0o555)
+        self.addCleanup((path / 'dist').chmod, 0o755)
+        code, output = self.kier('cleanup', 'T-028')
+        self.assertEqual(code, 3, output)
+        reason = next(line for line in output.splitlines() if line.startswith('POWÓD:'))
+        self.assertRegex(reason, r'git odmówił usunięcia: \S+.*; --force')
+        self.assertNotIn('pliki poza commitami', output)
+
+    def test_env_points_at_leftovers_of_merged_tasks_only(self):
+        self.git('branch', 'task/T-029-nowa')
+        self.task('T-030', 'otwarta', 'a\n', 'A\n')
+        code, before = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, before)
+        self.assertIn('ZADANIE: task/T-029-nowa (scalona)\n', before)
+        self.assertIn('ZADANIE: task/T-030-otwarta (niescalona)\n', before)
+        self.assertNotIn('cleanup', before)
+        self.assertEqual(self.kier('merge', 'T-030', '--no-cleanup')[0], 0)
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertIn('ZADANIE: task/T-030-otwarta (scalona) — pozostałość po scaleniu: kier.py cleanup T-030', output)
+        self.assertEqual(output.count('kier.py cleanup'), 1, output)
+
     def test_unexpected_exception_is_an_error_not_red_tests(self):
         with mock.patch.object(kier, 'cmd_env', side_effect=RuntimeError('awaria')):
             code, output = self.kier('env')
