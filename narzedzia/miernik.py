@@ -148,7 +148,7 @@ def main(argv):
         print("ZADANIA: %d unikalnych ID we wpisach (TODO.md „Zrobione” + docs/DONE.md), wpisów bez ID: %d"
               % (len(tasks), len(noid)))
         print("ZAKRES WPISÓW: cała historia plików — --od/--do dotyczą tylko commitów")
-        blocks = [" ".join(b.split()) for t in (todo, done) if t for b in re.split(r"\n(?=- |#)", t)]
+        blocks = [" ".join(b.split()) for t in (todo, done) if t for b in re.split(r"\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t]|#)", t)]
         alltext = " ".join(blocks)
         reasons = Counter(r.split(". ")[0].strip().rstrip(".,")[:80] for b in blocks for r in
                           re.findall(r"bez recenzji innej rodziny\s*[—–-]+\s*([^);|\]]+)", b, re.I))

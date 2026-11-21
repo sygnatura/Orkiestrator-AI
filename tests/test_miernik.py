@@ -285,5 +285,16 @@ class MiernikWpisyTest(unittest.TestCase):
         self.assertEqual(d["TOKENY"], "30k (w 2 z 3 zadań; wpisy bez ID: brak)")
 
 
+    def test_powody_dla_kazdego_znacznika_listy(self):
+        # powód etykiety należy do swojej pozycji listy także dla `*`, `1.` i wciętego `-`
+        for marker in ("-", "*", "1.", "  -"):
+            todo = "## Zrobione\n" + "".join("%s T-%03d | bez recenzji innej rodziny — limit\n" % (marker, i)
+                                             for i in (1, 2))
+            t, r = repo_z(todo)
+            with t:
+                p = run(sys.executable, str(MIERNIK), str(r))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("  POWÓD 2x: limit\n", p.stdout, marker)
+
 if __name__ == "__main__":
     unittest.main()
