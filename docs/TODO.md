@@ -4,12 +4,13 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E1 — Naprawa: ZAMKNIĘTY (9/9 GOTOWE). E2 — Tańsza pętla: plan hasłowy, czeka na zgodę właściciela.
+Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”); plan szczegółowy w toku.
 Tryb etapu: E2 — do ustalenia po planie
 Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fable + codex ZALICZONE)
-W toku: brak
+W toku: plan E2 — kier-architekt fable (claude-sub), główny katalog, wynik → .kierownik/plan-E2.md
+  przydział plan etapu: autor —, ryzyko ŚREDNIE → wymagane NAJMOCNIEJSZY, dowolna → claude-sub fable
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: po decyzji właściciela — instalacja (`python3 install.py`) i/lub plan E2 od kier-architekt (fable).
+Następny krok: plan E2 (fable) → recenzja planu codex-cli gpt-6.1-sol → zadania od R1 (miernik, bez evali).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
