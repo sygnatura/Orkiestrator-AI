@@ -23,6 +23,8 @@ SKILL_LIMIT = 390
 # The same rule, word for word, in both skills (whitespace normalised).
 SAME_RULES = (
     'write nothing in the main directory until its `WYNIK:` line',  # T-004: KIER merge undoes on changed files
+    'Before a planned handoff collect every running order or wait for it; start no new background order just before '
+    'it.',  # T-007: orders must not get lost when the thread is handed off
 )
 
 

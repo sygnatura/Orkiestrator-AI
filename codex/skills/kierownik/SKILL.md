@@ -104,9 +104,10 @@ only when needed.
 ## 4. RESUME
 
 Read the rules, PROJEKT, the TODO header and current stage, and the active task files (`docs/tasks/T-NNN.md`).
-Compare with Git and evidence. Never repeat an order whose outcome is unknown. Claude worktrees and local commits
-may exist on another machine; their absence here doesn't prove lost work. W TOKU with a finished commit →
-acceptance/review. Unfinished → the same branch/directory, or a safe recreation from the recorded version, without
+Compare with Git and evidence. Never repeat an order whose outcome is unknown: check the result place its W TOKU
+line names (run_agent.py result file, worktree); no session of it here and no new commits don't prove it ended.
+Claude worktrees and local commits may exist on another machine; their absence here doesn't prove lost work. W TOKU
+with a finished commit → acceptance/review. Unfinished → the same branch/directory, or a safe recreation from the recorded version, without
 deleting unsaved work. DO SPRAWDZENIA → the missing review or integration. GOTOWE with evidence → next task.
 Explain facts yourself or through an analysis; ask only about a missing decision or an unavailable artefact.
 
@@ -122,8 +123,9 @@ verdict; the task returns to W TOKU. Don't impose statuses or artefacts of the o
 3. **Execution:** full base SHA, the files to read committed. Locally `KIER worktree T-NNN <nazwa>` creates the task
    branch and its directory from main. A fresh checkout needs dependencies and test configuration; prepare them with the repo's own
    commands, with TLS/package verification on. The order has PO CO, directory, base, scope and criteria. Before
-   launching, write the W TOKU line in TODO with runner, model, directory and then the real process/session ID
-   (committed with the next checkpoint, at once before a long run); writing the prompt doesn't prove W TOKU. A CLI
+   launching, write the W TOKU line in TODO with runner, model, directory/branch, result place (result file,
+   worktree) and then the real process/session ID (committed with the next checkpoint, at once before a long run);
+   writing the prompt doesn't prove W TOKU. A CLI
    executor whose sandbox refused the commit leaves the changes uncommitted — commit them yourself after checking
    them against the report (URUCHAMIANIE_CLI).
 4. **Check:** formal check, your own tests when section 8 requires them, a fresh reviewer, verdict.
@@ -264,7 +266,8 @@ criterion: an explicit version in TODO/report and a new order; a change of goal/
 Reports up to 15 lines, reviews up to 20, analyses up to 40, test output per TEST RUNS; full logs/orders in
 `.kierownik/` outside Git, important evidence in TODO/task files. PROJEKT/TODO/AGENTS about 150 lines each; append
 old „Zrobione” to DONE. Read long files in parts. Checkpoint after each task. Handoff after a stage, about eight
-tasks, a long diagnosis, the owner's request or compaction. Compaction doesn't erase the goal: save the state and
+tasks, a long diagnosis, the owner's request or compaction. Before a planned handoff collect every running order or
+wait for it; start no new background order just before it. Compaction doesn't erase the goal: save the state and
 continue to a safe point. Snapshot per PRZEJECIE, commit and allowed push. Confirm the SHA and files. Recommend a
 new Codex thread + `$kierownik`, not Claude's `/clear`/`/autocompact`. `codex resume` doesn't import Claude sessions.
 LIMIT HANDOFF — the model you run on or the whole openai subscription reports a limit (a warning that it is close
@@ -296,9 +299,9 @@ in advance.
 ZLECENIA A/B/C: PO CO, real paths, full SHAs. Native: the right role and minimal context; the CLI helper puts the
 role definition in the developer instructions. Order text goes to a file, never as shell code. Handle long processes
 with the session/wait tool instead of polling in a loop; wait for a single or last order with it in the same turn,
-and end the turn with orders still running only for a section 13 stop (then name them). COLLECT FINISHED ORDERS first
-in every turn (agent sessions, run_agent.py result files, worktree commits) and take each on — under `status` only list
-them, under `stop` only record them in TODO. A result without the role's report is unfinished: check the worktree and
+and end the turn with orders still running only for a section 13 stop (then name them; a planned handoff waits for
+them, section 9). COLLECT FINISHED ORDERS first in every turn (agent sessions, run_agent.py result files, worktree
+commits) and take each on — under `status` only list them, under `stop` only record them in TODO. A result without the role's report is unfinished: check the worktree and
 ask that agent for the final report. Don't claim further work after a session ended without
 evidence. No workable delegation → name the concrete blocker.
 
