@@ -11,8 +11,9 @@ Test commands come only from the `- Testy:` / `- Lint:` lines of AGENTS.md as co
 command line, so a blanket permission for this script doesn't allow arbitrary commands.
 
 Exit codes: 0 OK | 1 tests red or untrustworthy (merge undone) | 2 usage/internal error | 3 refused, nothing changed |
-4 conflict, aborted | 5 merged and green, but push failed | 6 merged and pushed, cleanup incomplete |
-`test`: the command's own exit code.
+4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with --push), cleanup
+incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
+merge) and its traceback goes to kier.log, not to the output.
 """
 
 from __future__ import annotations  # adnotacje X | None działają też na Pythonie 3.9 (macOS)
@@ -27,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import traceback
 
 EXCLUDES = ('.kierownik/', '.claude/worktrees/')
 # Owned by tools — nobody writes code there, so they are recreatable wherever they appear. Keep identical to CACHE
@@ -159,14 +161,21 @@ def leftovers(cwd: Path) -> list[str]:
                    if not matches(entry, CACHE + OUTPUT) and not env_copy(entry, cwd)]
 
 
-def remove_worktree(path: Path) -> bool:
+def remove_worktree(path: Path) -> str:
     """`git worktree remove` without --force, called only after leftovers() found no work; untracked caches (which
-    Git refuses on) go first."""
+    Git refuses on) go first. Returns '' when removed, otherwise why the worktree stays."""
+    failed = []
     for entry in untracked(path):
         target = path / entry
         if matches(entry, CACHE) and (target.is_file() or target.is_symlink()):
-            target.unlink()
-    return ok('worktree', 'remove', str(path))
+            try:
+                target.unlink()
+            except OSError as error:
+                failed.append(f'{entry} ({error.strerror or error})')
+    if failed:
+        return ('nie usunięto plików odtwarzalnych: ' + ', '.join(failed[:5])
+                + ' — zmień uprawnienia albo usuń je ręcznie')
+    return '' if ok('worktree', 'remove', str(path)) else 'git nie usunął worktree'
 
 
 def names(*args: str, cwd: Path | None = None) -> list[str]:
@@ -631,10 +640,12 @@ def cmd_merge(args) -> int:
         reason = ('testy zmieniły pliki śledzone — wynik niewiarygodny' if touched else
                   'testy czerwone') + '; zadanie wraca do W TOKU z obserwacjami z logu'
         raise Stop(1, 'CZERWONE', reason)
+    done = 'scalone i zielone, bez push'
     if args.push and has_remote():
         if not ok('push', 'origin', main):
             raise Stop(5, 'BŁĄD', f'scalone i zielone, ale `git push origin {main}` się nie udał')
         out('PUSH', f'origin {main}')
+        done = 'scalone, zielone i wypchnięte'
     elif args.push:
         out('PUSH', 'pominięty — brak remote')
     if not args.no_cleanup:
@@ -642,8 +653,10 @@ def cmd_merge(args) -> int:
             return cleanup(args.task, branch)
         except Stop as stop:
             if stop.code == 3:
-                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', 'scalone i wypchnięte; ' + stop.message) from None
+                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; {stop.message}') from None
             raise
+        except Exception as error:  # the merge stands: a failed cleanup must not look like a failed merge
+            raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; sprzątanie przerwane: {crash(error)}') from None
     return 0
 
 
@@ -660,10 +673,12 @@ def cleanup(task: str, branch: str | None) -> int:
             for entry in work[:10]:
                 print('   ' + entry)
             continue
-        if dirty(tree['path'], untracked=False) or not remove_worktree(tree['path']):
+        changes = dirty(tree['path'], untracked=False)
+        reason = 'pliki poza commitami:' if changes else remove_worktree(tree['path'])
+        if reason:
             refused = True
-            out('ZOSTAWIONO', f'{relative(tree["path"])} — pliki poza commitami:')
-            for line in dirty(tree['path'])[:10]:
+            out('ZOSTAWIONO', f'{relative(tree["path"])} — {reason}')
+            for line in changes[:10]:
                 print('   ' + line)
         else:
             out('USUNIĘTO', relative(tree['path']))
@@ -701,8 +716,9 @@ def cmd_fix_round(args) -> int:
         if changes:
             raise Stop(3, 'ODMOWA', f'{relative(tree["path"])} ma niezapisaną pracę ({len(changes)} zmian) — '
                        'zabezpiecz ją commitem na gałęzi zadania')
-        if not remove_worktree(tree['path']):
-            raise Stop(3, 'ODMOWA', f'git nie usunął {relative(tree["path"])} — sprawdź `git -C <katalog> status`')
+        reason = remove_worktree(tree['path'])
+        if reason:
+            raise Stop(3, 'ODMOWA', f'{relative(tree["path"])} zostaje: {reason} — sprawdź `git -C <katalog> status`')
         out('USUNIĘTO', relative(tree['path']))
         helper = f'worktree-{tree["path"].name}'
         if ok('rev-parse', '--verify', '--quiet', f'refs/heads/{helper}') and ok('branch', '-d', helper):
@@ -803,6 +819,12 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 
+def crash(error: Exception) -> str:
+    """Log the traceback of an unexpected exception; return its one-line description for POWÓD."""
+    log(f'{datetime.now():%Y-%m-%d %H:%M:%S} nieoczekiwany wyjątek\n{traceback.format_exc()}')
+    return f'{type(error).__name__}: {error} (szczegóły: {relative(REPO / ".kierownik" / "log" / "kier.log")})'
+
+
 def main(argv=None) -> int:
     global REPO, MAIN, REPO_GIT
     for stream in (sys.stdout, sys.stderr):
@@ -824,6 +846,10 @@ def main(argv=None) -> int:
             out('POWÓD', stop.message)
         out('WYNIK', stop.result)
         return stop.code
+    except Exception as error:  # a traceback would end with exit 1, which means "tests red" to the lead
+        out('POWÓD', f'błąd wewnętrzny kier.py — {crash(error)}')
+        out('WYNIK', 'BŁĄD')
+        return 2
     if args.cmd != 'test':
         out('WYNIK', 'OK')
     return code

@@ -39,10 +39,10 @@ with the README install it is `~/.claude/skills/kierownik/`). Read each one ONLY
 - `scripts/kier.py` — the git and test mechanics; run it, don't read it. `KIER` below means
   `python3 ${CLAUDE_SKILL_DIR}/scripts/kier.py` (Windows: `py -3 …`). It prints short `KLUCZ: wartość` lines ending
   in `WYNIK:`; exit 0 OK, 1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed),
-  4 conflict (aborted), 5 merged and green but push failed, 6 merged and pushed but cleanup incomplete. It never
-  forces, overwrites untracked or ignored files, or deletes work. Test commands come only from the `- Testy:` /
-  `- Lint:` lines of AGENTS.md committed on main. A main branch other than origin/HEAD, main or master → add
-  `--main <gałąź>` (recorded in the TODO.md header).
+  4 conflict (aborted), 5 merged and green but push failed, 6 merged and green (pushed only with `--push`) but
+  cleanup incomplete. It never forces, overwrites untracked or ignored files, or deletes work. Test commands come
+  only from the `- Testy:` / `- Lint:` lines of AGENTS.md committed on main. A main branch other than origin/HEAD,
+  main or master → add `--main <gałąź>` (recorded in the TODO.md header).
 
 Your team is Claude Code subagents (in `~/.claude/agents/`, each definition holds role, rules, output format, default
 class and effort): `kier-analityk` (read-only summaries), `kier-wykonawca` (implementation in a worktree),
@@ -131,9 +131,9 @@ For the next task of the current stage (by dependencies):
    a stash it names), the branch stays: the task returns to W TOKU with the log's observations (a fix round).
    Exit 3 → nothing changed (e.g. the merge would overwrite an ignored local file — it lists them). Exit 4 →
    CONFLICT below (detected before merging, so main is untouched; with git < 2.38 the conflict may stay open — it
-   says so). Exit 6 → merged and pushed, but a worktree holds work that is not recreatable output: compare
-   it with the report, secure or delete it by hand, then `KIER cleanup T-NNN`. Exit 5 → fix the push (never force),
-   then `KIER cleanup T-NNN`. Exit 2 after the tests → main still holds the unpushed merge and nothing was touched
+   says so). Exit 6 → merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why —
+   compare it with the report, secure or delete it by hand, then `KIER cleanup T-NNN`. Exit 5 → fix the push
+   (never force), then `KIER cleanup T-NNN`. Exit 2 after the tests → main still holds the unpushed merge and nothing was touched
    (undoing would overwrite files the tests left): secure them, then `git stash` and `git reset --keep <before>`.
 6. **Record**: GOTOWE + an entry in „Zrobione” (sha, executor class/model, number of fix rounds, who verified,
    command → result, scenario, tokens of the executor and reviewer sessions as reported in their completion

@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('kierownik_kier', REPO / 'claude/kierownik/scripts/kier.py')
@@ -247,6 +248,35 @@ class ReviewFindingsTest(Fixture):
         code, output = self.kier('merge', 'T-023')
         self.assertEqual(code, 0, output)
         self.assertFalse(path.exists())
+
+    @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'uprawnienia katalogu POSIX (root je omija)')
+    def test_unremovable_cache_file_is_left_with_its_cause_after_a_good_merge(self):
+        path = self.task('T-025', 'ro', 'a\n', 'A\n')
+        cache = path / 'pkg/__pycache__'
+        cache.mkdir(parents=True)
+        (cache / 'm.pyc').write_bytes(b'\0')
+        cache.chmod(0o555)
+        self.addCleanup(cache.chmod, 0o755)
+        code, output = self.kier('merge', 'T-025')
+        self.assertEqual(code, 6, output)
+        self.assertIn('MERGE: ', output)
+        self.assertRegex(output, r'ZOSTAWIONO: .*pkg/__pycache__/m\.pyc \(Permission denied\)')
+        self.assertNotIn('Traceback', output)
+        self.assertIn('merge(T-025)', self.git('log', '-1', '--format=%s', 'main'))
+
+    def test_unexpected_exception_is_an_error_not_red_tests(self):
+        with mock.patch.object(kier, 'cmd_env', side_effect=RuntimeError('awaria')):
+            code, output = self.kier('env')
+        self.assertEqual(code, 2, output)
+        self.assertIn('WYNIK: BŁĄD', output)
+        self.assertNotIn('Traceback', output)
+        self.assertIn('RuntimeError: awaria', (self.repo / '.kierownik/log/kier.log').read_text(encoding='utf-8'))
+        self.task('T-026', 'x', 'a\n', 'A\n')
+        with mock.patch.object(kier, 'cleanup', side_effect=RuntimeError('awaria')):
+            code, output = self.kier('merge', 'T-026')
+        self.assertEqual(code, 6, output)
+        self.assertIn('scalone i zielone, bez push', output)
 
     def test_ro_check_rejects_a_source_file_in_a_build_directory(self):
         self.task('T-024', 'r', 'a\n', 'A\n')
