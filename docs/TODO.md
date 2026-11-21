@@ -4,13 +4,16 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”); plan szczegółowy w toku.
-Tryb etapu: E2 — do ustalenia po planie
+Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 0/9 GOTOWE.
+Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
 Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fable + codex ZALICZONE)
-W toku: plan E2 — kier-architekt fable (claude-sub), główny katalog, wynik → .kierownik/plan-E2.md
-  przydział plan etapu: autor —, ryzyko ŚREDNIE → wymagane NAJMOCNIEJSZY, dowolna → claude-sub fable
+W toku:
+- T-010 — kier-wykonawca sonnet (claude-sub), worktree agenta (.claude/worktrees/), wynik: raport agenta
+  przydział wykonawca: autor —, ryzyko NISKIE, typowa, kryteria jednym poleceniem → wymagane STANDARDOWY, dowolna → claude-sub sonnet; ścieżka szybka
+- recenzja planu E2 — codex-cli gpt-6.1-sol, .kierownik/wt/P2-ro, wynik → .kierownik/P2-rec.md
+  przydział recenzja planu: autor fable/Anthropic → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: plan E2 (fable) → recenzja planu codex-cli gpt-6.1-sol → zadania od R1 (miernik, bez evali).
+Następny krok: zebrać T-010 (recenzja kier-recenzent opus + własne testy) i recenzję planu; T-011 po zgodzie właściciela (pyt. 1).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -19,13 +22,16 @@ Ustalenia:
 - Instalacja na maszynie (`python3 install.py`): raz, po zaliczonej recenzji E1, gdy żadna sesja kierownika nie scala (właściciel 2026-11-21).
 - T-009 zatwierdzone przez właściciela (2026-11-21).
 
-## E2 — Tańsza pętla (szkic z planu architekta 2026-11-21: P1–P6, R1)
-- Miernik praktyki: skrypt tylko do odczytu na repo projektów (udział `docs(kierownik)`, długość plików stanu,
-  „bez recenzji innej rodziny”, rundy, tokeny łącznie z kierownikiem i planowaniem) — punkt odniesienia; bez evali.
-- Zawężona powtórna recenzja (tylko defekty wprowadzone przez diff rundy), inna rodzina tam, gdzie ryzyko,
-  bramka merge zamiast powtórnych testów kierownika, tańszy plan prostych etapów, dieta SKILL.md (SKILL_LIMIT w dół).
-- Kryterium: przebieg E na zestawie 2 nie traci sond przy koszcie ≤ porównywalnego przebiegu bazowego → wymaga
-  zgody na 2–3 przebiegi evali (limity subskrypcji).
+## E2 — Tańsza pętla (plan: docs/tasks/E2.md — kryteria zadań w sekcji 4, kryterium etapu w sekcji 5)
+Cel: punkt odniesienia kosztu z praktyki (miernik), potem tańsze reguły pętli bez utraty weryfikacji — bez evali.
+Część 1 — miernik (pełny, po kolei):
+- [ ] T-010 | miernik z Gita i plików stanu `narzedzia/miernik.py` | — | NISKIE, typowa | W TOKU
+- [ ] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | TODO
+- [ ] K-1 (kierownik) | punkt odniesienia cdi/TransAI/rekruter → `docs/pomiary/E2-baza.md`, bramka właściciela | T-011 | TODO
+Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
+- [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
+      → OPCJONALNE | T-015 P4 plan prostego etapu pisze kierownik | T-016 P2a warunkowe | T-017 strażnik długości SKILL.md
+- [ ] K-2 (kierownik) | ślepy sprawdzian scenariuszowy S6–S14
 
 ## Następne etapy
 - E3 — Zlecenia CLI w kodzie (warunkowo, po analizie obejść TransAI `watch_seria.sh`, `odzysk.sh` i wyniku miernika).
@@ -33,7 +39,9 @@ Ustalenia:
 
 ## Pytania do właściciela
 - (2026-11-21) Instalacja E1 na maszynie teraz czy po zakończeniu sesji CDI? Rekomendacja: po E22 w CDI.
-- (2026-11-21) E2: zgoda na zmiany reguł recenzji i 2–3 przebiegi evali? Rekomendacja: najpierw sam miernik (bez evali), potem decyzja na liczbach.
+- (2026-11-21) E2 pyt. 1 (blokuje T-011): miernik czyta z transkryptów Claude Code (~/.claude/projects/) i `.kierownik/*.err`
+  trzech projektów tylko liczniki tokenów, model, czas, typ agenta; wypisuje sumy? Rekomendacja: tak (transkrypty żyją ~30 dni).
+- (po K-1) E2 pyt. 2: zgoda na P1, P3, P4 i `tryb: zwarty` partii reguł; P2a wg progów (docs/tasks/E2.md). pyt. 3: evale — rekomendacja: nie teraz.
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
