@@ -1,0 +1,72 @@
+# Orkiestrator-AI — opis systemu
+Aktualizacja: 2026-11-21, przejęcie przez kierownika | main @ 05dc6e0 (= GitHub sygnatura/Orkiestrator-AI)
+
+## Cel
+Problem: jedna sesja agenta (Claude Code, Codex) gubi stan projektu, sama sprawdza własną pracę i nie
+  przeżywa limitów subskrypcji. Właściciel chce oddać projekt „kierownikowi”, który planuje, deleguje,
+  niezależnie weryfikuje, scala i wraca tylko z decyzjami.
+Użytkownik: właściciel (polskojęzyczny), kilka projektów naraz na jednej maszynie (CDI, TransAI, rekruter),
+  subskrypcje Claude Max, OpenAI (Codex), Google (agy); także inni użytkownicy z GitHuba (README po angielsku).
+MVP: działa i jest używane — v13 w obu hostach, instalator, kier.py, testy, evale.
+Kluczowe założenie: niezależna recenzja i stan w plikach dają projektom większą niezawodność niż zwykła sesja,
+  przy akceptowalnym narzucie kosztu. Częściowo potwierdzone: praktyka (recenzja Codex łapie błędy przepuszczone
+  przez Fable — CDI E16/E20/E21, TransAI T-050); NIEPOTWIERDZONE w evalach (sufit: wszystkie konfiguracje 100%
+  zadań, narzut 4–6× kosztu, tryb zwarty ~1/3 trybu pełnego).
+Czego NIE robimy (do odwołania, właściciel 2026-11-21): własny serwer/usługa/GUI; hosty inne niż Claude Code
+  i Codex (poza CLI z rejestru); tryb PR z CI; rejestr i routing w kodzie; nowe zestawy evali.
+Kryterium sukcesu (właściciel 2026-11-21): w realnych projektach, na etap: 0 utraconych zleceń i scaleń,
+  ≤ 1 runda poprawek w trybie zwartym, pliki stanu ≤ 150 linii, koszt etapu nie rośnie; SKILL.md nie rośnie.
+
+## Jak działa
+1. `install.py` kopiuje `claude/kierownik/**` → `~/.claude/skills/kierownik/`, `claude/agents/*.md` →
+   `~/.claude/agents/`, a przez `codex/install.py` skill Codex → `~/.agents/skills/kierownik` i role do
+   `~/.codex/config.toml`. Rozpoznaje stare wersje po sumach w `install-history.json`; pliki zmienione ręcznie
+   → kopia w `~/.kierownik/backups/` i zgoda (`--yes`). `ZESPOL.md` nigdy nie jest nadpisywany.
+2. Właściciel wpisuje `/kierownik` (Claude) lub `$kierownik` (Codex) w swoim projekcie. SKILL.md (rdzeń, zawsze
+   w kontekście) prowadzi: start sesji → rejestr `~/.kierownik/ZESPOL.md` (klasy modeli, rodziny, limity) →
+   `kier.py env` → przejęcie (START_PROJEKTU.md / PRZEJECIE.md) albo wznowienie z `docs/PROJEKT.md` + `docs/TODO.md`.
+3. Pętla: zadanie → zlecenie A (wykonawca w worktree, `task/T-NNN`) → zlecenie B (recenzent świeży, inna rodzina
+   albo klasa wyżej) → `kier.py merge` (testy z AGENTS.md na main, cofnięcie przy czerwonych) → wpis w TODO.md.
+   Tryb zwarty: jeden wykonawca + jedna recenzja na etap.
+4. `kier.py` (stdlib, 833 linie, identyczny w obu pakietach): env, worktree, ro-check, merge, cleanup, fix-round,
+   sync, test; wyjście `KLUCZ: wartość` + `WYNIK:`, kody 0–6.
+5. Codex: `run_agent.py` uruchamia role TOML jako procesy `codex exec`, odrzuca zmiany ról read-only.
+
+## Moduły
+- `claude/kierownik/SKILL.md` (390 l., limit testu 390) + ZLECENIA, SZABLONY, START_PROJEKTU, ZESPOL_*, URUCHAMIANIE_CLI
+- `claude/agents/kier-{analityk,wykonawca,recenzent,architekt}.md` — role z modelem i effort domyślnym
+- `codex/skills/kierownik/` — SKILL.md (313 l.), PRZEJECIE.md, roles/*.toml, scripts/run_agent.py, agents/openai.yaml
+- `install.py`, `install-history.json`, `codex/install.py` — instalacja i aktualizacja
+- `tests/` (73 testy), `codex/tests/` (22) — CI: Linux/Windows/macOS × 3.11/3.13 + macOS systemowy 3.9
+- `evals/` — zestawy 1–3 (projekt testowy, ukryte testy, sondy), `przygotuj.py` → sesja ręczna → `ocen.py` → `zestaw.py`
+- `claude/ANALIZA.md` — 16 decyzji projektowych z uzasadnieniem; `codex/docs/` — walidacja portu (z v10)
+
+## Uruchamianie i testy
+Polecenia w AGENTS.md. Ręczny scenariusz: `python3 install.py --dry-run`, potem `/kierownik` w projekcie
+testowym (np. kopia z `evals/przygotuj.py`). Evale opisuje `evals/README.md`.
+
+## Środowisko i koszty
+- LLM: pakiet sam nie woła API; koszt to sesje agentów właściciela (limity subskrypcji). Evale zużywają limity.
+- Dane: brak; jedyny stan maszyny to `~/.kierownik/ZESPOL.md` i żywa instalacja w `~/.claude`, `~/.agents`, `~/.codex`.
+- Repo: prowadzone LOKALNIE, push na GitHub zablokowany (`pushurl no_push`) do decyzji właściciela.
+
+## Stan funkcjonalny
+- Działa (potwierdzone): testy 73 + 22 OK lokalnie (Python 3.14, 2026-11-21); realne użycie v12/v13 w CDI
+  (E1–E21, ~155 zadań), TransAI (E1–E4, ~137), rekruter (E1–E8, ~38).
+- Problemy z praktyki (raport analityka 2026-11-21): agy z hosta Claude Code blokowany przez klasyfikator
+  auto-mode; recenzje „bez innej rodziny” częste (TransAI 31×) przy limitach Codex/Fable; pliki stanu projektów
+  puchną ponad ~150 l. (TransAI TODO.md 571); worktree/gałęzie zostają po zadaniach; 38–60% commitów projektów
+  to `docs(kierownik)`; nagłówek TODO.md rozjeżdża się z treścią; zlecenia w tle gubione przy przekazaniu wątku.
+- Niespójności pakietu: numery wersji (v10/v12 w codex/README, PRZEJECIE, ZLECENIA, roles, VALIDATION,
+  archiwum/README), stare ścieżki `kierownik/ZESPOL.md` w ANALIZA.md, brak odinstalowania i troubleshootingu.
+- Zainstalowany na tej maszynie `kier.py` jest starszy niż w repo (bez poprawki Pythona 3.9).
+
+## Decyzje i ograniczenia
+- 16 decyzji w `claude/ANALIZA.md` (skill zamiast promptu, dwa pliki stanu, klasy modeli, rejestr wielu
+  dostawców, wykonawca MOCNY, kier.py, tryb zwarty). Kierownik to instrukcje, nie program — zachowanie LLM
+  testowane tylko evalami.
+
+## Pułapki
+- Kierownik pracujący nad tym repo sam działa na zainstalowanej kopii pakietu — zmiany w repo nie wpływają na
+  bieżącą sesję, dopóki właściciel nie uruchomi `install.py`.
+- `SKILL_LIMIT` w teście = dokładnie obecna długość SKILL.md: każda dopisana linia wymaga skrócenia innej.
