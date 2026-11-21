@@ -235,7 +235,7 @@ TODO.md, so the choice is made by the rule and visible to the owner:
    role. Candidates of other families stay on the list as fallback.
 3. A limit or capacity message → record it (ZESPOL_PROCEDURY.md, B.1 — on the model if the message names one,
    otherwise on the subscription) and send the same order to the next candidate. A run that ended on a limit is not a
-   result and not a review.
+   result and not a review. The host refuses to start a runner → B.2: never retry it, take the next candidate.
 4. No candidate of the required class → first one class UP (never into NAJMOCNIEJSZY for analysis or implementation),
    then one class DOWN with the label in TODO.md: review → same-class exception („recenzja tą samą klasą”); other
    family missing → „bez recenzji innej rodziny — <powód>”; MOCNY executor → STANDARDOWY only for work of typical

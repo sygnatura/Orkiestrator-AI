@@ -211,8 +211,8 @@ Choosing a runner — before launching, write one assignment line („przydział
 2. Order: where another family is asked for, its candidates first (independence beats price); then the lowest
    subscription „Priorytet”; on equal priority the host runner, then the one not used for the previous order of that
    role. Other families stay on the list as fallback.
-3. A limit or capacity message → record it (ZESPOL_PROCEDURY B.1: on the model if named, else on the subscription)
-   and send the same order to the next candidate; a run that ended on a limit is not a result.
+3. A limit/capacity message → record it (ZESPOL_PROCEDURY B.1: on the model if named, else the subscription), send
+   the order to the next candidate; a limit-ended run is no result. Host refuses to start a runner → B.2, no retry.
 4. No candidate of the required class → one class UP first (never into NAJMOCNIEJSZY for analysis or implementation),
    then one class DOWN with the record: review → same-class exception; other family missing →
    „bez recenzji innej rodziny — <powód>”; MOCNY executor → STANDARDOWY only for typical work, otherwise ZABLOKOWANE
