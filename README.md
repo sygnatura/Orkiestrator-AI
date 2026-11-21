@@ -82,10 +82,19 @@ install.py                installer/updater for both packages (+ install-history
 claude/                   Claude Code package: skill (kierownik/), subagents (agents/), design notes (ANALIZA.md)
 codex/                    Codex package: skill, roles, installer, CLI adapter (run_agent.py), tests, port notes
 evals/                    evaluation harness: test projects, hidden acceptance tests, probes, scoring, results
-tests/                    tests of the installer, kier.py, package consistency and the eval harness
+narzedzia/                owner tools, not installed: miernik.py (practice meter)
+tests/                    tests of the installer, kier.py, package consistency, the meter and the eval harness
 archiwum/                 earlier prompt versions (v6, v7, SDD), kept for comparison
 .github/workflows/        CI
 ```
+
+`narzedzia/miernik.py` measures how the lead actually works in a managed project, read-only and standard library
+only: `python3 narzedzia/miernik.py <repo> [--od YYYY-MM-DD] [--do YYYY-MM-DD]`. It counts commits (including
+`docs(kierownik)` checkpoints and `merge(…)` commits) and the length of `docs/TODO.md`, `docs/PROJEKT.md` and
+`AGENTS.md` at `HEAD`. From the finished-task entries (TODO.md "Zrobione" + `docs/DONE.md`) it counts review labels,
+fix rounds and tokens per unique task ID rather than per occurrence, and prints the denominator (`ZADANIA`).
+`--od/--do` narrow only the commits; the entries always cover the whole file history. The installer does not
+install it.
 
 Most of the documentation and all owner-facing text is in **Polish**: the tool was built for a Polish-speaking
 owner. Instructions addressed to models are in English to save tokens.

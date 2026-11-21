@@ -23,6 +23,7 @@ Opis systemu: docs/PROJEKT.md. Plan i stan: docs/TODO.md.
 - `claude/kierownik/` — skill Claude Code (SKILL.md + pliki pomocnicze, `scripts/kier.py`); `claude/agents/` — role `kier-*`
 - `codex/skills/kierownik/` — skill Codex (role TOML, `scripts/run_agent.py`); `codex/install.py`, `codex/tests/`
 - `install.py` + `install-history.json` — wspólny instalator i sumy SHA-256 wydanych wersji plików
+- `narzedzia/` — narzędzia właściciela poza pakietem (nieinstalowane): `miernik.py` — miernik praktyki z Gita i plików stanu
 - `tests/` — testy instalatora, kier.py, spójności Claude/Codex i evali; `evals/` — harness oceny; `archiwum/` — stare wersje
 
 ## Konwencje
