@@ -13,7 +13,8 @@ from collections import Counter
 from pathlib import Path
 
 LIMIT = 150
-LABELS = ("recenzja tą samą klasą", "bez niezależnej recenzji", "przeklasyfikowano")
+ID_RE = re.compile(r"[A-Z][A-Za-z]*-\d+[a-z]?")
+LABELS = ("bez recenzji innej rodziny", "recenzja tą samą klasą", "bez niezależnej recenzji", "przeklasyfikowano")
 
 
 def git(repo, *args):
@@ -123,27 +124,47 @@ def main(argv):
         print("ZROBIONE: 0 wpisów")
 
     if todo is None and done is None:
-        for k in ("ETYKIETY", "RUNDY", "TOKENY"):
+        for k in ("ZADANIA", "ETYKIETY", "RUNDY", "TOKENY"):
             print("%s: brak" % k)
     else:
+        # wpis = pozycja listy w „Zrobione” TODO.md i w DONE.md; zadanie = unikalne ID z pierwszej linii wpisu
+        pool = [(set(ID_RE.findall(e[0])), " ".join(" ".join(e).split()))
+                for e in zr + (entries(done) if done else [])]
+        tasks = {}
+        for ids, text in pool:
+            for i in ids:
+                tasks.setdefault(i, []).append(text)
+        noid = [text for ids, text in pool if not ids]
+        print("ZADANIA: %d unikalnych ID we wpisach (TODO.md „Zrobione” + docs/DONE.md), wpisów bez ID: %d"
+              % (len(tasks), len(noid)))
+        print("ZAKRES WPISÓW: cała historia plików — --od/--do dotyczą tylko commitów")
         blocks = [" ".join(b.split()) for t in (todo, done) if t for b in re.split(r"\n(?=- |#)", t)]
         alltext = " ".join(blocks)
         reasons = Counter(r.split(". ")[0].strip().rstrip(".,")[:80] for b in blocks for r in
                           re.findall(r"bez recenzji innej rodziny\s*[—–-]+\s*([^);|\]]+)", b, re.I))
-        print("BEZ_RECENZJI_INNEJ_RODZINY: %d" % len(re.findall(r"bez recenzji innej rodziny", alltext, re.I)))
-        for r, c in reasons.most_common(5):
-            print("  POWÓD %dx: %s" % (c, r))
         for lab in LABELS:
-            print("%s: %d" % (lab.upper().replace(" ", "_"), len(re.findall(lab, alltext, re.I))))
-        pool = [" ".join(" ".join(e).split()) for e in zr + (entries(done) if done else [])]
+            n = len(re.findall(lab, alltext, re.I))
+            m = sum(1 for ts in tasks.values() if any(re.search(lab, t, re.I) for t in ts))
+            inside = sum(len(re.findall(lab, text, re.I)) for ids, text in pool if ids)
+            print("%s: wystąpień %d, zadań %d, poza wpisem z ID %d"
+                  % (lab.upper().replace(" ", "_"), n, m, max(n - inside, 0)))
+            if lab == LABELS[0]:
+                for r, c in reasons.most_common(5):
+                    print("  POWÓD %dx: %s" % (c, r))
         hist = Counter()
-        for e in pool:
-            r = rounds(e)
+        for ts in tasks.values():
+            rs = [r for r in map(rounds, ts) if r is not None]
+            r = max(rs) if rs else None
             hist["bez danych" if r is None else ("≥3" if r >= 3 else str(r))] += 1
         print("RUNDY: " + ", ".join("%s: %d" % (k, hist[k]) for k in ("0", "1", "2", "≥3", "bez danych"))
-              + " (wpisów %d)" % len(pool))
-        vals = [t for t in map(tokens, pool) if t is not None]
-        print("TOKENY: %s (w %d z %d wpisów)" % (fmt_tokens(sum(vals)) if vals else "brak", len(vals), len(pool)))
+              + " (zadań %d)" % len(tasks))
+        # suma po wpisach z ID (wpis z kilkoma ID liczony raz); pokrycie = zadania z danymi
+        tot = [t for t in (tokens(text) for ids, text in pool if ids) if t is not None]
+        cov = sum(1 for ts in tasks.values() if any(tokens(t) is not None for t in ts))
+        rest = [t for t in map(tokens, noid) if t is not None]
+        print("TOKENY: %s (w %d z %d zadań; wpisy bez ID: %s)"
+              % (fmt_tokens(sum(tot)) if tot else "brak", cov, len(tasks),
+                 "%s w %d" % (fmt_tokens(sum(rest)), len(rest)) if rest else "brak"))
 
     logdir = repo / ".kierownik" / "log"
     if logdir.is_dir():

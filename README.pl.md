@@ -98,10 +98,18 @@ codex/              zestaw Codex v13
   docs/             analiza portu, wyniki walidacji i źródła
   tests/            testy instalatora i adaptera CLI
 archiwum/           poprzednie wersje
+narzedzia/          narzędzia właściciela, nieinstalowane: miernik.py (miernik praktyki)
 .github/workflows/  CI: oba zestawy testów na Linuksie, Windows i macOS (Python 3.11 i 3.13)
                     oraz część Claude na systemowym Pythonie macOS (3.9)
 evals/              evale: projekt testowy, ukryte testy, ocena przebiegów (evals/README.md)
 ```
+
+`narzedzia/miernik.py` mierzy, jak kierownik naprawdę pracuje w prowadzonym projekcie — tylko odczyt, tylko
+stdlib: `python3 narzedzia/miernik.py <repo> [--od RRRR-MM-DD] [--do RRRR-MM-DD]`. Liczy commity (w tym checkpointy
+`docs(kierownik)` i scalenia `merge(…)`) oraz długość `docs/TODO.md`, `docs/PROJEKT.md` i `AGENTS.md` z `HEAD`.
+Z wpisów zakończonych zadań (TODO.md „Zrobione” + `docs/DONE.md`) liczy etykiety recenzji, rundy poprawek
+i tokeny na unikalne ID zadania, nie na wystąpienie, i podaje mianownik (`ZADANIA`). `--od/--do` zawężają tylko
+commity; wpisy zawsze obejmują całą historię plików. Instalator go nie instaluje.
 
 Testy lokalnie: `python3 -m unittest discover -s tests` oraz `python3 -m unittest discover -s codex/tests`.
 To samo uruchamia CI przy każdym PR i pushu do main.

@@ -115,22 +115,25 @@ class MiernikTest(unittest.TestCase):
     def test_k3_etykiety(self):
         p = self.m()
         d = parse(p.stdout)
-        self.assertEqual(d["BEZ_RECENZJI_INNEJ_RODZINY"], "3")
+        self.assertEqual(d["BEZ_RECENZJI_INNEJ_RODZINY"], "wystąpień 3, zadań 3, poza wpisem z ID 0")
         self.assertIn("  POWÓD 2x: decyzja właściciela", p.stdout)
         self.assertIn("  POWÓD 1x: brak Codexa", p.stdout)
-        self.assertEqual(d["RECENZJA_TĄ_SAMĄ_KLASĄ"], "1")
-        self.assertEqual(d["BEZ_NIEZALEŻNEJ_RECENZJI"], "1")
-        self.assertEqual(d["PRZEKLASYFIKOWANO"], "1")
+        for k in ("RECENZJA_TĄ_SAMĄ_KLASĄ", "BEZ_NIEZALEŻNEJ_RECENZJI", "PRZEKLASYFIKOWANO"):
+            self.assertEqual(d[k], "wystąpień 1, zadań 1, poza wpisem z ID 0")
 
     def test_k4_rundy(self):
-        # T-001: 1; T-002: 0; T-003: bez danych (73 i 600 pomijane); T-004: 3; DONE T-000: 2
+        # T-001: 1; T-002: 0; T-003 i CDI-73 (to samo ID-podobne w pierwszej linii): bez danych
+        # (73 i 600 pomijane); T-004: 3; DONE T-000: 2
         d = parse(self.m().stdout)
-        self.assertEqual(d["RUNDY"], "0: 1, 1: 1, 2: 1, ≥3: 1, bez danych: 1 (wpisów 5)")
+        self.assertEqual(d["ZADANIA"], "6 unikalnych ID we wpisach (TODO.md „Zrobione” + docs/DONE.md), "
+                                       "wpisów bez ID: 0")
+        self.assertEqual(d["ZAKRES WPISÓW"], "cała historia plików — --od/--do dotyczą tylko commitów")
+        self.assertEqual(d["RUNDY"], "0: 1, 1: 1, 2: 1, ≥3: 1, bez danych: 2 (zadań 6)")
 
     def test_k5_tokeny(self):
         # 165+175+74 + (1,5+2000) + 10 + 5 = 2430,5k -> 2.4 mln; wpisy z danymi: T-001, T-002, T-004, T-000
         d = parse(self.m().stdout)
-        self.assertEqual(d["TOKENY"], "2.4 mln (w 4 z 5 wpisów)")
+        self.assertEqual(d["TOKENY"], "2.4 mln (w 4 z 6 zadań; wpisy bez ID: brak)")
 
     def test_k6_logi(self):
         self.assertEqual(parse(self.m().stdout)["LOGI"], "3, w tym main: 1")
@@ -168,6 +171,45 @@ class MiernikTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             p = run(sys.executable, str(ROOT / "install.py"), "--dry-run", "--home", home, cwd=ROOT)
         self.assertNotIn("narzedzia", p.stdout + p.stderr)
+
+
+class MiernikZadaniaTest(unittest.TestCase):
+    """K11–K12: liczenie na unikalne zadanie, nie na wystąpienie."""
+    TODO = """# TODO
+Uwaga: bez recenzji innej rodziny poza listą.
+
+## Zrobione
+- [x] T-050 | wyk. 10k | 1 runda
+      bez recenzji innej rodziny; bez recenzji innej rodziny; bez recenzji innej rodziny
+- [x] porządki bez numeru | 4k | 2 rundy | bez recenzji innej rodziny
+"""
+    DONE = """# Zrobione
+- T-050 | poprawka 5k | 2 rundy
+- T-051 | 1 runda
+"""
+
+    def test_k11_k12_unikalne_zadania(self):
+        with tempfile.TemporaryDirectory() as t:
+            run("git", "init", "-q", cwd=t)
+            (Path(t) / "docs").mkdir()
+            (Path(t) / "docs" / "TODO.md").write_text(self.TODO, encoding="utf-8")
+            (Path(t) / "docs" / "DONE.md").write_text(self.DONE, encoding="utf-8")
+            run("git", "add", "-A", cwd=t)
+            run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x", cwd=t)
+            before = snapshot(t)
+            p = run(sys.executable, str(MIERNIK), t, "--od", "2999-01-01")
+            self.assertEqual(snapshot(t), before)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        d = parse(p.stdout)
+        self.assertEqual(d["COMMITY"], "0")
+        # T-050 w dwóch wpisach = jedno zadanie; --od nie zawęża wpisów
+        self.assertEqual(d["ZADANIA"], "2 unikalnych ID we wpisach (TODO.md „Zrobione” + docs/DONE.md), "
+                                       "wpisów bez ID: 1")
+        # 5 wystąpień: 3 w jednym wpisie T-050, 1 we wpisie bez ID, 1 poza listą
+        self.assertEqual(d["BEZ_RECENZJI_INNEJ_RODZINY"], "wystąpień 5, zadań 1, poza wpisem z ID 2")
+        # rundy: T-050 = max(1, 2) = 2, T-051 = 1; tokeny T-050 = 10k + 5k
+        self.assertEqual(d["RUNDY"], "0: 0, 1: 1, 2: 1, ≥3: 0, bez danych: 0 (zadań 2)")
+        self.assertEqual(d["TOKENY"], "15k (w 1 z 2 zadań; wpisy bez ID: 4k w 1)")
 
 
 if __name__ == "__main__":
