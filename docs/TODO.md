@@ -10,10 +10,10 @@ Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fab
 W toku:
 - T-010 — kier-wykonawca sonnet (claude-sub), worktree agenta (.claude/worktrees/), wynik: raport agenta
   przydział wykonawca: autor —, ryzyko NISKIE, typowa, kryteria jednym poleceniem → wymagane STANDARDOWY, dowolna → claude-sub sonnet; ścieżka szybka
-- recenzja planu E2 — codex-cli gpt-6.1-sol, .kierownik/wt/P2-ro, wynik → .kierownik/P2-rec.md
-  przydział recenzja planu: autor fable/Anthropic → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
+  stan: 01bdd22 na task/T-010-miernik, 94+22 OK (KIER test); K10 NIE (README/AGENTS brak mimo raportu) → runda poprawek po poprawce planu
+- poprawka planu E2 po recenzji codex (P2-rec: 6 BLOKUJĄCE, „poprawić przed T-011–T-017”) — kier-architekt fable, docs/tasks/E2.md
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: zebrać T-010 (recenzja kier-recenzent opus + własne testy) i recenzję planu; T-011 po zgodzie właściciela (pyt. 1).
+Następny krok: commit poprawionego docs/tasks/E2.md → runda poprawek T-010 (sonnet; K10 + ew. nowe kryteria) → recenzja kier-recenzent opus.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
