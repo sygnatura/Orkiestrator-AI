@@ -10,8 +10,7 @@ Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fab
 W toku:
 - T-010 — kier-wykonawca sonnet (claude-sub), worktree agenta (.claude/worktrees/), wynik: raport agenta
   przydział wykonawca: autor —, ryzyko NISKIE, typowa, kryteria jednym poleceniem → wymagane STANDARDOWY, dowolna → claude-sub sonnet; ścieżka szybka
-  stan: 01bdd22 na task/T-010-miernik, 94+22 OK (KIER test); K10 NIE (README/AGENTS brak mimo raportu) → runda poprawek po poprawce planu
-- poprawka planu E2 po recenzji codex (P2-rec: 6 BLOKUJĄCE, „poprawić przed T-011–T-017”) — kier-architekt fable, docs/tasks/E2.md
+  stan: 01bdd22 na task/T-010-miernik, 94+22 OK (KIER test); K10 NIE (README/AGENTS brak mimo raportu) → runda 1: K10 + K11–K12 (kryteria v2 po recenzji planu)
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
 Następny krok: commit poprawionego docs/tasks/E2.md → runda poprawek T-010 (sonnet; K10 + ew. nowe kryteria) → recenzja kier-recenzent opus.
 Ustalenia:
@@ -30,7 +29,7 @@ Część 1 — miernik (pełny, po kolei):
 - [ ] K-1 (kierownik) | punkt odniesienia cdi/TransAI/rekruter → `docs/pomiary/E2-baza.md`, bramka właściciela | T-011 | TODO
 Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
 - [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
-      → OPCJONALNE | T-015 P4 plan prostego etapu pisze kierownik | T-016 P2a warunkowe | T-017 strażnik długości SKILL.md
+      → OPCJONALNE | T-015 P4 plan prostego etapu pisze kierownik | (T-016 P2a ODŁOŻONE, nie w E2) | T-017 strażnik długości SKILL.md
 - [ ] K-2 (kierownik) | ślepy sprawdzian scenariuszowy S6–S14
 
 ## Następne etapy
@@ -41,7 +40,8 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
 - (2026-11-21) Instalacja E1 na maszynie teraz czy po zakończeniu sesji CDI? Rekomendacja: po E22 w CDI.
 - (2026-11-21) E2 pyt. 1 (blokuje T-011): miernik czyta z transkryptów Claude Code (~/.claude/projects/) i `.kierownik/*.err`
   trzech projektów tylko liczniki tokenów, model, czas, typ agenta; wypisuje sumy? Rekomendacja: tak (transkrypty żyją ~30 dni).
-- (po K-1) E2 pyt. 2: zgoda na P1, P3, P4 i `tryb: zwarty` partii reguł; P2a wg progów (docs/tasks/E2.md). pyt. 3: evale — rekomendacja: nie teraz.
+- (po K-1) E2 pyt. 2: zgoda na P1, P3, P4 — tylko te, które przejdą próg (docs/tasks/E2.md), zamknięcie „skutek niepotwierdzony
+  do pilota” — i `tryb: zwarty` partii reguł; P2a: rekomendacja nie w E2. pyt. 3: evale — rekomendacja: nie teraz.
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
