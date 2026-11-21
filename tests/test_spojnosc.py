@@ -104,6 +104,13 @@ class SharedFilesTest(unittest.TestCase):
             self.assertIn('under `status` only list', text, skill.relative_to(REPO))
             self.assertIn('under `stop` only record', text, skill.relative_to(REPO))
 
+    def test_state_header_templates_hold_no_fields_that_go_stale(self):
+        for templates in (CLAUDE / 'SZABLONY.md', CODEX / 'SZABLONY.md'):
+            text = read(templates)
+            self.assertNotIn('main @ <sha> |', text, templates.relative_to(REPO))
+            self.assertIn('Ostatni zweryfikowany: <sha scalenia> (<co potwierdzono>)', text)
+            self.assertIn('Aktualizacja: po etapie E<n>\n', text)
+
     def test_template_carries_no_pre_given_consent(self):
         self.assertNotIn('2026-10-18', read(CLAUDE / 'ZESPOL_WZOR.md'))
         self.assertIn('BRAK', read(CLAUDE / 'ZESPOL_WZOR.md'))
