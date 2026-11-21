@@ -1,4 +1,4 @@
-# Resuming the v12 lead — Claude ↔ Codex
+# Resuming the lead — Claude ↔ Codex
 
 ## Shared sources
 
@@ -45,8 +45,8 @@ Update the existing TODO header, not a separate file. Record (in Polish):
 
 ```text
 Cel / etap / zatwierdzony plan: <ścieżki i źródło decyzji>
-Gałąź główna @ pełny SHA / ostatni zweryfikowany: <wersja + dowód>
-W toku: <ID, status v10, gałąź, baza, ostatni commit, katalog/maszyna>
+Ostatni zweryfikowany: <pełny SHA scalenia> (<co potwierdzono>)
+W toku: <ID, status v10, gałąź, baza, ostatni commit, katalog/maszyna, miejsce wyniku (plik wyniku, worktree)>
 Lokalne zmiany: <autor/obszary/staging, bez sekretów>
 Wykonawca: <narzędzie, faktyczny model/klasa, ID/los sesji, zlecenie/runda>
 Recenzja: <oceniony SHA, świeży kontekst, werdykt, dowody, odstępstwa>

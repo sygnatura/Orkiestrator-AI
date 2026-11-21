@@ -1,4 +1,4 @@
-# ZLECENIA v12 — Codex
+# ZLECENIA — Codex
 
 Order text is in Polish; keep the field names below. An order is self-contained: PO CO, real paths and full
 SHAs, scope, the original criteria, environment and permissions. A native agent gets the right role and minimal

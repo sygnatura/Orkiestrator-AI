@@ -1,9 +1,10 @@
 # ZESPOL_PROCEDURY — runner registry procedures (shared by the Claude Code and Codex hosts)
 
 Read by the lead only when the trigger occurs: A — no registry found (SKILL.md, section 1), „Stan wypełnienia”
-NIEWYPEŁNIONY, or a registry without the line „Registry v12, schemat 2”; B — the owner writes `zespół: …`, a limit message arrives, or a new model/provider appears. Running a
-CLI runner: URUCHAMIANIE_CLI.md. State goes into the registry, never into this file. "Host" = the tool the lead runs
-in (Claude Code or Codex); "runner" = a row of the registry.
+NIEWYPEŁNIONY, or a registry without the line „Registry v12, schemat 2”; B — the owner writes `zespół: …`, a limit
+message arrives, the host refuses to start a runner, or a new model/provider appears. Running a CLI runner:
+URUCHAMIANIE_CLI.md. State goes into the registry, never into this file. "Host" = the tool the lead runs in (Claude
+Code or Codex); "runner" = a row of the registry.
 
 ## A. Registry setup (once per machine; afterwards only updates)
 
@@ -59,21 +60,26 @@ as not given either.
    set that MODEL's state; otherwise set the SUBSCRIPTION's state (every runner of it is affected, on both hosts).
    `niedostępny do <czas>` with the reset time from the message, or now + 5 h „(szacunek)” when it gives none. When the
    time has passed the item may be tried once; a limit again → double the previous wait.
-2. **Owner's messages**: `zespół: rezygnuję z X` / `nie używaj X` → `wyłączony przez właściciela`;
+2. **The host refuses to start a runner** (its classifier or policy blocks launching that CLI or agent — e.g.
+   „Create Unsafe Agents” for `agy` started from Claude Code): the runner row's „Host” stops covering this host
+   (`oba` → the other host; only this host → `—`), with an entry in „Historia zmian” (the owner can restore it with
+   `zespół: …`). Don't retry with another syntax, wrapper or tool and don't ask the owner; route on as when that runner
+   is no candidate (SKILL.md section 7, point 4). A refused single command inside a runner that did start is not this.
+3. **Owner's messages**: `zespół: rezygnuję z X` / `nie używaj X` → `wyłączony przez właściciela`;
    `zespół: X wymaga credits` → the model `wymaga credits`; `zespół: oszczędzaj X` → raise X's Priorytet number (and
    `zespół: używaj X` → lower it); `zespół: mam X` → new subscription, models and runner rows, then A.3–A.5 for it;
    consent to a CLI's no-sandbox mode given or revoked (`zespół: agy bez trybu bez sandboxa`) → that runner row
    and „Historia zmian”.
-3. **New version in an existing line** (an alias already follows it): fix only notes that name versions. Effort levels
+4. **New version in an existing line** (an alias already follows it): fix only notes that name versions. Effort levels
    don't mean the same across generations: if the vendor changed the recommended effort for the line, fix the effort
    of the roles of that class (agent files / role TOML and the host table).
-4. **New line, new alias, or a change in the strength order**: assign the model to a class (capability and cost
+5. **New line, new alias, or a change in the strength order**: assign the model to a class (capability and cost
    relative to the others) and family, confirm with the owner, add/update the model row — that is the whole change,
    because every order names its model explicitly. Optional housekeeping, so fallbacks stay sensible: the `model:`
    defaults in `~/.claude/agents/kier-*.md` / role TOML, and for the lead's own class the `"model"` value in
    `.claude/settings.json` (SZABLONY.md, section 8). A Claude model without an alias can't be passed per call (the
    `model` parameter takes aliases only) — note it in „Uwagi”; it works only as a frontmatter default.
-5. **A class missing everywhere** (e.g. NAJMOCNIEJSZY needs credits nobody pays) → nothing to edit in agents: SKILL.md
+6. **A class missing everywhere** (e.g. NAJMOCNIEJSZY needs credits nobody pays) → nothing to edit in agents: SKILL.md
    section 7 steps down with the recorded label.
-6. A permanent effort change of a role only after an observed problem or a measured gain, with the reason in
+7. A permanent effort change of a role only after an observed problem or a measured gain, with the reason in
    „Historia zmian”. Every change → an entry in „Historia zmian”.

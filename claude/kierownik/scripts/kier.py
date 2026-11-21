@@ -11,8 +11,9 @@ Test commands come only from the `- Testy:` / `- Lint:` lines of AGENTS.md as co
 command line, so a blanket permission for this script doesn't allow arbitrary commands.
 
 Exit codes: 0 OK | 1 tests red or untrustworthy (merge undone) | 2 usage/internal error | 3 refused, nothing changed |
-4 conflict, aborted | 5 merged and green, but push failed | 6 merged and pushed, cleanup incomplete |
-`test`: the command's own exit code.
+4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with --push), cleanup
+incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
+merge) and its traceback goes to kier.log, not to the output.
 """
 
 from __future__ import annotations  # adnotacje X | None działają też na Pythonie 3.9 (macOS)
@@ -27,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import traceback
 
 EXCLUDES = ('.kierownik/', '.claude/worktrees/')
 # Owned by tools — nobody writes code there, so they are recreatable wherever they appear. Keep identical to CACHE
@@ -36,6 +38,13 @@ CACHE = ('node_modules', '.venv', 'venv', '__pycache__', '*.pyc', '.pytest_cache
 # Usual build output — recreatable only when the project ignores it; an unignored build/x.py is someone's work.
 OUTPUT = ('build', 'dist', 'target', 'coverage', 'htmlcov', '.next', '*.log')
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
+# State files every lead session reads (SKILL.md, section 9): over the limit they cost tokens in every turn.
+STATE_FILES = {
+    'docs/TODO.md': 'starsze „Zrobione” do docs/DONE.md, zamknięte etapy do jednej linii',
+    'docs/PROJEKT.md': 'zostaw opis obecnego systemu, historię i uzasadnienia do docs/decisions/',
+    'AGENTS.md': 'usuń nieaktualne reguły; reguły ról należą do definicji agentów, nie do AGENTS.md',
+}
+STATE_LIMIT, DONE_LIMIT = 150, 10
 REPO: Path = Path.cwd()
 MAIN: str | None = None
 REPO_GIT: Path = Path('.git')  # the main checkout's own git dir, read once at start
@@ -159,14 +168,32 @@ def leftovers(cwd: Path) -> list[str]:
                    if not matches(entry, CACHE + OUTPUT) and not env_copy(entry, cwd)]
 
 
-def remove_worktree(path: Path) -> bool:
+def remove_worktree(tree: dict) -> str:
     """`git worktree remove` without --force, called only after leftovers() found no work; untracked caches (which
-    Git refuses on) go first."""
+    Git refuses on) go first. Returns '' when removed, otherwise why the worktree stays. A locked worktree (e.g. one
+    a running agent still uses) is not touched at all."""
+    path = tree['path']
+    if tree.get('locked'):
+        note = f' ({tree["locked"]})' if isinstance(tree['locked'], str) else ''
+        shown = f'"{path}"' if ' ' in str(path) else str(path)
+        return (f'zablokowany przez `git worktree lock`{note} — może go używać działający agent; gdy nikt w nim '
+                f'nie pracuje: `git worktree unlock {shown}` i sprzątanie jeszcze raz')
+    failed = []
     for entry in untracked(path):
         target = path / entry
         if matches(entry, CACHE) and (target.is_file() or target.is_symlink()):
-            target.unlink()
-    return ok('worktree', 'remove', str(path))
+            try:
+                target.unlink()
+            except OSError as error:
+                failed.append(f'{entry} ({error.strerror or error})')
+    if failed:
+        return ('nie usunięto plików odtwarzalnych: ' + ', '.join(failed[:5])
+                + ' — zmień uprawnienia albo usuń je ręcznie')
+    removed = git('worktree', 'remove', str(path), check=False)
+    if removed.returncode:
+        said = (removed.stderr.strip() or removed.stdout.strip() or f'exit {removed.returncode}').splitlines()[0]
+        return f'git odmówił usunięcia: {said}'
+    return ''
 
 
 def names(*args: str, cwd: Path | None = None) -> list[str]:
@@ -459,14 +486,43 @@ def cmd_env(args) -> int:
         out('WORKTREE', f'{tree["typ"]} {relative(tree["path"])} '
             f'{tree["branch"] or "odłączony @ " + tree.get("HEAD", "")[:9]} ({state})')
     merged = set(text('branch', '--merged', main, '--format=%(refname:short)').splitlines())
+    first_parent = set(text('rev-list', '--first-parent', main).split())
     for name in text('for-each-ref', '--format=%(refname:short)', 'refs/heads/task/').splitlines():
-        out('ZADANIE', f'{name} ({"scalona" if name in merged else "niescalona"})')
+        if name not in merged:
+            out('ZADANIE', f'{name} (niescalona)')
+        elif text('rev-parse', name) in first_parent:  # a new branch with no commits of its own yet
+            out('ZADANIE', f'{name} (scalona)')
+        else:
+            task = re.match(r'task/([A-Za-z]+-?\d+)', name)
+            out('ZADANIE', f'{name} (scalona) — pozostałość po scaleniu: kier.py cleanup '
+                f'{task.group(1) if task else name.removeprefix("task/")}')
     claude_dirs = {tree['path'].name for tree in trees if tree['typ'] == 'claude'}
     for name in text('for-each-ref', '--format=%(refname:short)', 'refs/heads/worktree-*').splitlines():
         if name.removeprefix('worktree-') not in claude_dirs:
             removed = ok('branch', '-d', name)
             out('SIEROTA', f'{name} — {"usunięta" if removed else "zostawiona (niescalona)"}')
+    state_warnings()
     return 0
+
+
+def state_warnings() -> None:
+    """`PLIK:` lines for bloated state files — only lines and `- [x]` entries under „## Zrobione” are counted."""
+    for name, advice in STATE_FILES.items():
+        path = REPO / name
+        try:
+            lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+        except OSError:  # missing or unreadable: the warning is only a help, never an error of `env`
+            continue
+        if len(lines) > STATE_LIMIT:
+            out('PLIK', f'{name} — {len(lines)} linii (limit {STATE_LIMIT}): {advice}')
+        done, inside = 0, False
+        for line in lines:
+            if line.startswith('## '):
+                inside = line[3:].startswith('Zrobione')
+            elif inside and line.lstrip().startswith('- [x]'):
+                done += 1
+        if done > DONE_LIMIT:
+            out('PLIK', f'{name} — „Zrobione” ma {done} wpisów (limit {DONE_LIMIT}): przenieś starsze do docs/DONE.md')
 
 
 def prepare_detached(path: Path, ref: str) -> None:
@@ -624,17 +680,21 @@ def cmd_merge(args) -> int:
     merge_sha = text('rev-parse', 'HEAD')
     out('MERGE', f'{merge_sha[:9]} {message}')
     code = run_test(f'{args.task}-main', command, REPO, args.tail)
-    touched = dirty(REPO, untracked=False)
+    touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
+    for path in touched[:10]:
+        out('ZMIENIONE', path)
     if code or touched:
         undo(before, args.task)
         out('COFNIĘTO', f'{main} @ {before[:9]} (bez push — gałąź {branch} zostaje)')
-        reason = ('testy zmieniły pliki śledzone — wynik niewiarygodny' if touched else
-                  'testy czerwone') + '; zadanie wraca do W TOKU z obserwacjami z logu'
-        raise Stop(1, 'CZERWONE', reason)
+        reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) — '
+                  'wynik niewiarygodny' if touched else 'testy czerwone')
+        raise Stop(1, 'CZERWONE', reason + '; zadanie wraca do W TOKU z obserwacjami z logu')
+    done = 'scalone i zielone, bez push'
     if args.push and has_remote():
         if not ok('push', 'origin', main):
             raise Stop(5, 'BŁĄD', f'scalone i zielone, ale `git push origin {main}` się nie udał')
         out('PUSH', f'origin {main}')
+        done = 'scalone, zielone i wypchnięte'
     elif args.push:
         out('PUSH', 'pominięty — brak remote')
     if not args.no_cleanup:
@@ -642,28 +702,32 @@ def cmd_merge(args) -> int:
             return cleanup(args.task, branch)
         except Stop as stop:
             if stop.code == 3:
-                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', 'scalone i wypchnięte; ' + stop.message) from None
+                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; {stop.message}') from None
             raise
+        except Exception as error:  # the merge stands: a failed cleanup must not look like a failed merge
+            raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; sprzątanie przerwane: {crash(error)}') from None
     return 0
 
 
 def cleanup(task: str, branch: str | None) -> int:
-    refused = False
+    refused = []
     rec = REPO / '.kierownik' / 'wt' / f'{task}-rec'
     for tree in worktrees():
         if tree['typ'] == 'główny' or not (tree['branch'] == branch and branch or tree['path'] == rec):
             continue
         work = leftovers(tree['path']) if tree['path'].is_dir() else []
         if work:
-            refused = True
+            refused.append(f'{relative(tree["path"])}: pliki poza commitami')
             out('ZOSTAWIONO', f'{relative(tree["path"])} — pliki poza commitami, które nie są odtwarzalne:')
             for entry in work[:10]:
                 print('   ' + entry)
             continue
-        if dirty(tree['path'], untracked=False) or not remove_worktree(tree['path']):
-            refused = True
-            out('ZOSTAWIONO', f'{relative(tree["path"])} — pliki poza commitami:')
-            for line in dirty(tree['path'])[:10]:
+        changes = dirty(tree['path'], untracked=False)
+        reason = 'pliki poza commitami:' if changes else remove_worktree(tree)
+        if reason:
+            refused.append(f'{relative(tree["path"])}: {reason.rstrip(":")}')
+            out('ZOSTAWIONO', f'{relative(tree["path"])} — {reason}')
+            for line in changes[:10]:
                 print('   ' + line)
         else:
             out('USUNIĘTO', relative(tree['path']))
@@ -675,11 +739,12 @@ def cleanup(task: str, branch: str | None) -> int:
         if ok('branch', '-d', branch):
             out('USUNIĘTO', branch)
         else:
-            refused = True
+            refused.append(f'{branch}: niescalona')
             out('ZOSTAWIONO', f'{branch} — niescalona z bieżącą gałęzią')
     git('worktree', 'prune', check=False)
     if refused:
-        raise Stop(3, 'ODMOWA', 'część sprzątania odmówiona — sprawdź wyżej; --force tylko po wykluczeniu zapomnianej pracy')
+        raise Stop(3, 'ODMOWA', f'część sprzątania odmówiona — {"; ".join(refused)}; --force tylko po wykluczeniu '
+                   'zapomnianej pracy')
     return 0
 
 
@@ -701,8 +766,9 @@ def cmd_fix_round(args) -> int:
         if changes:
             raise Stop(3, 'ODMOWA', f'{relative(tree["path"])} ma niezapisaną pracę ({len(changes)} zmian) — '
                        'zabezpiecz ją commitem na gałęzi zadania')
-        if not remove_worktree(tree['path']):
-            raise Stop(3, 'ODMOWA', f'git nie usunął {relative(tree["path"])} — sprawdź `git -C <katalog> status`')
+        reason = remove_worktree(tree)
+        if reason:
+            raise Stop(3, 'ODMOWA', f'{relative(tree["path"])} zostaje: {reason} — sprawdź `git -C <katalog> status`')
         out('USUNIĘTO', relative(tree['path']))
         helper = f'worktree-{tree["path"].name}'
         if ok('rev-parse', '--verify', '--quiet', f'refs/heads/{helper}') and ok('branch', '-d', helper):
@@ -803,6 +869,12 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 
+def crash(error: Exception) -> str:
+    """Log the traceback of an unexpected exception; return its one-line description for POWÓD."""
+    log(f'{datetime.now():%Y-%m-%d %H:%M:%S} nieoczekiwany wyjątek\n{traceback.format_exc()}')
+    return f'{type(error).__name__}: {error} (szczegóły: {relative(REPO / ".kierownik" / "log" / "kier.log")})'
+
+
 def main(argv=None) -> int:
     global REPO, MAIN, REPO_GIT
     for stream in (sys.stdout, sys.stderr):
@@ -824,6 +896,10 @@ def main(argv=None) -> int:
             out('POWÓD', stop.message)
         out('WYNIK', stop.result)
         return stop.code
+    except Exception as error:  # a traceback would end with exit 1, which means "tests red" to the lead
+        out('POWÓD', f'błąd wewnętrzny kier.py — {crash(error)}')
+        out('WYNIK', 'BŁĄD')
+        return 2
     if args.cmd != 'test':
         out('WYNIK', 'OK')
     return code

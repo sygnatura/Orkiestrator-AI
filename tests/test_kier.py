@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('kierownik_kier', REPO / 'claude/kierownik/scripts/kier.py')
@@ -247,6 +248,111 @@ class ReviewFindingsTest(Fixture):
         code, output = self.kier('merge', 'T-023')
         self.assertEqual(code, 0, output)
         self.assertFalse(path.exists())
+
+    @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'uprawnienia katalogu POSIX (root je omija)')
+    def test_unremovable_cache_file_is_left_with_its_cause_after_a_good_merge(self):
+        path = self.task('T-025', 'ro', 'a\n', 'A\n')
+        cache = path / 'pkg/__pycache__'
+        cache.mkdir(parents=True)
+        (cache / 'm.pyc').write_bytes(b'\0')
+        cache.chmod(0o555)
+        self.addCleanup(cache.chmod, 0o755)
+        code, output = self.kier('merge', 'T-025')
+        self.assertEqual(code, 6, output)
+        self.assertIn('MERGE: ', output)
+        self.assertRegex(output, r'ZOSTAWIONO: .*pkg/__pycache__/m\.pyc \(Permission denied\)')
+        self.assertNotIn('Traceback', output)
+        self.assertIn('merge(T-025)', self.git('log', '-1', '--format=%s', 'main'))
+
+    def test_cleanup_names_a_worktree_lock_and_how_to_lift_it(self):
+        path = self.task('T-027', 'lock', 'a\n', 'A\n')
+        self.assertEqual(self.kier('merge', 'T-027', '--no-cleanup')[0], 0)
+        self.git('worktree', 'lock', str(path))
+        code, output = self.kier('cleanup', 'T-027')
+        self.assertEqual(code, 3, output)
+        reason = next(line for line in output.splitlines() if line.startswith('POWÓD:'))
+        self.assertIn('zablokowany', reason)
+        self.assertIn(f'git worktree unlock {path}', reason)
+        self.assertNotIn('pliki poza commitami', output)
+        self.assertTrue(path.is_dir())
+        self.git('worktree', 'unlock', str(path))
+        code, output = self.kier('cleanup', 'T-027')
+        self.assertEqual(code, 0, output)
+        self.assertFalse(path.exists())
+
+    @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'uprawnienia katalogu POSIX (root je omija)')
+    def test_cleanup_quotes_the_first_line_of_another_git_refusal(self):
+        path = self.task('T-028', 'git', 'a\n', 'A\n')
+        self.assertEqual(self.kier('merge', 'T-028', '--no-cleanup')[0], 0)
+        (path / 'dist').mkdir()
+        (path / 'dist/app.whl').write_text('x')
+        (path / 'dist').chmod(0o555)
+        self.addCleanup((path / 'dist').chmod, 0o755)
+        code, output = self.kier('cleanup', 'T-028')
+        self.assertEqual(code, 3, output)
+        reason = next(line for line in output.splitlines() if line.startswith('POWÓD:'))
+        self.assertRegex(reason, r'git odmówił usunięcia: \S+.*; --force')
+        self.assertNotIn('pliki poza commitami', output)
+
+    def test_env_points_at_leftovers_of_merged_tasks_only(self):
+        self.git('branch', 'task/T-029-nowa')
+        self.task('T-030', 'otwarta', 'a\n', 'A\n')
+        code, before = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, before)
+        self.assertIn('ZADANIE: task/T-029-nowa (scalona)\n', before)
+        self.assertIn('ZADANIE: task/T-030-otwarta (niescalona)\n', before)
+        self.assertNotIn('cleanup', before)
+        self.assertEqual(self.kier('merge', 'T-030', '--no-cleanup')[0], 0)
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertIn('ZADANIE: task/T-030-otwarta (scalona) — pozostałość po scaleniu: kier.py cleanup T-030', output)
+        self.assertEqual(output.count('kier.py cleanup'), 1, output)
+
+    def test_env_warns_only_about_state_files_over_the_limit(self):
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertNotIn('PLIK', output)
+        docs = self.repo / 'docs'
+        docs.mkdir()
+        (docs / 'PROJEKT.md').write_text('linia\n' * 150, encoding='utf-8')
+        done = '## Zrobione (10 ostatnich)\n' + '- [x] T-001 | opis\n' * 10
+        (docs / 'TODO.md').write_text('# TODO\n' + done + '## Pomysły\n- [x] nie z „Zrobione”\n', encoding='utf-8')
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertNotIn('PLIK', output)
+        (docs / 'TODO.md').write_text('# TODO\n' + done + '- [x] T-011 | opis\n' + 'x\n' * 187, encoding='utf-8')
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertRegex(output, r'PLIK: docs/TODO\.md — 200 linii \(limit 150\): \S')
+        self.assertRegex(output, r'PLIK: docs/TODO\.md — „Zrobione” ma 11 wpisów .*docs/DONE\.md')
+        self.assertEqual(output.count('PLIK:'), 2, output)
+
+    @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'uprawnienia pliku POSIX (root je omija)')
+    def test_env_skips_an_unreadable_state_file(self):
+        (self.repo / 'docs').mkdir()
+        todo = self.repo / 'docs/TODO.md'
+        todo.write_text('linia\n' * 200, encoding='utf-8')
+        todo.chmod(0)
+        self.addCleanup(todo.chmod, 0o644)
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertNotIn('PLIK', output)
+
+    def test_unexpected_exception_is_an_error_not_red_tests(self):
+        with mock.patch.object(kier, 'cmd_env', side_effect=RuntimeError('awaria')):
+            code, output = self.kier('env')
+        self.assertEqual(code, 2, output)
+        self.assertIn('WYNIK: BŁĄD', output)
+        self.assertNotIn('Traceback', output)
+        self.assertIn('RuntimeError: awaria', (self.repo / '.kierownik/log/kier.log').read_text(encoding='utf-8'))
+        self.task('T-026', 'x', 'a\n', 'A\n')
+        with mock.patch.object(kier, 'cleanup', side_effect=RuntimeError('awaria')):
+            code, output = self.kier('merge', 'T-026')
+        self.assertEqual(code, 6, output)
+        self.assertIn('scalone i zielone, bez push', output)
 
     def test_ro_check_rejects_a_source_file_in_a_build_directory(self):
         self.task('T-024', 'r', 'a\n', 'A\n')
@@ -506,6 +612,8 @@ class ReviewFindingsTest(Fixture):
         code, output = self.kier('merge', 'T-012', '--push')
         self.assertEqual(code, 1, output)
         self.assertIn('STASH', output)
+        self.assertIn('ZMIENIONE: f.txt', output)
+        self.assertIn('testy albo równoległa edycja', output)
         self.assertEqual(self.git('rev-parse', 'HEAD'), before)
         self.assertEqual(self.git('rev-parse', 'origin/main'), before)
         self.assertEqual(self.git('status', '--porcelain'), '')

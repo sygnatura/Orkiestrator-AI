@@ -1,6 +1,6 @@
 # Archiwum poprzednich wersji
 
-Aktualny kierownik v10 jest w [claude/](../claude/README.md) i
+Aktualny kierownik jest w [claude/](../claude/README.md) i
 [codex/](../codex/README.md). Poniższe materiały zachowujemy jako historię;
 nie są potrzebne do instalacji aktualnego zestawu.
 

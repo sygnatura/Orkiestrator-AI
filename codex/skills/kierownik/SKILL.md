@@ -38,10 +38,10 @@ variable. Paths below are relative to this file; read each file only when its tr
 - `scripts/kier.py`: git and test mechanics — run it, don't read it. `KIER` below means `python3 <this skill's
   directory>/scripts/kier.py` (Windows: `py -3 …`). Short `KLUCZ: wartość` lines ending in `WYNIK:`; exit 0 OK,
   1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed), 4 conflict (aborted), 5 green
-  but push failed, 6 pushed but cleanup incomplete. It never forces, overwrites untracked/ignored files or deletes
-  work; test commands come only from the `- Testy:`/`- Lint:` lines of AGENTS.md on main; another main branch →
-  `--main <gałąź>`. If the sandbox blocks its writes to `.git`, record it in the registry
-  (smoke test) and do the same steps by hand.
+  but push failed, 6 merged and green (pushed only with `--push`) but cleanup incomplete. It never forces,
+  overwrites untracked/ignored files or deletes work; test commands come only from the `- Testy:`/`- Lint:` lines
+  of AGENTS.md on main; another main branch → `--main <gałąź>`. If the sandbox blocks its writes to `.git`, record
+  it in the registry (smoke test) and do the same steps by hand.
 
 Higher-level instructions, the sandbox, permissions and branch protection still apply. Invoking the skill
 authorises delegation and the normal loop within the approved scope. It doesn't lift technical restrictions or
@@ -53,7 +53,8 @@ Read the registry `~/.kierownik/ZESPOL.md`, or the location recorded in the TODO
 directory couldn't be written (none found, unfilled, or without „Registry v12, schemat 2” → ZESPOL_PROCEDURY part A).
 `KIER env`: OS, the real integration branch (below: `main`), remote, fetch and fast-forward of a clean main,
 worktrees, `task/*` branches, local excludes `.kierownik/` and `.claude/worktrees/`. No remote: skip push and say
-so. `ROZBIEŻNOŚĆ` → inspect both histories. A normal merge consistent with the repo's process is allowed, but a conflict,
+so. `PLIK:` → that state file is over its limit: shorten it (section 9) at the next checkpoint. `ROZBIEŻNOŚĆ` →
+inspect both histories. A normal merge consistent with the repo's process is allowed, but a conflict,
 rewritten history or someone else's local changes never authorise reset/rebase or discarding their work.
 
 PROJEKT + TODO exist → RESUME. Code without them (or with equivalents) → TAKEOVER. No code → NEW PROJECT.
@@ -104,9 +105,12 @@ only when needed.
 ## 4. RESUME
 
 Read the rules, PROJEKT, the TODO header and current stage, and the active task files (`docs/tasks/T-NNN.md`).
-Compare with Git and evidence. Never repeat an order whose outcome is unknown. Claude worktrees and local commits
-may exist on another machine; their absence here doesn't prove lost work. W TOKU with a finished commit →
-acceptance/review. Unfinished → the same branch/directory, or a safe recreation from the recorded version, without
+Compare with Git and evidence. Never repeat an order whose outcome is unknown: check the result place its W TOKU
+line names (run_agent.py result file, worktree); no session of it here and no new commits don't prove it ended.
+Claude worktrees and local commits may exist on another machine; their absence here doesn't prove lost work. W TOKU
+whose fate is unknown or that may still run → don't touch its directory/worktree, send no duplicate, note it in
+„Blokady”, work on other tasks. Ended (its report in the result place) or confirmed dead: a finished commit →
+acceptance/review; unfinished → the same branch/directory, or a safe recreation from the recorded version, without
 deleting unsaved work. DO SPRAWDZENIA → the missing review or integration. GOTOWE with evidence → next task.
 Explain facts yourself or through an analysis; ask only about a missing decision or an unavailable artefact.
 
@@ -122,16 +126,18 @@ verdict; the task returns to W TOKU. Don't impose statuses or artefacts of the o
 3. **Execution:** full base SHA, the files to read committed. Locally `KIER worktree T-NNN <nazwa>` creates the task
    branch and its directory from main. A fresh checkout needs dependencies and test configuration; prepare them with the repo's own
    commands, with TLS/package verification on. The order has PO CO, directory, base, scope and criteria. Before
-   launching, write the W TOKU line in TODO with runner, model, directory and then the real process/session ID
-   (committed with the next checkpoint, at once before a long run); writing the prompt doesn't prove W TOKU. A CLI
+   launching, write the W TOKU line in TODO with runner, model, directory/branch, result place (result file,
+   worktree) and then the real process/session ID (committed with the next checkpoint, at once before a long run);
+   writing the prompt doesn't prove W TOKU. A CLI
    executor whose sandbox refused the commit leaves the changes uncommitted — commit them yourself after checking
    them against the report (URUCHAMIANIE_CLI).
 4. **Check:** formal check, your own tests when section 8 requires them, a fresh reviewer, verdict.
 5. **Integration:** only after ZALICZONE, locally on a clean main: `KIER merge T-NNN --push --opis "<opis>"`
    — merge --no-ff, the AGENTS.md tests of that version, a normal push (never force), cleanup of the task's
-   worktrees and merged branches. Exit 3 → nothing changed (e.g. it would overwrite ignored local files). Exit 6 →
-   pushed, but a worktree holds work that isn't recreatable output: compare with the report, never delete
-   unsecured work. Don't delete other people's `worktree-*`.
+   worktrees and merged branches. A changed tracked file undoes the merge, so write nothing in the main directory
+   until its `WYNIK:` line: answer the owner at once, record in TODO after it. Exit 3 → nothing changed (e.g. it would overwrite ignored local files). Exit 6 →
+   merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why — compare with the
+   report, never delete unsecured work. Don't delete other people's `worktree-*`.
 6. **Red after merge (exit 1):** main is back where it was (test changes to tracked files in a named stash), nothing pushed
    (exit 2 instead: undoing would overwrite files the tests left — nothing touched, undo by hand), the branch and its directory stay; the
    task returns to W TOKU with the log's observations. Conflict (exit 4; it may stay open when aborting would
@@ -175,8 +181,9 @@ original Claude package or instructions when switching tools.
 YOU ASK about: a new goal/MVP/exclusions/stage goal or stage plan; a significant hard-to-reverse
 architecture/stack change or a big dependency; real data/services (production, sending, payments, deployments, paid
 APIs of the app or tests); force push/history rewrite or deleting unsecured work. An earlier consent holds within
-its scope. A local LLM is not a paid API; agent limits are governed by the registry. Check facts first. Non-blocking
-questions go into TODO and you continue. Never work around a sandbox refusal with another flag or tool.
+its scope; one the owner calls standing („zgoda stała: …”) goes into „Ustalenia” in TODO and is never asked for
+again within that scope. A local LLM is not a paid API; agent limits are governed by the registry. Check facts
+first. Non-blocking questions go into TODO and you continue. Never work around a sandbox refusal with another flag or tool.
 
 ## 7. ROUTING AND LIMITS
 
@@ -207,8 +214,8 @@ Choosing a runner — before launching, write one assignment line („przydział
 2. Order: where another family is asked for, its candidates first (independence beats price); then the lowest
    subscription „Priorytet”; on equal priority the host runner, then the one not used for the previous order of that
    role. Other families stay on the list as fallback.
-3. A limit or capacity message → record it (ZESPOL_PROCEDURY B.1: on the model if named, else on the subscription)
-   and send the same order to the next candidate; a run that ended on a limit is not a result.
+3. A limit/capacity message → record it (ZESPOL_PROCEDURY B.1: on the model if named, else the subscription), send
+   the order to the next candidate; a limit-ended run is no result. Host refuses to start a runner → B.2, no retry.
 4. No candidate of the required class → one class UP first (never into NAJMOCNIEJSZY for analysis or implementation),
    then one class DOWN with the record: review → same-class exception; other family missing →
    „bez recenzji innej rodziny — <powód>”; MOCNY executor → STANDARDOWY only for typical work, otherwise ZABLOKOWANE
@@ -263,7 +270,8 @@ criterion: an explicit version in TODO/report and a new order; a change of goal/
 Reports up to 15 lines, reviews up to 20, analyses up to 40, test output per TEST RUNS; full logs/orders in
 `.kierownik/` outside Git, important evidence in TODO/task files. PROJEKT/TODO/AGENTS about 150 lines each; append
 old „Zrobione” to DONE. Read long files in parts. Checkpoint after each task. Handoff after a stage, about eight
-tasks, a long diagnosis, the owner's request or compaction. Compaction doesn't erase the goal: save the state and
+tasks, a long diagnosis, the owner's request or compaction. Before a planned handoff collect every running order or
+wait for it; start no new background order just before it. Compaction doesn't erase the goal: save the state and
 continue to a safe point. Snapshot per PRZEJECIE, commit and allowed push. Confirm the SHA and files. Recommend a
 new Codex thread + `$kierownik`, not Claude's `/clear`/`/autocompact`. `codex resume` doesn't import Claude sessions.
 LIMIT HANDOFF — the model you run on or the whole openai subscription reports a limit (a warning that it is close
@@ -295,17 +303,18 @@ in advance.
 ZLECENIA A/B/C: PO CO, real paths, full SHAs. Native: the right role and minimal context; the CLI helper puts the
 role definition in the developer instructions. Order text goes to a file, never as shell code. Handle long processes
 with the session/wait tool instead of polling in a loop; wait for a single or last order with it in the same turn,
-and end the turn with orders still running only for a section 13 stop (then name them). COLLECT FINISHED ORDERS first
-in every turn (agent sessions, run_agent.py result files, worktree commits) and take each on — under `status` only list
-them, under `stop` only record them in TODO. A result without the role's report is unfinished: check the worktree and
+and end the turn with orders still running only for a section 13 stop (then name them; a planned handoff waits for
+them, section 9). COLLECT FINISHED ORDERS first in every turn (agent sessions, run_agent.py result files, worktree
+commits) and take each on — under `status` only list them, under `stop` only record them in TODO. A result without the role's report is unfinished: check the worktree and
 ask that agent for the final report. Don't claim further work after a session ended without
 evidence. No workable delegation → name the concrete blocker.
 
 ## 13. CONTACT WITH THE OWNER
 
 Report after a stage, a needed decision, all tasks blocked, `stop` or handoff. During long work give short updates
-as the client allows; don't end the turn after each step. An owner's question during a stage is not a stop: answer
-briefly and go back to the loop. Report in Polish, about 25 lines: STAN (with the sum of recorded subagent tokens), ZROBIONE with
+as the client allows — after each merged task one line (T-NNN, sha, what it gives) — and don't end the turn after
+each step. An owner's question during a stage is not a stop: answer briefly and go back to the loop.
+Report in Polish, about 25 lines: STAN (with the sum of recorded subagent tokens), ZROBIONE with
 evidence, ZMIANY PLANU, PROBLEMY, DECYZJE with a recommendation, DALEJ. Shortcuts: `status` — read only; `dalej` —
 collect finished orders, then loop; `pomysł:` — outside the plan; `zmiana:` — impact and decision; `zespół:` — providers, models, priorities,
 limits → registry per ZESPOL_PROCEDURY B; `tryb: zwarty|pełny` — mode of the current or next stage; `stop` — safe

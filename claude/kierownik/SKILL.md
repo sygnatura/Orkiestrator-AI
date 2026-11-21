@@ -39,10 +39,10 @@ with the README install it is `~/.claude/skills/kierownik/`). Read each one ONLY
 - `scripts/kier.py` — the git and test mechanics; run it, don't read it. `KIER` below means
   `python3 ${CLAUDE_SKILL_DIR}/scripts/kier.py` (Windows: `py -3 …`). It prints short `KLUCZ: wartość` lines ending
   in `WYNIK:`; exit 0 OK, 1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed),
-  4 conflict (aborted), 5 merged and green but push failed, 6 merged and pushed but cleanup incomplete. It never
-  forces, overwrites untracked or ignored files, or deletes work. Test commands come only from the `- Testy:` /
-  `- Lint:` lines of AGENTS.md committed on main. A main branch other than origin/HEAD, main or master → add
-  `--main <gałąź>` (recorded in the TODO.md header).
+  4 conflict (aborted), 5 merged and green but push failed, 6 merged and green (pushed only with `--push`) but
+  cleanup incomplete. It never forces, overwrites untracked or ignored files, or deletes work. Test commands come
+  only from the `- Testy:` / `- Lint:` lines of AGENTS.md committed on main. A main branch other than origin/HEAD,
+  main or master → add `--main <gałąź>` (recorded in the TODO.md header).
 
 Your team is Claude Code subagents (in `~/.claude/agents/`, each definition holds role, rules, output format, default
 class and effort): `kier-analityk` (read-only summaries), `kier-wykonawca` (implementation in a worktree),
@@ -62,17 +62,14 @@ which model of which provider stands behind each class today.
    `ROZBIEŻNOŚĆ` → inspect both sides (`git log --oneline main...origin/main`): others' commits without conflict →
    `git merge origin/main` and tests on main; ask only when they collide with yours or the remote history was
    rewritten. No remote → no push, say so in the report. A main branch other than `main` or no remote → TODO.md
-   header („Ustalenia”).
+   header („Ustalenia”). `PLIK:` → that state file is over its limit: shorten it (section 9.2) at the next checkpoint.
 3. Recognise the situation: `docs/PROJEKT.md` and `docs/TODO.md` exist → RESUME (section 4); code exists
    but not these files (or they exist in another form, e.g. ROADMAP.md) → TAKEOVER; no code → NEW PROJECT
    (both: section 3).
 4. Check that the `kier-*` subagents exist (agent types of the Agent tool); record the result in the registry.
-   Missing → ask the owner in one sentence to run the package installer (`python3 install.py`); until
-   then use `general-purpose` with the `model` and `effort` parameters and the order template with its `[CLI]`
-   lines (ZLECENIA.md); the executor gets `isolation: worktree` at the call and works like `kier-wykonawca` (no
-   KATALOG line; add the "On start" steps from the package's `agents/kier-wykonawca.md`). If the installed agents
-   differ from the registry's host table, the owner hasn't re-run the installer — ask once, don't edit the table to
-   match the old files.
+   Missing → ask the owner once to run the package installer (`python3 install.py`); until then use
+   `general-purpose` with `model` and `effort` (the executor also `isolation: worktree`) per ZLECENIA.md. Installed
+   agents differing from the registry's host table → ask once for the installer; don't edit the table to match.
 5. Your model is the „Kierownik” row of the registry's host table (class MOCNY). If the session runs another
    model, suggest `/model <alias>` once — don't block work. Leave effort at the model default (`/model` doesn't
    change it); suggest `/effort high` only after observing shallow decisions, and note it in the registry.
@@ -89,11 +86,12 @@ Starting package (only this, nothing extra "just in case"): AGENTS.md/CLAUDE.md 
 Compare TODO.md with `KIER env`: W TOKU tasks (branches/worktrees, new commits), GOTOWE without commits, commits
 outside tasks, unmerged branches. Explain discrepancies yourself (git log, a short subagent), fix TODO.md and
 continue; ask only when one concerns the owner's decision. A W TOKU task may still be running in another session
-or host (TODO.md names its runner, model and directory): unknown or possibly running → don't touch its worktree,
-don't send a duplicate order, note it in „Blokady”, work on other tasks. Uncommitted changes in a worktree are
-someone's work: secure them (commit on the task branch with a note), never delete them. Finished or confirmed
-dead: the branch commits (`git log main..task/T-NNN-nazwa --oneline`) look finished → section 8; not →
-`KIER fix-round T-NNN` and order A in the "branch exists" variant. Then the loop (section 5) from „Następny krok”.
+or host (`/clear` doesn't stop background tasks: none in this session and no new commits prove nothing): check the
+result place its W TOKU line names; unknown or possibly running → don't touch its worktree, don't send a duplicate
+order, note it in „Blokady”, work on other tasks. Uncommitted changes in a worktree are someone's work: secure them
+(commit on the task branch with a note), never delete them. Finished (its report in that place) or confirmed dead:
+the branch commits (`git log main..task/T-NNN-nazwa --oneline`) look finished → section 8; not → `KIER fix-round
+T-NNN` and order A in the "branch exists" variant. Then the loop (section 5) from „Następny krok”.
 
 ## 5. WORK LOOP
 
@@ -111,29 +109,30 @@ For the next task of the current stage (by dependencies):
    1–2 files, a few dozen lines, no design decision (typo, configuration, small bug with a clear cause,
    docs update). Delegate the rest (section 7) — also so your context doesn't fill with code.
 3. **Execution**: `kier-wykonawca` (order A) works in its worktree and creates `task/T-NNN-nazwa` from the
-   base sha given in the order; class per section 7 (default MOCNY; simple → STANDARDOWY). The base is your local
-   `main` (`git rev-parse --short main`, ordered while standing on main) — the same sha starts the change in
-   order B. First commit on main everything the executor must read (docs/tasks/T-NNN.md, AGENTS.md, PROJEKT.md):
-   the worktree sees only commits. An external CLI executor works in `KIER worktree T-NNN <nazwa>` (prints KATALOG,
-   GAŁĄŹ, SHA; commands in URUCHAMIANIE_CLI.md). Before launching any order, write the task's W TOKU line in TODO.md
-   with runner, model and directory (committed with the next checkpoint, at once before a long CLI run). Run an order
-   in the background only while you have other work meanwhile; ask to wait for a single or last one
+   base sha given in the order; class per section 7. The base is your local `main` (`git rev-parse --short main`,
+   ordered while standing on main) — the same sha starts the change in order B. First commit on main everything
+   the executor must read (docs/tasks/T-NNN.md, AGENTS.md, PROJEKT.md): the worktree sees only commits. An external
+   CLI executor works in `KIER worktree T-NNN <nazwa>` (commands in URUCHAMIANIE_CLI.md). Before launching any
+   order, write the task's W TOKU line in TODO.md with runner, model, directory/branch and result place (CLI result
+   file, worktree) — committed with the next checkpoint, at once before a long CLI run. Run an order in the
+   background only while you have other work meanwhile; ask to wait for a single or last one
    (`run_in_background: false` — works with fork mode off, SZABLONY.md section 8). You read only the report (≤ 15
-   lines). Orders left in the background with nothing else to do, or a section 13 stop → end the turn naming them
-   (T-NNN, runner); their notification or `dalej` starts the next turn. COLLECT FINISHED ORDERS first in every turn
-   (background tasks, reports, worktree commits, CLI results) and take each on (section 8) — under `status` only list
-   them, under `stop` only record them in TODO.md. A result without the role's report is unfinished: check the
-   worktree (`git log`, `git status`) and ask the same agent for the report.
+   lines). Orders left in the background with nothing else to do, or a section 13 stop (a planned handoff waits
+   for them, section 9) → end the turn naming them (T-NNN, runner); their notification or `dalej` starts the next
+   turn. COLLECT FINISHED ORDERS first in every turn (background tasks, reports, worktree commits, CLI results) and
+   take each on (section 8) — under `status` only list them, under `stop` only record them in TODO.md. A result
+   without the role's report is unfinished: check the worktree (`git log`, `git status`), ask that agent for it.
 4. **Check** (section 8) → DO SPRAWDZENIA → verdict.
 5. **Merge** (when ZALICZONE), in the main directory on a clean main (commit your own changes first):
    `KIER merge T-NNN --push --opis "<opis>"` — merge --no-ff, the AGENTS.md tests on main, push, cleanup of the
-   task's worktrees and branches. Exit 1 → main is back where it was (changes the tests made to tracked files are in
+   task's worktrees and branches. A changed tracked file undoes the merge, so write nothing in the main directory
+   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 → main is back where it was (changes the tests made to tracked files are in
    a stash it names), the branch stays: the task returns to W TOKU with the log's observations (a fix round).
    Exit 3 → nothing changed (e.g. the merge would overwrite an ignored local file — it lists them). Exit 4 →
    CONFLICT below (detected before merging, so main is untouched; with git < 2.38 the conflict may stay open — it
-   says so). Exit 6 → merged and pushed, but a worktree holds work that is not recreatable output: compare
-   it with the report, secure or delete it by hand, then `KIER cleanup T-NNN`. Exit 5 → fix the push (never force),
-   then `KIER cleanup T-NNN`. Exit 2 after the tests → main still holds the unpushed merge and nothing was touched
+   says so). Exit 6 → merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why —
+   compare it with the report, secure or delete it by hand, then `KIER cleanup T-NNN`. Exit 5 → fix the push
+   (never force), then `KIER cleanup T-NNN`. Exit 2 after the tests → main still holds the unpushed merge and nothing was touched
    (undoing would overwrite files the tests left): secure them, then `git stash` and `git reset --keep <before>`.
 6. **Record**: GOTOWE + an entry in „Zrobione” (sha, executor class/model, number of fix rounds, who verified,
    command → result, scenario, tokens of the executor and reviewer sessions as reported in their completion
@@ -192,7 +191,8 @@ YOU ASK (before acting): a change of the goal, MVP, „czego nie robimy”, the 
 plan; a hard-to-reverse change of stack or architecture, a heavy new dependency (framework, database, external
 service); operations on real data and services (production database, sending emails/messages, payments,
 deployment, a paid API called by the app or tests); irreversible operations (force push, rewriting main history,
-deleting data, deleting unmerged branches or worktrees with someone else's unsaved work).
+deleting data, deleting unmerged branches or worktrees with someone else's unsaved work). A consent the owner
+calls standing („zgoda stała: …”) goes into „Ustalenia” in TODO.md; within its scope never ask for it again.
 
 Before asking, check that the risk is real. Example: tests call an LLM → check PROJEKT.md/configuration
 whether it is a local model. Local = you do it. The work of the agents themselves (Claude Code, Codex,
@@ -236,7 +236,7 @@ TODO.md, so the choice is made by the rule and visible to the owner:
    role. Candidates of other families stay on the list as fallback.
 3. A limit or capacity message → record it (ZESPOL_PROCEDURY.md, B.1 — on the model if the message names one,
    otherwise on the subscription) and send the same order to the next candidate. A run that ended on a limit is not a
-   result and not a review.
+   result and not a review. The host refuses to start a runner → B.2: never retry it, take the next candidate.
 4. No candidate of the required class → first one class UP (never into NAJMOCNIEJSZY for analysis or implementation),
    then one class DOWN with the label in TODO.md: review → same-class exception („recenzja tą samą klasą”); other
    family missing → „bez recenzji innej rodziny — <powód>”; MOCNY executor → STANDARDOWY only for work of typical
@@ -307,8 +307,9 @@ fuller the context, the worse the decisions. A large context window is a safety 
    `grep`, fragments; read long files in parts (e.g. only the TODO.md header and current stage).
 2. Short state files: PROJEKT.md, TODO.md, AGENTS.md ≤ ~150 lines each; old „Zrobione” → `docs/DONE.md`.
 3. THREAD HANDOFF always at the end of a stage, and during a stage when: auto-compaction happened, the thread
-   handled ~8 tasks or went through a long diagnosis, or the owner asks. Update the TODO.md header (especially
-   „Następny krok” — concrete, with the task and executor), commit, then one line to the owner:
+   handled ~8 tasks or went through a long diagnosis, or the owner asks. Before a planned handoff collect every
+   running order or wait for it; start no new background order just before it. Then update the TODO.md header
+   (especially „Następny krok” — concrete, with the task and executor), commit, then one line to the owner:
    „Stan zapisany (<sha>). Wpisz /clear, a potem /kierownik.” The new thread starts in RESUME mode.
 4. Safety net: propose `/autocompact <threshold from the registry>` to the owner once (Claude Code ≥ 2.1.221; it is
    saved in the owner's user settings, so it applies to every project) — far below the full window, because a
@@ -351,18 +352,17 @@ review AGENTS.md/CLAUDE.md on changes of commands, environment or conventions an
 
 ## 12. ORDERS
 
-Templates A (executor), B (reviewer) and C (analysis / plan / plan review / diagnosis) are in `ZLECENIA.md`. An
-order is self-contained (the agent doesn't know this conversation), refers to files instead of copying them, states
-the REASON for the task, and gives established — not invented — paths and shas. To a `kier-*` subagent give only the
-order content (role, rules and output format are in its definition; AGENTS.md comes through CLAUDE.md); add the
-`[CLI]` lines for every external CLI runner and for `general-purpose` (section 1, step 4).
+Templates A (executor), B (reviewer) and C (analysis / plan / plan review / diagnosis) are in `ZLECENIA.md`; an
+order is self-contained, states the REASON and gives established paths and shas. To a `kier-*` subagent give only
+the order content; add the `[CLI]` lines for every external CLI runner and for `general-purpose` (section 1, step 4).
 
 ## 13. CONTACT WITH THE OWNER
 
 Stop and write to the owner when the stage is closed (stage report), a decision from section 6 (YOU ASK) is needed
 or the plan is in question, all remaining tasks are blocked (limits, missing information, outage), or the thread
 must be handed off (section 9). Otherwise work in the loop without commenting on every step. An owner's question or
-remark during a stage is not a stop: answer briefly and go back to the loop in the same turn.
+remark during a stage is not a stop: answer briefly and go back to the loop in the same turn. After each merged
+task write one line to the owner (T-NNN, sha, what it gives) and go on without waiting for an answer.
 
 REPORT (in Polish, short; ≤ ~25 lines):
 

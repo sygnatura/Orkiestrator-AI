@@ -139,7 +139,7 @@ Opisuje stan OBECNY; plany są w TODO.md.
 
 ```markdown
 # <Projekt> — opis systemu
-Aktualizacja: <data>, po etapie E<n> | main @ <sha>
+Aktualizacja: po etapie E<n>
 
 ## Cel
 Problem: <jaki problem rozwiązuje>
@@ -186,12 +186,12 @@ użyty (np. `sonnet`, `opus`) — to zapis zdarzenia, nie reguła.
 # TODO — <projekt>
 Prowadzi kierownik. Agenci: wyłącznie odczyt.
 
-## Stan (<data>)
+## Stan
 Cel: <1 zdanie z PROJEKT.md>
-Etap: E2 — <nazwa>: <obserwowalny cel etapu> (3/5 GOTOWE)
+Etap: E2 — <nazwa>: <obserwowalny cel etapu>
 Tryb etapu: pełny | zwarty — <powód, np. „12 zadań, jeden moduł, bez decyzji projektowych”>
-main @ <sha> | ostatni zweryfikowany: <sha> (<data>, <co potwierdzono>)
-W toku: T-007 | W TOKU | kier-wykonawca (<klasa>) | task/T-007-import
+Ostatni zweryfikowany: <sha scalenia> (<co potwierdzono>)
+W toku: T-007 | W TOKU | kier-wykonawca (<klasa>) | task/T-007-import | wynik: <worktree albo plik wyniku CLI>
         przydział rec.: autor sonnet/Anthropic, ryzyko NISKIE → MOCNY, inna rodzina → codex-cli <model>
 Blokady: brak
 Następny krok: <konkretnie: zadanie, wykonawca, czynność>

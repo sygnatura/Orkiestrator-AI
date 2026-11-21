@@ -20,6 +20,12 @@ ORDER_FIELDS = ('ZADANIE', 'PO CO', 'PRZECZYTAJ', 'ŚRODOWISKO', 'ZAKRES', 'KRYT
                 'RECENZJA', 'PYTANIE')
 SHORTCUTS = ('status', 'dalej', 'pomysł:', 'zmiana:', 'zespół:', 'tryb:', 'stop')
 SKILL_LIMIT = 390
+# The same rule, word for word, in both skills (whitespace normalised).
+SAME_RULES = (
+    'write nothing in the main directory until its `WYNIK:` line',  # T-004: KIER merge undoes on changed files
+    'Before a planned handoff collect every running order or wait for it; start no new background order just before '
+    'it.',  # T-007: orders must not get lost when the thread is handed off
+)
 
 
 def read(path: Path) -> str:
@@ -75,6 +81,26 @@ class SharedFilesTest(unittest.TestCase):
         for path in (CODEX / 'agents' / 'openai.yaml', REPO / 'codex' / 'install.py'):
             self.assertNotRegex(read(path), r'v1[01]\b', str(path.relative_to(REPO)))
 
+    def test_shared_rules_are_worded_the_same_in_both_skills(self):
+        for skill in (CLAUDE / 'SKILL.md', CODEX / 'SKILL.md'):
+            text = ' '.join(read(skill).split())
+            for rule in SAME_RULES:
+                self.assertIn(rule, text, skill.relative_to(REPO))
+
+    def test_installed_files_name_no_version_but_the_current_one(self):
+        def headline(path: Path) -> str:
+            lines = read(path).splitlines()
+            if lines and lines[0] == '---':  # YAML frontmatter of skills and agents
+                lines = lines[lines.index('---', 1) + 1:]
+            return next((line for line in lines if line.strip() and not line.startswith('#!')), '')
+
+        current = re.search(r'\bv\d+\b', headline(CLAUDE / 'SKILL.md')).group()
+        files = [*CLAUDE.rglob('*'), *(REPO / 'claude' / 'agents').glob('*.md'), *CODEX.rglob('*')]
+        stale = [f'{path.relative_to(REPO).as_posix()}: {headline(path)}' for path in sorted(files)
+                 if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc'
+                 and set(re.findall(r'\bv\d+\b', headline(path))) - {current}]
+        self.assertEqual(stale, [], f'wersje inne niż {current}')
+
     def test_skill_stays_short(self):
         for skill in (CLAUDE / 'SKILL.md', CODEX / 'SKILL.md'):
             self.assertLessEqual(len(read(skill).splitlines()), SKILL_LIMIT, str(skill.relative_to(REPO)))
@@ -91,6 +117,13 @@ class SharedFilesTest(unittest.TestCase):
             text = ' '.join(read(skill).split())
             self.assertIn('under `status` only list', text, skill.relative_to(REPO))
             self.assertIn('under `stop` only record', text, skill.relative_to(REPO))
+
+    def test_state_header_templates_hold_no_fields_that_go_stale(self):
+        for templates in (CLAUDE / 'SZABLONY.md', CODEX / 'SZABLONY.md'):
+            text = read(templates)
+            self.assertNotIn('main @ <sha> |', text, templates.relative_to(REPO))
+            self.assertIn('Ostatni zweryfikowany: <sha scalenia> (<co potwierdzono>)', text)
+            self.assertIn('Aktualizacja: po etapie E<n>\n', text)
 
     def test_template_carries_no_pre_given_consent(self):
         self.assertNotIn('2026-10-18', read(CLAUDE / 'ZESPOL_WZOR.md'))

@@ -1,5 +1,7 @@
 # Sprawdzenie portu v10
 
+> Zapis historyczny portu v10 (2026-10-11) — nie opisuje bieżącej wersji pakietu i nie jest aktualizowany.
+
 2026-10-11. Źródło: gałąź `claude/eloquent-meitner-98b5px`, pełny commit
 `c45c525445034b7859f66dda158e2226489db4b2`. Klient dostępny w maszynie:
 `codex-cli 0.159.2`; Python 3.12.14. Testy wykonywane na repozytoriach
