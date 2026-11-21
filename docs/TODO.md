@@ -7,11 +7,11 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E1 — Naprawa (plan zaakceptowany 2026-11-21)
 Tryb etapu: zwarty — 9 małych zadań, ryzyko NISKIE, te same pliki (oba SKILL.md, oba kier.py, install-history.json, test_spojnosc.py)
 Ostatni zweryfikowany: 05dc6e0 (= GitHub main; testy 73 + 22 OK lokalnie, Python 3.14, 2026-11-21)
-W toku: E1-etap | W TOKU | kier-wykonawca opus effort high | task/E1-etap od 839ee8b | worktree Claude Code (.claude/worktrees/…)
+W toku: E1-etap | DO SPRAWDZENIA | wyk. kier-wykonawca opus effort high | task/E1-etap ca90903 → 8c2b471 | wt .claude/worktrees/agent-ace8fb48fe3e4dc7a
         przydział wykonawca E1: autor —, ryzyko NISKIE, T-007 trudna → wymagane MOCNY, dowolna rodzina → claude-sub opus effort high
+        przydział rec. E1: autor opus/Anthropic, kier.py = dane gita → wymagane NAJMOCNIEJSZY + inna rodzina → claude-sub fable (wynik: raport subagenta) + codex-cli gpt-6.1-sol (wynik: .kierownik/E1-rec-codex.md, wt .kierownik/wt/E1-etap-rec)
 Blokady: brak
-Następny krok: zebrać raport wykonawcy E1; recenzja zwarta: kier-recenzent fable + codex-cli gpt-6.1-sol
-  (kier.py dotyka bezpieczeństwa danych gita → inna rodzina).
+Następny krok: zebrać obie recenzje E1 (fable, codex); ZALICZONE → `KIER merge E1-etap` bez --push.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
