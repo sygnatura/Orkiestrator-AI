@@ -329,6 +329,18 @@ class ReviewFindingsTest(Fixture):
         self.assertRegex(output, r'PLIK: docs/TODO\.md — „Zrobione” ma 11 wpisów .*docs/DONE\.md')
         self.assertEqual(output.count('PLIK:'), 2, output)
 
+    @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'uprawnienia pliku POSIX (root je omija)')
+    def test_env_skips_an_unreadable_state_file(self):
+        (self.repo / 'docs').mkdir()
+        todo = self.repo / 'docs/TODO.md'
+        todo.write_text('linia\n' * 200, encoding='utf-8')
+        todo.chmod(0)
+        self.addCleanup(todo.chmod, 0o644)
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertNotIn('PLIK', output)
+
     def test_unexpected_exception_is_an_error_not_red_tests(self):
         with mock.patch.object(kier, 'cmd_env', side_effect=RuntimeError('awaria')):
             code, output = self.kier('env')

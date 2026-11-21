@@ -509,9 +509,10 @@ def state_warnings() -> None:
     """`PLIK:` lines for bloated state files — only lines and `- [x]` entries under „## Zrobione” are counted."""
     for name, advice in STATE_FILES.items():
         path = REPO / name
-        if not path.is_file():
+        try:
+            lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+        except OSError:  # missing or unreadable: the warning is only a help, never an error of `env`
             continue
-        lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
         if len(lines) > STATE_LIMIT:
             out('PLIK', f'{name} — {len(lines)} linii (limit {STATE_LIMIT}): {advice}')
         done, inside = 0, False
