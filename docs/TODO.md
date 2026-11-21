@@ -7,10 +7,11 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E1 — Naprawa (plan zaakceptowany 2026-11-21)
 Tryb etapu: zwarty — 9 małych zadań, ryzyko NISKIE, te same pliki (oba SKILL.md, oba kier.py, install-history.json, test_spojnosc.py)
 Ostatni zweryfikowany: 05dc6e0 (= GitHub main; testy 73 + 22 OK lokalnie, Python 3.14, 2026-11-21)
-W toku: brak
+W toku: E1-etap | W TOKU | kier-wykonawca opus effort high | task/E1-etap od 839ee8b | worktree Claude Code (.claude/worktrees/…)
+        przydział wykonawca E1: autor —, ryzyko NISKIE, T-007 trudna → wymagane MOCNY, dowolna rodzina → claude-sub opus effort high
 Blokady: brak
-Następny krok: po akceptacji — commit przejęcia, zlecenie A (etap) dla kier-wykonawca opus; recenzja zwarta:
-  kier-recenzent fable + codex-cli gpt-6.1-sol (kier.py dotyka bezpieczeństwa danych gita → inna rodzina).
+Następny krok: zebrać raport wykonawcy E1; recenzja zwarta: kier-recenzent fable + codex-cli gpt-6.1-sol
+  (kier.py dotyka bezpieczeństwa danych gita → inna rodzina).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
