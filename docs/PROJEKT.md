@@ -1,5 +1,5 @@
 # Orkiestrator-AI — opis systemu
-Aktualizacja: 2026-11-21, przejęcie przez kierownika | main @ 05dc6e0 (= GitHub sygnatura/Orkiestrator-AI)
+Aktualizacja: po etapie E1 (2026-11-21); baza z GitHub sygnatura/Orkiestrator-AI @ 05dc6e0
 
 ## Cel
 Problem: jedna sesja agenta (Claude Code, Codex) gubi stan projektu, sama sprawdza własną pracę i nie
@@ -37,7 +37,7 @@ Kryterium sukcesu (właściciel 2026-11-21): w realnych projektach, na etap: 0 u
 - `claude/agents/kier-{analityk,wykonawca,recenzent,architekt}.md` — role z modelem i effort domyślnym
 - `codex/skills/kierownik/` — SKILL.md (313 l.), PRZEJECIE.md, roles/*.toml, scripts/run_agent.py, agents/openai.yaml
 - `install.py`, `install-history.json`, `codex/install.py` — instalacja i aktualizacja
-- `tests/` (73 testy), `codex/tests/` (22) — CI: Linux/Windows/macOS × 3.11/3.13 + macOS systemowy 3.9
+- `tests/` (83 testy), `codex/tests/` (22) — CI: Linux/Windows/macOS × 3.11/3.13 + macOS systemowy 3.9
 - `evals/` — zestawy 1–3 (projekt testowy, ukryte testy, sondy), `przygotuj.py` → sesja ręczna → `ocen.py` → `zestaw.py`
 - `claude/ANALIZA.md` — 16 decyzji projektowych z uzasadnieniem; `codex/docs/` — walidacja portu (z v10)
 
@@ -51,15 +51,17 @@ testowym (np. kopia z `evals/przygotuj.py`). Evale opisuje `evals/README.md`.
 - Repo: prowadzone LOKALNIE, push na GitHub zablokowany (`pushurl no_push`) do decyzji właściciela.
 
 ## Stan funkcjonalny
-- Działa (potwierdzone): testy 73 + 22 OK lokalnie (Python 3.14, 2026-11-21); realne użycie v12/v13 w CDI
-  (E1–E21, ~155 zadań), TransAI (E1–E4, ~137), rekruter (E1–E8, ~38).
-- Problemy z praktyki (raport analityka 2026-11-21): agy z hosta Claude Code blokowany przez klasyfikator
-  auto-mode; recenzje „bez innej rodziny” częste (TransAI 31×) przy limitach Codex/Fable; pliki stanu projektów
-  puchną ponad ~150 l. (TransAI TODO.md 571); worktree/gałęzie zostają po zadaniach; 38–60% commitów projektów
-  to `docs(kierownik)`; nagłówek TODO.md rozjeżdża się z treścią; zlecenia w tle gubione przy przekazaniu wątku.
-- Niespójności pakietu: numery wersji (v10/v12 w codex/README, PRZEJECIE, ZLECENIA, roles, VALIDATION,
-  archiwum/README), stare ścieżki `kierownik/ZESPOL.md` w ANALIZA.md, brak odinstalowania i troubleshootingu.
-- Zainstalowany na tej maszynie `kier.py` jest starszy niż w repo (bez poprawki Pythona 3.9).
+- Działa (potwierdzone): testy 83 + 22 OK (Python 3.14; Python 3.9: test_kier + test_spojnosc 60 OK przez `uv`, recenzja E1);
+  realne użycie v12/v13 w CDI (E1–E22, ~155 zadań), TransAI (E1–E4, ~137), rekruter (E1–E8, ~38).
+- E1 „Naprawa” (scalone 81a5340): kier.py — kod 1 tylko dla testów (nieusuwalny plik → 6, wyjątek → 2), cleanup nazywa
+  blokadę worktree, env wskazuje pozostałości scalonych zadań i ostrzega o plikach stanu > 150 linii / „Zrobione” > 10,
+  cofnięte scalenie wymienia zmienione pliki; SKILL.md obu hostów: bez zapisu w katalogu głównym w trakcie KIER merge,
+  przekazanie wątku zbiera zlecenia, W TOKU zapisuje miejsce wyniku, zgoda stała nie jest pytana ponownie, jedna linia
+  po scaleniu; ZESPOL_PROCEDURY B.2: runner odrzucony przez host nie jest ponawiany; szablony bez starzejących się pól;
+  dokumentacja bez starych wersji (strażnik w test_spojnosc).
+- Nie potwierdzone: Windows; skuteczność nowych reguł w długim wątku (pilot w realnym projekcie po instalacji).
+- Znane drobiazgi (Pomysły w TODO.md): `kier.py test` z poleceniem `a && b` pokazuje w LICZBY tylko ostatnie podsumowanie.
+- Instalacja na tej maszynie: nadal wersja sprzed E1 (czeka na decyzję właściciela).
 
 ## Decyzje i ograniczenia
 - 16 decyzji w `claude/ANALIZA.md` (skill zamiast promptu, dwa pliki stanu, klasy modeli, rejestr wielu
