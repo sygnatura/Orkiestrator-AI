@@ -191,7 +191,8 @@ YOU ASK (before acting): a change of the goal, MVP, „czego nie robimy”, the 
 plan; a hard-to-reverse change of stack or architecture, a heavy new dependency (framework, database, external
 service); operations on real data and services (production database, sending emails/messages, payments,
 deployment, a paid API called by the app or tests); irreversible operations (force push, rewriting main history,
-deleting data, deleting unmerged branches or worktrees with someone else's unsaved work).
+deleting data, deleting unmerged branches or worktrees with someone else's unsaved work). A consent the owner
+calls standing („zgoda stała: …”) goes into „Ustalenia” in TODO.md; within its scope never ask for it again.
 
 Before asking, check that the risk is real. Example: tests call an LLM → check PROJEKT.md/configuration
 whether it is a local model. Local = you do it. The work of the agents themselves (Claude Code, Codex,
@@ -360,7 +361,8 @@ the order content; add the `[CLI]` lines for every external CLI runner and for `
 Stop and write to the owner when the stage is closed (stage report), a decision from section 6 (YOU ASK) is needed
 or the plan is in question, all remaining tasks are blocked (limits, missing information, outage), or the thread
 must be handed off (section 9). Otherwise work in the loop without commenting on every step. An owner's question or
-remark during a stage is not a stop: answer briefly and go back to the loop in the same turn.
+remark during a stage is not a stop: answer briefly and go back to the loop in the same turn. After each merged
+task write one line to the owner (T-NNN, sha, what it gives) and go on without waiting for an answer.
 
 REPORT (in Polish, short; ≤ ~25 lines):
 

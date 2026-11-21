@@ -179,8 +179,9 @@ original Claude package or instructions when switching tools.
 YOU ASK about: a new goal/MVP/exclusions/stage goal or stage plan; a significant hard-to-reverse
 architecture/stack change or a big dependency; real data/services (production, sending, payments, deployments, paid
 APIs of the app or tests); force push/history rewrite or deleting unsecured work. An earlier consent holds within
-its scope. A local LLM is not a paid API; agent limits are governed by the registry. Check facts first. Non-blocking
-questions go into TODO and you continue. Never work around a sandbox refusal with another flag or tool.
+its scope; one the owner calls standing („zgoda stała: …”) goes into „Ustalenia” in TODO and is never asked for
+again within that scope. A local LLM is not a paid API; agent limits are governed by the registry. Check facts
+first. Non-blocking questions go into TODO and you continue. Never work around a sandbox refusal with another flag or tool.
 
 ## 7. ROUTING AND LIMITS
 
@@ -309,8 +310,9 @@ evidence. No workable delegation → name the concrete blocker.
 ## 13. CONTACT WITH THE OWNER
 
 Report after a stage, a needed decision, all tasks blocked, `stop` or handoff. During long work give short updates
-as the client allows; don't end the turn after each step. An owner's question during a stage is not a stop: answer
-briefly and go back to the loop. Report in Polish, about 25 lines: STAN (with the sum of recorded subagent tokens), ZROBIONE with
+as the client allows — after each merged task one line (T-NNN, sha, what it gives) — and don't end the turn after
+each step. An owner's question during a stage is not a stop: answer briefly and go back to the loop.
+Report in Polish, about 25 lines: STAN (with the sum of recorded subagent tokens), ZROBIONE with
 evidence, ZMIANY PLANU, PROBLEMY, DECYZJE with a recommendation, DALEJ. Shortcuts: `status` — read only; `dalej` —
 collect finished orders, then loop; `pomysł:` — outside the plan; `zmiana:` — impact and decision; `zespół:` — providers, models, priorities,
 limits → registry per ZESPOL_PROCEDURY B; `tryb: zwarty|pełny` — mode of the current or next stage; `stop` — safe
