@@ -38,6 +38,13 @@ CACHE = ('node_modules', '.venv', 'venv', '__pycache__', '*.pyc', '.pytest_cache
 # Usual build output — recreatable only when the project ignores it; an unignored build/x.py is someone's work.
 OUTPUT = ('build', 'dist', 'target', 'coverage', 'htmlcov', '.next', '*.log')
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
+# State files every lead session reads (SKILL.md, section 9): over the limit they cost tokens in every turn.
+STATE_FILES = {
+    'docs/TODO.md': 'starsze „Zrobione” do docs/DONE.md, zamknięte etapy do jednej linii',
+    'docs/PROJEKT.md': 'zostaw opis obecnego systemu, historię i uzasadnienia do docs/decisions/',
+    'AGENTS.md': 'usuń nieaktualne reguły; reguły ról należą do definicji agentów, nie do AGENTS.md',
+}
+STATE_LIMIT, DONE_LIMIT = 150, 10
 REPO: Path = Path.cwd()
 MAIN: str | None = None
 REPO_GIT: Path = Path('.git')  # the main checkout's own git dir, read once at start
@@ -494,7 +501,27 @@ def cmd_env(args) -> int:
         if name.removeprefix('worktree-') not in claude_dirs:
             removed = ok('branch', '-d', name)
             out('SIEROTA', f'{name} — {"usunięta" if removed else "zostawiona (niescalona)"}')
+    state_warnings()
     return 0
+
+
+def state_warnings() -> None:
+    """`PLIK:` lines for bloated state files — only lines and `- [x]` entries under „## Zrobione” are counted."""
+    for name, advice in STATE_FILES.items():
+        path = REPO / name
+        if not path.is_file():
+            continue
+        lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+        if len(lines) > STATE_LIMIT:
+            out('PLIK', f'{name} — {len(lines)} linii (limit {STATE_LIMIT}): {advice}')
+        done, inside = 0, False
+        for line in lines:
+            if line.startswith('## '):
+                inside = line[3:].startswith('Zrobione')
+            elif inside and line.lstrip().startswith('- [x]'):
+                done += 1
+        if done > DONE_LIMIT:
+            out('PLIK', f'{name} — „Zrobione” ma {done} wpisów (limit {DONE_LIMIT}): przenieś starsze do docs/DONE.md')
 
 
 def prepare_detached(path: Path, ref: str) -> None:

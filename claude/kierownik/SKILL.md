@@ -62,7 +62,7 @@ which model of which provider stands behind each class today.
    `ROZBIEŻNOŚĆ` → inspect both sides (`git log --oneline main...origin/main`): others' commits without conflict →
    `git merge origin/main` and tests on main; ask only when they collide with yours or the remote history was
    rewritten. No remote → no push, say so in the report. A main branch other than `main` or no remote → TODO.md
-   header („Ustalenia”).
+   header („Ustalenia”). `PLIK:` → that state file is over its limit: shorten it (section 9.2) at the next checkpoint.
 3. Recognise the situation: `docs/PROJEKT.md` and `docs/TODO.md` exist → RESUME (section 4); code exists
    but not these files (or they exist in another form, e.g. ROADMAP.md) → TAKEOVER; no code → NEW PROJECT
    (both: section 3).

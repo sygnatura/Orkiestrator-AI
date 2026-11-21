@@ -53,7 +53,8 @@ Read the registry `~/.kierownik/ZESPOL.md`, or the location recorded in the TODO
 directory couldn't be written (none found, unfilled, or without „Registry v12, schemat 2” → ZESPOL_PROCEDURY part A).
 `KIER env`: OS, the real integration branch (below: `main`), remote, fetch and fast-forward of a clean main,
 worktrees, `task/*` branches, local excludes `.kierownik/` and `.claude/worktrees/`. No remote: skip push and say
-so. `ROZBIEŻNOŚĆ` → inspect both histories. A normal merge consistent with the repo's process is allowed, but a conflict,
+so. `PLIK:` → that state file is over its limit: shorten it (section 9) at the next checkpoint. `ROZBIEŻNOŚĆ` →
+inspect both histories. A normal merge consistent with the repo's process is allowed, but a conflict,
 rewritten history or someone else's local changes never authorise reset/rebase or discarding their work.
 
 PROJEKT + TODO exist → RESUME. Code without them (or with equivalents) → TAKEOVER. No code → NEW PROJECT.

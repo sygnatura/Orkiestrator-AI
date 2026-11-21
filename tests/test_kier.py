@@ -310,6 +310,25 @@ class ReviewFindingsTest(Fixture):
         self.assertIn('ZADANIE: task/T-030-otwarta (scalona) — pozostałość po scaleniu: kier.py cleanup T-030', output)
         self.assertEqual(output.count('kier.py cleanup'), 1, output)
 
+    def test_env_warns_only_about_state_files_over_the_limit(self):
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertNotIn('PLIK', output)
+        docs = self.repo / 'docs'
+        docs.mkdir()
+        (docs / 'PROJEKT.md').write_text('linia\n' * 150, encoding='utf-8')
+        done = '## Zrobione (10 ostatnich)\n' + '- [x] T-001 | opis\n' * 10
+        (docs / 'TODO.md').write_text('# TODO\n' + done + '## Pomysły\n- [x] nie z „Zrobione”\n', encoding='utf-8')
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertNotIn('PLIK', output)
+        (docs / 'TODO.md').write_text('# TODO\n' + done + '- [x] T-011 | opis\n' + 'x\n' * 187, encoding='utf-8')
+        code, output = self.kier('env', '--no-fetch')
+        self.assertEqual(code, 0, output)
+        self.assertRegex(output, r'PLIK: docs/TODO\.md — 200 linii \(limit 150\): \S')
+        self.assertRegex(output, r'PLIK: docs/TODO\.md — „Zrobione” ma 11 wpisów .*docs/DONE\.md')
+        self.assertEqual(output.count('PLIK:'), 2, output)
+
     def test_unexpected_exception_is_an_error_not_red_tests(self):
         with mock.patch.object(kier, 'cmd_env', side_effect=RuntimeError('awaria')):
             code, output = self.kier('env')
