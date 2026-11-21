@@ -8,9 +8,9 @@ Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij eta
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
 Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fable + codex ZALICZONE)
 W toku:
-- T-010 runda 2 — kier-wykonawca opus (claude-sub), worktree agenta; recenzja codex @ 648f2ca DO POPRAWY (wpisy `*`/`1.`,
-  kontynuacje po pustej linii, LOGI liczy nie-pliki; potwierdzone na DONE.md cdi i rekruter) → potem ponowna recenzja codex
-  przydział wykonawca: poprawka po rundzie → wymagane MOCNY, dowolna → claude-sub opus
+- T-010 — DO SPRAWDZENIA: c174ee7 (runda 2 opus), KIER test w worktree → 101+22 OK
+  recenzja 2: codex-cli gpt-6.1-sol, .kierownik/wt/T-010-rec, wynik → .kierownik/T-010-rec2.md
+  przydział recenzent: autor opus/Anthropic, poprawka po rundzie → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
 Następny krok: zebrać rundę 2 T-010 → KIER test + recenzja codex (zakres: uwagi rundy + cały diff) → merge bez --push; T-011 po zgodzie (pyt. 1).
 Ustalenia:
