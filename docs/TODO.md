@@ -4,15 +4,12 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 0/9 GOTOWE.
+Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 1/8 GOTOWE (T-016 odłożone).
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
-Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fable + codex ZALICZONE)
-W toku:
-- T-010 — DO SPRAWDZENIA: c174ee7 (runda 2 opus), KIER test w worktree → 101+22 OK
-  recenzja 2: codex-cli gpt-6.1-sol, .kierownik/wt/T-010-rec, wynik → .kierownik/T-010-rec2.md
-  przydział recenzent: autor opus/Anthropic, poprawka po rundzie → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
+Ostatni zweryfikowany: 4408e7a (scalenie T-010; testy 102 + 22 na main)
+W toku: brak
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: zebrać rundę 2 T-010 → KIER test + recenzja codex (zakres: uwagi rundy + cały diff) → merge bez --push; T-011 po zgodzie (pyt. 1).
+Następny krok: T-011 (kier-wykonawca opus; recenzja codex) po zgodzie właściciela (pyt. 1) → K-1. Bez zgody: K-1 tylko z części Git.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -24,8 +21,8 @@ Ustalenia:
 ## E2 — Tańsza pętla (plan: docs/tasks/E2.md — kryteria zadań w sekcji 4, kryterium etapu w sekcji 5)
 Cel: punkt odniesienia kosztu z praktyki (miernik), potem tańsze reguły pętli bez utraty weryfikacji — bez evali.
 Część 1 — miernik (pełny, po kolei):
-- [ ] T-010 | miernik z Gita i plików stanu `narzedzia/miernik.py` | — | NISKIE, typowa | W TOKU
-- [ ] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | TODO
+- [x] T-010 | miernik z Gita i plików stanu `narzedzia/miernik.py` | — | NISKIE, typowa | GOTOWE 4408e7a
+- [ ] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | ZABLOKOWANE (zgoda właściciela, pyt. 1)
 - [ ] K-1 (kierownik) | punkt odniesienia cdi/TransAI/rekruter → `docs/pomiary/E2-baza.md`, bramka właściciela | T-011 | TODO
 Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
 - [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
@@ -54,6 +51,12 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
 - Wskazówka cleanup dla gałęzi scalonej fast-forward (codex, E1) — świadomie nie: nieodróżnialna od świeżej gałęzi.
 
 ## Zrobione (10 ostatnich; starsze w docs/DONE.md)
+- [x] T-010 | merge 4408e7a (01bdd22, 648f2ca, c174ee7, 56bc1f8) | wyk. kier-wykonawca sonnet → rundy 1–2 opus, runda 3 kierownik
+      (1 linia: powody etykiet dla `*`/`1.`) | 3 rundy: K10 brak README mimo raportu + kryteria v2 K11–K12 (recenzja planu);
+      wpisy `*`/`1.` i kontynuacje (potwierdzone na DONE.md cdi, rekruter); segmentacja powodów | rec. codex gpt-6.1-sol ×2
+      (DO POPRAWY, DO POPRAWY: tylko K3) + sondy recenzenta 7/7 po poprawce kierownika | dowód: KIER merge → 102 + 22 passed;
+      scenariusz: miernik na cdi/TransAI/rekruter → kod 0, `git status` repo bez zmian | tokeny: wyk. 41k + 40k + 45k,
+      rec. codex 79k + 98k; plan E2: architekt 149k + 200k, recenzja planu codex 111k
 - [x] E1 zamknięty | 81a5340 | tryb zwarty, 1 runda poprawek (T-007 Codex §4, + szablon W toku, env przy nieczytelnym pliku) |
       wyk. kier-wykonawca opus effort high; rec. fable (NAJMOCNIEJSZY) ZALICZONE 9/9 + codex gpt-6.1-sol DO POPRAWY → runda 1 → ZALICZONE |
       przeklasyfikowano: T-003/K2 fast-forward (codex) | dowód: KIER merge → 83 + 22 passed na main; scenariusz: install.py --home <tmp> --yes,
