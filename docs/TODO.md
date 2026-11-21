@@ -8,11 +8,11 @@ Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij eta
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
 Ostatni zweryfikowany: 81a5340 (scalenie E1; testy 83 + 22 na main; recenzje fable + codex ZALICZONE)
 W toku:
-- T-010 runda 1 — kier-wykonawca opus (claude-sub), worktree agenta (.claude/worktrees/), wynik: raport agenta
-  przydział wykonawca: autor —, ryzyko NISKIE, typowa, kryteria jednym poleceniem → wymagane STANDARDOWY, dowolna → claude-sub sonnet; ścieżka szybka
-  stan: 01bdd22 na task/T-010-miernik, 94+22 OK (KIER test); K10 NIE (README/AGENTS brak mimo raportu) → runda 1: K10 + K11–K12 (kryteria v2 po recenzji planu)
+- T-010 — DO SPRAWDZENIA: 648f2ca na task/T-010-miernik (runda 1 opus), KIER test w worktree → 95+22 OK
+  recenzja: codex-cli gpt-6.1-sol, .kierownik/wt/T-010-rec, wynik → .kierownik/T-010-rec.md
+  przydział recenzent: autor opus+sonnet/Anthropic, poprawka po rundzie → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: zebrać rundę 1 T-010 → recenzja kier-recenzent opus + własne testy → merge (bez --push); T-011 po zgodzie (pyt. 1).
+Następny krok: zebrać recenzję T-010 (codex) → merge T-010 bez --push; T-011 po zgodzie (pyt. 1).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
