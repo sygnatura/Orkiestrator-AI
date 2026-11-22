@@ -4,16 +4,12 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 1/8 GOTOWE (T-016 odłożone).
+Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 2/8 GOTOWE (T-016 odłożone).
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
-Ostatni zweryfikowany: 4408e7a (scalenie T-010; testy 102 + 22 na main)
-W toku:
-- T-011 — DO SPRAWDZENIA: 5145fb3 na task/T-011-tokeny (opus; pierwszy raport pusty → dokończone w tej samej sesji), KIER test → 110+22 OK
-  przydział wykonawca: autor —, ryzyko ŚREDNIE (dane prywatne, format wewnętrzny) → wymagane MOCNY, dowolna → claude-sub opus
-  recenzja: codex-cli gpt-6.1-sol, .kierownik/wt/T-011-rec, wynik → .kierownik/T-011-rec.md
-  przydział recenzent: autor opus/Anthropic, ryzyko ŚREDNIE (dane prywatne) → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
+Ostatni zweryfikowany: 760e253 (scalenie T-011; testy 111 + 22 na main)
+W toku: brak
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: zebrać T-011 → KIER test + recenzja codex gpt-6.1-sol (inna rodzina: dane prywatne) → merge bez --push → K-1.
+Następny krok: K-1 — punkt odniesienia (miernik na cdi/TransAI/rekruter + próba ręczna rund przez kier-analityk) → docs/pomiary/E2-baza.md → raport z pyt. 2–3.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -28,7 +24,7 @@ Ustalenia:
 Cel: punkt odniesienia kosztu z praktyki (miernik), potem tańsze reguły pętli bez utraty weryfikacji — bez evali.
 Część 1 — miernik (pełny, po kolei):
 - [x] T-010 | miernik z Gita i plików stanu `narzedzia/miernik.py` | — | NISKIE, typowa | GOTOWE 4408e7a
-- [ ] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | W TOKU
+- [x] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | GOTOWE 760e253
 - [ ] K-1 (kierownik) | punkt odniesienia cdi/TransAI/rekruter → `docs/pomiary/E2-baza.md`, bramka właściciela | T-011 | TODO
 Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
 - [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
@@ -55,6 +51,10 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
 - Wskazówka cleanup dla gałęzi scalonej fast-forward (codex, E1) — świadomie nie: nieodróżnialna od świeżej gałęzi.
 
 ## Zrobione (10 ostatnich; starsze w docs/DONE.md)
+- [x] T-011 | merge 760e253 (5145fb3, 67f77a8) | wyk. kier-wykonawca opus (pierwszy raport pusty → dokończone po SendMessage);
+      runda 1 kierownik (mediana ułamkowa, `type` nie-napis, zerwane .err) | rec. codex gpt-6.1-sol DO POPRAWY (K3, K9, regresja .err)
+      → po poprawce sondy recenzenta 5/5 | dowód: KIER merge → 111 + 22 passed; scenariusz: cdi --od 2026-10-23 → 19 sesji,
+      KOSZT 569.97 USD, KONTROLA w wyniku | tokeny: wyk. 12k + 79k, rec. codex 64k
 - [x] T-010 | merge 4408e7a (01bdd22, 648f2ca, c174ee7, 56bc1f8) | wyk. kier-wykonawca sonnet → rundy 1–2 opus, runda 3 kierownik
       (1 linia: powody etykiet dla `*`/`1.`) | 3 rundy: K10 brak README mimo raportu + kryteria v2 K11–K12 (recenzja planu);
       wpisy `*`/`1.` i kontynuacje (potwierdzone na DONE.md cdi, rekruter); segmentacja powodów | rec. codex gpt-6.1-sol ×2
