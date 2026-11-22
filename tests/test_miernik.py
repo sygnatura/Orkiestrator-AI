@@ -512,5 +512,28 @@ class MiernikTokenyTest(unittest.TestCase):
             self.assertIn("nieznany typ 1", d["POMINIĘTE"])
             self.assertTrue(d["CLI"].startswith("przebiegów 0"), d["CLI"])
 
+    def test_kontrola_tylko_sesje_z_cost_state(self):
+        # K-1: sesja bez cost-state nie zawyża „output z ról” w KONTROLA (te same sesje po obu stronach)
+        with tempfile.TemporaryDirectory() as t:
+            base = Path(t)
+            repo, tdir = base / "repo", base / "tr"
+            repo.mkdir()
+            tdir.mkdir()
+            run("git", "init", "-q", cwd=repo)
+            run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x", cwd=repo)
+
+            def msg(mid, out):
+                return {"type": "assistant", "timestamp": "2026-11-01T00:00:00Z",
+                        "message": {"id": mid, "model": "m", "usage": {"input_tokens": 1, "output_tokens": out}}}
+            cost = {"type": "cost-state", "timestamp": "2026-11-01T00:00:01Z",
+                    "modelUsage": {"m": {"costUSD": 1.0, "outputTokens": 10}}}
+            for name, rec in (("A.jsonl", [msg("a", 10), cost]), ("B.jsonl", [msg("b", 50)])):
+                (tdir / name).write_text("".join(json.dumps(r) + "\n" for r in rec), encoding="utf-8")
+            p = run(sys.executable, str(MIERNIK), str(repo), "--transkrypty", str(tdir))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            d = parse(p.stdout)
+            self.assertEqual(d["KONTROLA m"], "output z ról 10, cost-state 10, różnica +0.0%")
+            self.assertEqual(d["ROLA kierownik / m"], "żądania 2, output 60, input+cache-creation 2, cache-read 0")
+
 if __name__ == "__main__":
     unittest.main()
