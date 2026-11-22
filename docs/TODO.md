@@ -4,12 +4,12 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 2/8 GOTOWE (T-016 odłożone).
+Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 3/8 GOTOWE (T-016 odłożone); bramka właściciela po K-1.
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
 Ostatni zweryfikowany: 760e253 (scalenie T-011; testy 111 + 22 na main)
 W toku: brak
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: K-1 — punkt odniesienia (miernik na cdi/TransAI/rekruter + próba ręczna rund przez kier-analityk) → docs/pomiary/E2-baza.md → raport z pyt. 2–3.
+Następny krok: decyzja właściciela (pyt. 2–3) → zlecenie zwarte T-012, T-013, T-015, T-017 (kier-wykonawca opus) → recenzja fable + codex.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -25,7 +25,7 @@ Cel: punkt odniesienia kosztu z praktyki (miernik), potem tańsze reguły pętli
 Część 1 — miernik (pełny, po kolei):
 - [x] T-010 | miernik z Gita i plików stanu `narzedzia/miernik.py` | — | NISKIE, typowa | GOTOWE 4408e7a
 - [x] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | GOTOWE 760e253
-- [ ] K-1 (kierownik) | punkt odniesienia cdi/TransAI/rekruter → `docs/pomiary/E2-baza.md`, bramka właściciela | T-011 | TODO
+- [x] K-1 (kierownik) | punkt odniesienia → `docs/pomiary/E2-baza.md`: P1 pominąć (0/21), P3 i P4 robić, dieta porzucić | GOTOWE
 Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
 - [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
       → OPCJONALNE | T-015 P4 plan prostego etapu pisze kierownik | (T-016 P2a ODŁOŻONE, nie w E2) | T-017 strażnik długości SKILL.md
@@ -37,8 +37,8 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
 
 ## Pytania do właściciela
 - (2026-11-21) Instalacja E1 na maszynie teraz czy po zakończeniu sesji CDI? Rekomendacja: po E22 w CDI.
-- (po K-1) E2 pyt. 2: zgoda na P1, P3, P4 — tylko te, które przejdą próg (docs/tasks/E2.md), zamknięcie „skutek niepotwierdzony
-  do pilota” — i `tryb: zwarty` partii reguł; P2a: rekomendacja nie w E2. pyt. 3: evale — rekomendacja: nie teraz.
+- (2026-11-22) E2 pyt. 2: wg K-1 robić T-012, T-013 (P3), T-015 (P4), T-017; pominąć T-014 (P1), dietę; T-016 odłożone;
+  `tryb: zwarty` dla tej partii; zamknięcie „skutek niepotwierdzony do pilota”. Rekomendacja: tak. pyt. 3: evale — nie teraz.
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
