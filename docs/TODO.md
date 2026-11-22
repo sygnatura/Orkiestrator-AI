@@ -8,8 +8,10 @@ Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij eta
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
 Ostatni zweryfikowany: 4408e7a (scalenie T-010; testy 102 + 22 na main)
 W toku:
-- T-011 — kier-wykonawca opus (claude-sub), worktree agenta (.claude/worktrees/), wynik: raport agenta
+- T-011 — DO SPRAWDZENIA: 5145fb3 na task/T-011-tokeny (opus; pierwszy raport pusty → dokończone w tej samej sesji), KIER test → 110+22 OK
   przydział wykonawca: autor —, ryzyko ŚREDNIE (dane prywatne, format wewnętrzny) → wymagane MOCNY, dowolna → claude-sub opus
+  recenzja: codex-cli gpt-6.1-sol, .kierownik/wt/T-011-rec, wynik → .kierownik/T-011-rec.md
+  przydział recenzent: autor opus/Anthropic, ryzyko ŚREDNIE (dane prywatne) → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
 Następny krok: zebrać T-011 → KIER test + recenzja codex gpt-6.1-sol (inna rodzina: dane prywatne) → merge bez --push → K-1.
 Ustalenia:
