@@ -1,4 +1,6 @@
 """Testy miernika (narzedzia/miernik.py) na tymczasowym repo z dokładnymi wartościami."""
+import datetime
+import json
 import os
 import subprocess
 import sys
@@ -295,6 +297,196 @@ class MiernikWpisyTest(unittest.TestCase):
                 p = run(sys.executable, str(MIERNIK), str(r))
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertIn("  POWÓD 2x: limit\n", p.stdout, marker)
+
+
+def asst(mid, model, ts, inp, cc, cr, out):
+    return {"type": "assistant", "timestamp": ts, "message": {
+        "id": mid, "model": model, "role": "assistant", "content": [{"type": "text", "text": "SEKRET-123"}],
+        "usage": {"input_tokens": inp, "cache_creation_input_tokens": cc, "cache_read_input_tokens": cr,
+                  "output_tokens": out}}}
+
+
+def cost(**models):
+    return {"type": "cost-state", "modelUsage": {
+        m.replace("_", "-"): {"costUSD": c, "outputTokens": o, "inputTokens": 0} for m, (c, o) in models.items()}}
+
+
+def jsonl(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join((r if isinstance(r, str) else json.dumps(r)) + "\n" for r in records),
+                    encoding="utf-8")
+
+
+def transkrypty(root):
+    """Syntetyczny katalog transkryptów; okno testów: 2026-05-01..2026-05-10."""
+    user = {"type": "user", "timestamp": "2026-05-02T10:00:00.000Z",
+            "message": {"role": "user", "content": "SEKRET-123"}}
+    m1 = asst("m1", "claude-opus-x", "2026-05-02T10:01:00.000Z", 10, 100, 1000, 50)
+    # A: zaczęta w oknie, kończy się po --do; m1 i w1 zdublowane; zła linia, nieznany typ, brak usage
+    jsonl(root / "A.jsonl", [
+        {"type": "mode"}, user, m1, m1,
+        asst("m2", "claude-opus-x", "2026-05-03T10:00:00.000Z", 20, 0, 2000, 70),
+        asst("m3", "claude-haiku-x", "2026-05-03T10:01:00.000Z", 1, 0, 0, 5),
+        {"type": "assistant", "timestamp": "2026-05-03T10:02:00.000Z", "message": {"id": "m4", "model": "x"}},
+        "{zła linia SEKRET-123", {"type": "dziwny", "timestamp": "2026-05-03T10:03:00.000Z"},
+        cost(claude_opus_x=(9.99, 1)),
+        {"type": "user", "timestamp": "2026-05-12T08:00:00.000Z", "message": {"content": "SEKRET-123"}},
+        cost(claude_opus_x=(1.5, 137), claude_sonnet_x=(0.25, 33), claude_haiku_x=(0.01, 5))])
+    sub = root / "A" / "subagents"
+    w1 = asst("w1", "claude-sonnet-x", "2026-05-02T11:00:00.000Z", 5, 50, 500, 30)
+    jsonl(sub / "agent-w.jsonl", [w1, w1])
+    (sub / "agent-w.meta.json").write_text(json.dumps({"agentType": "kier-wykonawca", "description": "SEKRET-123"}))
+    jsonl(sub / "agent-r.jsonl", [asst("r1", "claude-opus-x", "2026-05-02T12:00:00.000Z", 1, 3, 4, 4)])
+    (sub / "agent-r.meta.json").write_text(json.dumps({"agentType": "kier-recenzent"}))
+    jsonl(sub / "agent-x.jsonl", [asst("x1", "claude-opus-x", "2026-05-02T13:00:00.000Z", 0, 0, 10, 6)])
+    jsonl(sub / "agent-e.jsonl", [asst("e1", "claude-opus-x", "2026-05-02T14:00:00.000Z", 0, 0, 20, 7)])
+    (sub / "agent-e.meta.json").write_text(json.dumps({"agentType": "Explore"}))
+    # B: zaczęta przed --od, trwa w oknie → poza oknem w całości
+    jsonl(root / "B.jsonl", [
+        {"type": "user", "timestamp": "2026-04-28T23:00:00.000Z"},
+        asst("b1", "claude-opus-x", "2026-05-03T10:00:00.000Z", 0, 0, 0, 1000), "{zła",
+        cost(claude_opus_x=(50.0, 1000))])
+    jsonl(root / "B" / "subagents" / "agent-b.jsonl",
+          [asst("b2", "claude-sonnet-x", "2026-05-04T10:00:00.000Z", 0, 0, 0, 500)])
+    # C: w oknie, bez cost-state i bez odpowiedzi
+    jsonl(root / "C.jsonl", [{"type": "user", "timestamp": "2026-05-06T10:00:00.000Z"}])
+
+
+class MiernikTokenyTest(unittest.TestCase):
+    """T-011: tokeny według roli z transkryptów Claude Code i `.kierownik/*.err`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = Path(cls.tmp.name)
+        cls.repo = base / "repo_x.y"
+        cls.repo.mkdir()
+        r = cls.repo
+        run("git", "init", "-q", cwd=r)
+        for date, subj in (("2026-04-20", "merge(T-0): stare"), ("2026-05-05", "merge(T-1): a"),
+                           ("2026-05-06", "merge(T-2): b")):
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@t", GIT_AUTHOR_DATE=date + "T12:00:00+0000",
+                       GIT_COMMITTER_DATE=date + "T12:00:00+0000")
+            run("git", "commit", "-q", "--allow-empty", "-m", subj, cwd=r, env=env)
+        k = r / ".kierownik"
+        k.mkdir()
+        for name, text, day in (("T-1-rec.err", "log\ntokens used\n80 229\n", "2026-05-05"),
+                                ("T-1.err", "tokens used\n1 001\n", "2026-05-05"),
+                                ("T-2.err", "błąd bez licznika\n", "2026-05-05"),
+                                ("T-9-rec.err", "tokens used\n5\n", "2026-06-01")):
+            (k / name).write_text(text, encoding="utf-8")
+            t = datetime.datetime.strptime(day + " 12:00", "%Y-%m-%d %H:%M").timestamp()
+            os.utime(str(k / name), (t, t))
+        cls.tdir = base / "transkrypty"
+        transkrypty(cls.tdir)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def m(self, *args, env=None):
+        p = run(sys.executable, str(MIERNIK), str(self.repo), "--transkrypty", str(self.tdir), *args, env=env)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p
+
+    def okno(self):
+        return self.m("--od", "2026-05-01", "--do", "2026-05-10")
+
+    def test_k1_k2_role_i_deduplikacja(self):
+        d = parse(self.okno().stdout)
+        self.assertEqual(d["ROLA kierownik / claude-haiku-x"],
+                         "żądania 1, output 5, input+cache-creation 1, cache-read 0")
+        # m1 zapisane dwa razy liczone raz
+        self.assertEqual(d["ROLA kierownik / claude-opus-x"],
+                         "żądania 2, output 120, input+cache-creation 130, cache-read 3000")
+        self.assertEqual(d["ROLA kier-wykonawca / claude-sonnet-x"],
+                         "żądania 1, output 30, input+cache-creation 55, cache-read 500")
+        self.assertEqual(d["ROLA kier-recenzent / claude-opus-x"],
+                         "żądania 1, output 4, input+cache-creation 4, cache-read 4")
+        # subagent bez meta.json i z innym agentType
+        self.assertEqual(d["ROLA inne / claude-opus-x"],
+                         "żądania 2, output 13, input+cache-creation 0, cache-read 30")
+        self.assertEqual(len([k for k in d if k.startswith("ROLA ")]), 5)
+
+    def test_k3_kontekst_kierownika(self):
+        # 1110, 2020, 1 → mediana 1110
+        self.assertEqual(parse(self.okno().stdout)["KONTEKST KIEROWNIKA"],
+                         "mediana 1110 tokenów na żądanie (żądań 3)")
+
+    def test_k4_koszt_i_kontrola(self):
+        d = parse(self.okno().stdout)
+        # ostatni cost-state sesji A; B poza oknem, C bez cost-state
+        self.assertEqual(d["KOSZT USD"], "razem 1.76; claude-haiku-x 0.01 (outputTokens 5); claude-opus-x 1.50 "
+                                         "(outputTokens 137); claude-sonnet-x 0.25 (outputTokens 33); "
+                                         "sesji bez cost-state: 1")
+        self.assertEqual(d["KONTROLA claude-opus-x"], "output z ról 137, cost-state 137, różnica +0.0%")
+        self.assertEqual(d["KONTROLA claude-sonnet-x"], "output z ról 30, cost-state 33, różnica -9.1%")
+        self.assertEqual(d["KONTROLA claude-haiku-x"], "output z ról 5, cost-state 5, różnica +0.0%")
+        d = parse(self.m("--od", "2026-05-06").stdout)
+        self.assertEqual(d["KOSZT USD"], "brak")
+        self.assertEqual(d["ROLE"], "brak")
+
+    def test_k5_k6_cli_i_na_scalenie(self):
+        d = parse(self.okno().stdout)
+        self.assertEqual(d["CLI"], "przebiegów 2, tokenów 81230; w tym „rec”: przebiegów 1, tokenów 80229")
+        # 2 scalenia w oknie: output 172, input+cc 190, cache-read 3534, CLI 81230
+        self.assertEqual(d["NA SCALENIE"], "output 86, input+cache-creation 95, cache-read 1767, CLI 40615 "
+                                           "(scaleń 2)")
+        d = parse(self.m("--od", "2026-05-07").stdout)
+        self.assertEqual(d["NA SCALENIE"], "—")
+
+    def test_k7_cale_sesje_w_oknie(self):
+        d = parse(self.okno().stdout)
+        # A (koniec 2026-05-12 po --do) i C; B zaczęta 2026-04-28 pominięta, choć ma rekordy w oknie
+        self.assertEqual(d["SESJE"], "2 (kończy się po --do: 1)")
+        self.assertNotIn("ROLA inne / claude-sonnet-x", d)
+        # brzeg: --od/--do równe dniowi startu sesji liczą ją
+        self.assertEqual(parse(self.m("--od", "2026-05-06", "--do", "2026-05-06").stdout)["SESJE"],
+                         "1 (kończy się po --do: 0)")
+        d = parse(self.m("--od", "2026-04-28", "--do", "2026-05-10").stdout)
+        self.assertEqual(d["SESJE"], "3 (kończy się po --do: 1)")
+        self.assertEqual(d["ROLA kierownik / claude-opus-x"],
+                         "żądania 3, output 1120, input+cache-creation 130, cache-read 3000")
+        self.assertEqual(d["ROLA inne / claude-sonnet-x"],
+                         "żądania 1, output 500, input+cache-creation 0, cache-read 0")
+        self.assertEqual(d["POMINIĘTE"], "4 (zła linia 2, nieznany typ 1, brak usage 1)")
+        self.assertIn("claude-opus-x 51.50 (outputTokens 1137)", d["KOSZT USD"])
+
+    def test_k8_prywatnosc_i_tylko_odczyt(self):
+        before = snapshot(self.tdir)
+        out = self.m().stdout + self.okno().stdout
+        self.assertNotIn("SEKRET-123", out)
+        self.assertEqual(snapshot(self.tdir), before)
+
+    def test_k9_odpornosc_i_brak_katalogu(self):
+        self.assertEqual(parse(self.okno().stdout)["POMINIĘTE"], "3 (zła linia 1, nieznany typ 1, brak usage 1)")
+        brak = Path(self.tmp.name) / "nie-ma"
+        p = run(sys.executable, str(MIERNIK), str(self.repo), "--transkrypty", str(brak))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        d = parse(p.stdout)
+        self.assertEqual(d["TRANSKRYPTY"], "brak (%s)" % brak)
+        self.assertEqual(d["COMMITY"], "3")
+        self.assertEqual(d["CLI"], "przebiegów 3, tokenów 81235; w tym „rec”: przebiegów 2, tokenów 80234")
+        self.assertEqual(d["NA SCALENIE"], "CLI 27078 (scaleń 3)")
+        self.assertEqual(d["WYNIK"], "OK")
+
+    def test_k10_domyslny_katalog(self):
+        with tempfile.TemporaryDirectory() as home:
+            name = "".join(c if c.isalnum() and c.isascii() else "-" for c in str(self.repo.resolve()))
+            self.assertIn("repo-x-y", name)
+            transkrypty(Path(home) / ".claude" / "projects" / name)
+            p = run(sys.executable, str(MIERNIK), str(self.repo), "--od", "2026-05-01", "--do", "2026-05-10",
+                    env=dict(os.environ, HOME=home))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        d = parse(p.stdout)
+        self.assertEqual(d["TRANSKRYPTY"], str(Path(home) / ".claude" / "projects" / name))
+        self.assertEqual(d["SESJE"], "2 (kończy się po --do: 1)")
+        # --transkrypty nadpisuje domyślny katalog
+        with tempfile.TemporaryDirectory() as home:
+            p = self.m(env=dict(os.environ, HOME=home))
+        self.assertEqual(parse(p.stdout)["TRANSKRYPTY"], str(self.tdir))
+
 
 if __name__ == "__main__":
     unittest.main()
