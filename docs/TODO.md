@@ -7,9 +7,11 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 1/8 GOTOWE (T-016 odłożone).
 Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
 Ostatni zweryfikowany: 4408e7a (scalenie T-010; testy 102 + 22 na main)
-W toku: brak
+W toku:
+- T-011 — kier-wykonawca opus (claude-sub), worktree agenta (.claude/worktrees/), wynik: raport agenta
+  przydział wykonawca: autor —, ryzyko ŚREDNIE (dane prywatne, format wewnętrzny) → wymagane MOCNY, dowolna → claude-sub opus
 Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: T-011 (kier-wykonawca opus; recenzja codex) po zgodzie właściciela (pyt. 1) → K-1. Bez zgody: K-1 tylko z części Git.
+Następny krok: zebrać T-011 → KIER test + recenzja codex gpt-6.1-sol (inna rodzina: dane prywatne) → merge bez --push → K-1.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -17,12 +19,14 @@ Ustalenia:
 - Rejestr: ~/.kierownik/ZESPOL.md (agy z hosta Claude Code nie używany — odmowy klasyfikatora).
 - Instalacja na maszynie (`python3 install.py`): raz, po zaliczonej recenzji E1, gdy żadna sesja kierownika nie scala (właściciel 2026-11-21).
 - T-009 zatwierdzone przez właściciela (2026-11-21).
+- Zgoda właściciela 2026-11-22 (E2 pyt. 1): miernik czyta z transkryptów Claude Code i `.kierownik/*.err` trzech projektów
+  tylko liczniki tokenów, model, czas, typ agenta; wypisuje sumy, bez treści rozmów.
 
 ## E2 — Tańsza pętla (plan: docs/tasks/E2.md — kryteria zadań w sekcji 4, kryterium etapu w sekcji 5)
 Cel: punkt odniesienia kosztu z praktyki (miernik), potem tańsze reguły pętli bez utraty weryfikacji — bez evali.
 Część 1 — miernik (pełny, po kolei):
 - [x] T-010 | miernik z Gita i plików stanu `narzedzia/miernik.py` | — | NISKIE, typowa | GOTOWE 4408e7a
-- [ ] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | ZABLOKOWANE (zgoda właściciela, pyt. 1)
+- [ ] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | W TOKU
 - [ ] K-1 (kierownik) | punkt odniesienia cdi/TransAI/rekruter → `docs/pomiary/E2-baza.md`, bramka właściciela | T-011 | TODO
 Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
 - [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
@@ -35,8 +39,6 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
 
 ## Pytania do właściciela
 - (2026-11-21) Instalacja E1 na maszynie teraz czy po zakończeniu sesji CDI? Rekomendacja: po E22 w CDI.
-- (2026-11-21) E2 pyt. 1 (blokuje T-011): miernik czyta z transkryptów Claude Code (~/.claude/projects/) i `.kierownik/*.err`
-  trzech projektów tylko liczniki tokenów, model, czas, typ agenta; wypisuje sumy? Rekomendacja: tak (transkrypty żyją ~30 dni).
 - (po K-1) E2 pyt. 2: zgoda na P1, P3, P4 — tylko te, które przejdą próg (docs/tasks/E2.md), zamknięcie „skutek niepotwierdzony
   do pilota” — i `tryb: zwarty` partii reguł; P2a: rekomendacja nie w E2. pyt. 3: evale — rekomendacja: nie teraz.
 
