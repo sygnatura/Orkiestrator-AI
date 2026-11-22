@@ -108,8 +108,13 @@ evals/              evale: projekt testowy, ukryte testy, ocena przebiegów (eva
 stdlib: `python3 narzedzia/miernik.py <repo> [--od RRRR-MM-DD] [--do RRRR-MM-DD]`. Liczy commity (w tym checkpointy
 `docs(kierownik)` i scalenia `merge(…)`) oraz długość `docs/TODO.md`, `docs/PROJEKT.md` i `AGENTS.md` z `HEAD`.
 Z wpisów zakończonych zadań (TODO.md „Zrobione” + `docs/DONE.md`) liczy etykiety recenzji, rundy poprawek
-i tokeny na unikalne ID zadania, nie na wystąpienie, i podaje mianownik (`ZADANIA`). `--od/--do` zawężają tylko
-commity; wpisy zawsze obejmują całą historię plików. Instalator go nie instaluje.
+i tokeny na unikalne ID zadania, nie na wystąpienie, i podaje mianownik (`ZADANIA`). `--od/--do` zawężają
+commity, sesje i przebiegi CLI; wpisy zawsze obejmują całą historię plików. Instalator go nie instaluje.
+Tokeny według roli (kierownik, kier-wykonawca, kier-recenzent, kier-architekt, kier-analityk, inne) liczy
+z transkryptów Claude Code (domyślnie `~/.claude/projects/<ścieżka repo>`, inny katalog: `--transkrypty <katalog>`;
+okno bierze całe sesje według ich startu) i z `.kierownik/*.err` przebiegów CLI. Prywatność: z transkryptów czyta
+tylko liczniki `usage`, `model`, `timestamp`, `type`, `message.id`, `agentType` i `cost-state`, nigdy treści
+rozmów, i wypisuje same sumy.
 
 Testy lokalnie: `python3 -m unittest discover -s tests` oraz `python3 -m unittest discover -s codex/tests`.
 To samo uruchamia CI przy każdym PR i pushu do main.

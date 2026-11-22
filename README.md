@@ -93,8 +93,12 @@ only: `python3 narzedzia/miernik.py <repo> [--od YYYY-MM-DD] [--do YYYY-MM-DD]`.
 `docs(kierownik)` checkpoints and `merge(…)` commits) and the length of `docs/TODO.md`, `docs/PROJEKT.md` and
 `AGENTS.md` at `HEAD`. From the finished-task entries (TODO.md "Zrobione" + `docs/DONE.md`) it counts review labels,
 fix rounds and tokens per unique task ID rather than per occurrence, and prints the denominator (`ZADANIA`).
-`--od/--do` narrow only the commits; the entries always cover the whole file history. The installer does not
-install it.
+`--od/--do` narrow commits, sessions and CLI runs; the entries always cover the whole file history. The installer
+does not install it. Tokens per role (lead, kier-wykonawca, kier-recenzent, kier-architekt, kier-analityk, other)
+come from Claude Code transcripts (default `~/.claude/projects/<repo path>`, override with `--transkrypty <dir>`;
+the window takes whole sessions by their start) and from `.kierownik/*.err` CLI runs. Privacy: from transcripts it
+reads only the `usage`, `model`, `timestamp`, `type`, `message.id`, `agentType` and `cost-state` counters, never
+message content, and prints totals only.
 
 Most of the documentation and all owner-facing text is in **Polish**: the tool was built for a Polish-speaking
 owner. Instructions addressed to models are in English to save tokens.
