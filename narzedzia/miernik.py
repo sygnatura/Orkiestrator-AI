@@ -145,6 +145,8 @@ def session_data(main_file):
                 if first is None and role == "kierownik":
                     first = ts
             typ = r.get("type")
+            if not isinstance(typ, str):
+                typ = None  # nieznany typ (także nie-napis) → POMINIĘTE
             if typ == "cost-state":
                 if role == "kierownik" and isinstance(r.get("modelUsage"), dict):
                     cost = r["modelUsage"]  # ostatni rekord sesji wygrywa
@@ -211,8 +213,9 @@ def transcripts(tdir, od, do):
                       % (role, model, n, out, inp, cr))
     if not rows:
         print("ROLE: brak")
-    print("KONTEKST KIEROWNIKA: %s" % ("mediana %d tokenów na żądanie (żądań %d)"
-                                       % (statistics.median(ctx), len(ctx)) if ctx else "brak"))
+    med = statistics.median(ctx) if ctx else 0
+    print("KONTEKST KIEROWNIKA: %s" % ("mediana %s tokenów na żądanie (żądań %d)"
+                                       % (med if med % 1 else int(med), len(ctx)) if ctx else "brak"))
     if costs:
         print("KOSZT USD: razem %.2f; %s; sesji bez cost-state: %d" % (
             sum(c[0] for c in costs.values()),
@@ -236,6 +239,8 @@ def cli_runs(repo, od, do):
     runs = []
     d = repo / ".kierownik"
     for p in sorted(d.glob("*.err")) if d.is_dir() else []:
+        if not p.is_file():
+            continue  # katalog albo zerwane dowiązanie
         day = datetime.date.fromtimestamp(p.stat().st_mtime).isoformat()
         if (od and day < od) or (do and day > do):
             continue

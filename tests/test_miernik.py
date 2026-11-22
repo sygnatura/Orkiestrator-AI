@@ -488,5 +488,29 @@ class MiernikTokenyTest(unittest.TestCase):
         self.assertEqual(parse(p.stdout)["TRANSKRYPTY"], str(self.tdir))
 
 
+    def test_mediana_ulamkowa_typ_nie_napis_i_zerwane_err(self):
+        # recenzja T-011: mediana 1.5 bez obcięcia; `type` nie-napis → POMINIĘTE; zerwane dowiązanie .err pominięte
+        with tempfile.TemporaryDirectory() as t:
+            base = Path(t)
+            repo, tdir = base / "repo", base / "tr"
+            repo.mkdir()
+            tdir.mkdir()
+            run("git", "init", "-q", cwd=repo)
+            run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x", cwd=repo)
+            (repo / ".kierownik").mkdir()
+            (repo / ".kierownik" / "old-rec.err").symlink_to("brak")
+
+            def msg(mid, inp):
+                return {"type": "assistant", "timestamp": "2026-11-01T00:00:00Z",
+                        "message": {"id": mid, "model": "m", "usage": {"input_tokens": inp, "output_tokens": 1}}}
+            rec = [{"type": ["x"], "timestamp": "2026-11-01T00:00:00Z"}, msg("a", 1), msg("b", 2)]
+            (tdir / "S.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rec), encoding="utf-8")
+            p = run(sys.executable, str(MIERNIK), str(repo), "--transkrypty", str(tdir))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            d = parse(p.stdout)
+            self.assertTrue(d["KONTEKST KIEROWNIKA"].startswith("mediana 1.5 tokenów"), d["KONTEKST KIEROWNIKA"])
+            self.assertIn("nieznany typ 1", d["POMINIĘTE"])
+            self.assertTrue(d["CLI"].startswith("przebiegów 0"), d["CLI"])
+
 if __name__ == "__main__":
     unittest.main()
