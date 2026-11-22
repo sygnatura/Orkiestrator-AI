@@ -222,9 +222,10 @@ def transcripts(tdir, od, do):
             "; ".join("%s %.2f (outputTokens %d)" % (m, c[0], c[1]) for m, c in sorted(costs.items())), nocost))
     else:
         print("KOSZT USD: brak")
-    by_model = Counter()
-    for (r, model), v in rows.items():
-        by_model[model] += v[1]
+    by_model = Counter()  # tylko sesje z cost-state — porównanie na tych samych sesjach
+    for s in sessions:
+        for (r, model), v in s["rows"].items() if s["cost"] is not None else []:
+            by_model[model] += v[1]
     for model in sorted(set(by_model) | set(costs)):
         o, c = by_model[model], costs.get(model, [0, 0])[1]
         print("KONTROLA %s: output z ról %d, cost-state %s, różnica %s" % (
