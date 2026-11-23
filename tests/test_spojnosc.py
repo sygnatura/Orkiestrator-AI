@@ -26,6 +26,10 @@ SAME_RULES = (
     'Before a planned handoff collect every running order or wait for it; start no new background order just before '
     'it.',  # T-007: orders must not get lost when the thread is handed off
     'Any other exit code: do what its `POWÓD:` and `DALEJ:` lines say.',  # T-012: kier.py says what to do next
+    # T-013: the merge gate is the lead's own run; a numbers drop after it means the merge is not verified
+    "only when the reviewer reported passed/failed/skipped equal to the executor's report and skipped tests don't "
+    'concern the task criteria; no numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with '
+    "fewer passed or more skipped than the reviewer's → no GOTOWE: remove the cause, `KIER test` on main;",
 )
 
 

@@ -193,7 +193,7 @@ Requirements: analyst STANDARDOWY (routine SZYBKI, big/hard analysis MOCNY); exe
 hard/risky work and any fix after a failed round; STANDARDOWY only for a simple task (risk NISKIE, typical
 difficulty, criteria checkable by one command); review of simple STANDARDOWY work („ścieżka szybka”: risk NISKIE,
 typical; never security/auth/data/money/external contracts, a fix after a failed round or conflicting signals):
-MOCNY of any family + your own tests (section 8); **review of any other task (also yours): MOCNY, ≥ the author's
+MOCNY of any family + the tests of section 8; **review of any other task (also yours): MOCNY, ≥ the author's
 class, of another family than the author first** (none usable → a host role one class
 above for STANDARDOWY work, or for MOCNY work touching security/data/money/an external contract; otherwise the
 same-class exception); T-NNN specification and
@@ -223,7 +223,7 @@ Choosing a runner — before launching, write one assignment line („przydział
 The same model with another effort doesn't become another model; never present inheritance as a higher class.
 INDEPENDENCE: the reviewer is a new session with a fresh context (only criteria, diff, commands; no author reasoning)
 and another family or one class above the author; the same runner row may serve both author and reviewer. The
-same-class exception: fresh context, no author reasoning, your own tests, and the record
+same-class exception: fresh context, no author reasoning, the tests of section 8, and the record
 „recenzja tą samą klasą/modelem — <powód>”. Only when no runner can start a fresh review session at all: you run the
 tests and review the diff, record „bez niezależnej recenzji”, never pretend a review happened. Another family is also
 added for security/auth/data/money/external contracts, conflicting signals, two failed rounds, or the goal of an
@@ -241,12 +241,11 @@ TEST RUNS (all of yours): `KIER test --name <nazwa> [--cwd <katalog>] [--klucz L
 main, full log in `.kierownik/log/`, the real exit code, passed/failed/skipped and the tail; other commands with a
 plain shell and a log file. Exit 0 with zero tests is not PASS.
 
-You: version/branch/base, diff scope, unchanged criteria/TODO/PROJEKT, justified dependencies. Your own tests in the
-change directory before the merge for „ścieżka szybka” and whenever the review is not a fresh host role one class
-above the author: a CLI reviewer (its tool may skip commands silently), the same-class exception, no reviewer, or the reviewer's numbers
-contradict the executor's report;
-otherwise the reviewer's run is the pre-merge evidence and your run on the integrated version (section 5, step 5)
-the second.
+You: version/branch/base, diff scope, unchanged criteria/TODO/PROJEKT, justified dependencies. Your tests:
+`KIER merge` tests the integrated version; skip `KIER test --cwd <change directory>` before it only when the reviewer
+reported passed/failed/skipped equal to the executor's report and skipped tests don't concern the task criteria; no
+numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with fewer passed or more skipped than
+the reviewer's → no GOTOWE: remove the cause, `KIER test` on main; red or unfixable → the revert of section 5, step 6.
 
 Reviewer: fresh context, only criteria/diff/commands; doesn't read the author's Postęp/Odkrycia/Wynik as hints.
 Every criterion has a result and evidence from that session. Check that sources and HEAD didn't change during the

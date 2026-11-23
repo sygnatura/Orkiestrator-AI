@@ -720,6 +720,57 @@ class NextStepTest(Fixture):
         self.assertIn('repozytorium bez zmian', self.line(output, 'DALEJ'))
 
 
+class NoTestsRunTest(Fixture):
+    """T-013: a merge whose tests ran nothing (zero tests, or all skipped) is undone before push and cleanup."""
+
+    def merge_with(self, task, script):
+        (self.repo / 'probe.py').write_text(script)
+        (self.repo / 'AGENTS.md').write_text(AGENTS.replace(TEST, f'"{sys.executable}" probe.py'))
+        self.git('add', 'probe.py', 'AGENTS.md')
+        self.git('commit', '-qm', f'test: {task}')
+        self.git('push', '-q', 'origin', 'main')
+        path = self.task(task, 'x', 'a\n', 'A\n')
+        before = self.git('rev-parse', 'HEAD')
+        code, output = self.kier('merge', task, '--push')
+        return code, output, before, path
+
+    def assert_undone(self, code, output, before, path):
+        self.assertEqual(code, 1, output)
+        self.assertIn('POWÓD: zero wykonanych testów — wynik niczego nie dowodzi\n', output)
+        self.assertIn('DALEJ: ', output)
+        self.assertIn('WYNIK: CZERWONE', output)
+        self.assertNotIn('PUSH:', output)
+        self.assertNotIn('USUNIĘTO', output)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), before)
+        self.assertEqual(self.git('rev-parse', 'origin/main'), before)
+        self.assertTrue(path.is_dir())
+
+    def test_zero_tests_undo_the_merge(self):
+        self.assert_undone(*self.merge_with('T-060', 'print("Ran 0 tests in 0.000s")\nprint()\nprint("OK")\n'))
+
+    def test_only_skipped_tests_undo_the_merge(self):
+        script = ('import unittest\n\nclass T(unittest.TestCase):\n'
+                  '    @unittest.skip("brak")\n    def test_a(self):\n        pass\n\n'
+                  '    @unittest.skip("brak")\n    def test_b(self):\n        pass\n\n'
+                  'unittest.main()\n')
+        code, output, before, path = self.merge_with('T-061', script)
+        self.assertIn('LICZBY: passed=0 failed=0 skipped=2', output)
+        self.assert_undone(code, output, before, path)
+
+    def test_unrecognised_counts_and_the_test_subcommand_keep_their_behaviour(self):
+        self.task('T-062', 'x', 'a\n', 'A\n')
+        code, output = self.kier('merge', 'T-062')
+        self.assertEqual(code, 0, output)
+        self.assertIn('LICZBY: nierozpoznane', output)
+        zero = f'"{sys.executable}" -c "print(\'Ran 0 tests in 0s\')"'
+        (self.repo / 'AGENTS.md').write_text(AGENTS.replace(TEST, zero))
+        self.git('commit', '-qam', 'test: zero')
+        code, output = self.kier('test', '--name', 'zero')
+        self.assertEqual(code, 0, output)
+        self.assertIn('UWAGA: zero testów — wynik niczego nie dowodzi', output)
+        self.assertNotIn('WYNIK', output)
+
+
 class CountTests(unittest.TestCase):
     def test_known_runner_summaries(self):
         cases = {

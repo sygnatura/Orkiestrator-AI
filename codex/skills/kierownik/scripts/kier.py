@@ -10,9 +10,9 @@ silently overwrites ignored files.
 Test commands come only from the `- Testy:` / `- Lint:` lines of AGENTS.md as committed on main, never from the
 command line, so a blanket permission for this script doesn't allow arbitrary commands.
 
-Exit codes: 0 OK | 1 tests red or untrustworthy (merge undone) | 2 usage/internal error | 3 refused, nothing changed |
-4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with --push), cleanup
-incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
+Exit codes: 0 OK | 1 tests red, none run or untrustworthy (merge undone) | 2 usage/internal error | 3 refused,
+nothing changed | 4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with
+--push), cleanup incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
 merge) and its traceback goes to kier.log, not to the output. After a non-zero exit a `DALEJ:` line, when present,
 says what the lead does next.
 """
@@ -430,7 +430,7 @@ def count_tests(output: str) -> str:
     return 'nierozpoznane'
 
 
-def run_test(name: str, command: str, cwd: Path, tail: int) -> int:
+def run_test(name: str, command: str, cwd: Path, tail: int) -> tuple[int, str]:
     log_path = REPO / '.kierownik' / 'log' / f'{name}.log'
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open('w', encoding='utf-8', errors='replace') as handle:
@@ -446,7 +446,7 @@ def run_test(name: str, command: str, cwd: Path, tail: int) -> int:
     print('--- koniec logu ---')
     print('\n'.join(output.splitlines()[-tail:]))
     print('---')
-    return code
+    return code, counts
 
 
 # ---------------------------------------------------------------- subcommands
@@ -683,18 +683,28 @@ def cmd_merge(args) -> int:
         raise Stop(4, 'KONFLIKT', f'{main} bez zmian')
     merge_sha = text('rev-parse', 'HEAD')
     out('MERGE', f'{merge_sha[:9]} {message}')
-    code = run_test(f'{args.task}-main', command, REPO, args.tail)
+    code, counts = run_test(f'{args.task}-main', command, REPO, args.tail)
+    empty = bool(re.search(r'passed=0 failed=0', counts))  # zero tests, or every one skipped
     touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
     for path in touched[:10]:
         out('ZMIENIONE', path)
-    if code or touched:
+    if code or touched or empty:
         undo(before, args.task, f'zadanie wraca do W TOKU (`kier.py fix-round {args.task}`)')
         out('COFNIĘTO', f'{main} @ {before[:9]} (bez push — gałąź {branch} zostaje)')
-        reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) — '
-                  'wynik niewiarygodny' if touched else 'testy czerwone')
-        raise Stop(1, 'CZERWONE', reason,
-                   f'zadanie wraca do W TOKU: `kier.py fix-round {args.task}` i zlecenie A (gałąź istnieje) '
-                   f'z obserwacjami z logu {relative(REPO / ".kierownik" / "log" / f"{args.task}-main.log")}')
+        log_path = relative(REPO / '.kierownik' / 'log' / f'{args.task}-main.log')
+        then = (f'zadanie wraca do W TOKU: `kier.py fix-round {args.task}` i zlecenie A (gałąź istnieje) '
+                f'z obserwacjami z logu {log_path}')
+        if touched:
+            reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) '
+                      '— wynik niewiarygodny')
+        elif empty:
+            reason = 'zero wykonanych testów — wynik niczego nie dowodzi'
+            then = (f'ustal z logu {log_path}, czemu nic się nie wykonało (wszystko pominięte, brak zależności, zła '
+                    f'ścieżka): przyczyna w zadaniu → zadanie wraca do W TOKU (`kier.py fix-round {args.task}`), '
+                    'w środowisku → usuń ją i powtórz merge')
+        else:
+            reason = 'testy czerwone'
+        raise Stop(1, 'CZERWONE', reason, then)
     done = 'scalone i zielone, bez push'
     if args.push and has_remote():
         if not ok('push', 'origin', main):
@@ -827,7 +837,7 @@ def cmd_sync(args) -> int:
 
 def cmd_test(args) -> int:
     command = agents_command(args.klucz, main_branch())
-    return run_test(args.name, command, Path(args.cwd).resolve() if args.cwd else REPO, args.tail)
+    return run_test(args.name, command, Path(args.cwd).resolve() if args.cwd else REPO, args.tail)[0]
 
 
 def name(value: str) -> str:

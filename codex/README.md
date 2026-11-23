@@ -103,7 +103,10 @@ Konkretnych modeli nie pinujemy. Rejestr `~/.kierownik/ZESPOL.md` (wzór:
 każdej Twojej subskrypcji, z priorytetem i stanem limitu. TOML ról początkowo
 dziedziczy model; po rozpoznaniu można ustawić `model` i obsługiwany effort.
 Każde zadanie recenzuje najpierw inna rodzina niż autor (Claude CLI, `agy`); gdy żadna nie jest dostępna, wyjątek dopuszcza tę samą klasę/model
-w świeżym kontekście z własnymi testami kierownika i zapisem odstępstwa.
+w świeżym kontekście z testami kierownika i zapisem odstępstwa. Testami kierownika jest bramka `kier.py merge`:
+uruchamia testy z `AGENTS.md` na zintegrowanej wersji i cofa scalenie, gdy są czerwone albo nie wykonał się żaden
+test (zero testów, same pominięte); osobny przebieg przed scaleniem kierownik pomija tylko, gdy recenzent podał
+liczby passed/failed/skipped zgodne z raportem wykonawcy.
 Wykonawca pracuje domyślnie w klasie MOCNY; STANDARDOWY tylko przy prostych zadaniach (ryzyko NISKIE, typowa
 trudność). `agy` bez sandboxa kierownik uruchamia dopiero po Twojej zgodzie zapisanej w rejestrze
 z dopiskiem „(potwierdzona na tej maszynie: <hostname>)”.

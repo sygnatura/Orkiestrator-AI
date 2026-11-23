@@ -25,7 +25,8 @@ decided, the context fills up and quality drops, the same model both writes and 
 - **Whoever writes code does not approve it.** Every change gets a review in a fresh context. Depending on risk,
   the reviewer is a model from another family (e.g. Codex reviewing Claude's work) or one capability class above
   the author.
-- **Evidence over claims.** Merges run the project's own test command and are undone automatically if it fails.
+- **Evidence over claims.** Merges run the project's own test command and are undone automatically if it fails
+  or runs no test at all (zero tests, or every test skipped).
 - **Small, disposable threads.** The lead delegates reading and implementation so its own context stays short.
 
 ## How it works
@@ -41,7 +42,7 @@ decided, the context fills up and quality drops, the same model both writes and 
              ├─► reviewer (kier-recenzent, fresh context) ── criteria + diff + regression checklist
              │        └─ verdict: ZALICZONE (pass) | DO POPRAWY (fix round) | ZABLOKOWANE (blocked)
              ├─► kier.py merge ── predict conflicts, merge --no-ff, run AGENTS.md tests, push, clean up
-             │        └─ red tests → merge undone, task goes back to a fix round
+             │        └─ red tests or none run → merge undone, task goes back to a fix round
              └─► checkpoint in docs/TODO.md ── the thread can end here without losing anything
 ```
 

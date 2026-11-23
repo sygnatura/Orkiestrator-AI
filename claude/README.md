@@ -110,7 +110,10 @@ Niezależność weryfikacji: recenzent startuje ze świeżym kontekstem i widzi 
 i polecenia — nie rozumowanie autora — i jest albo z innej rodziny, albo o klasę wyżej. Każde zadanie
 recenzuje najpierw inna rodzina niż autor (np. pracę Sonneta — Codex), według priorytetu i limitu;
 gdy żadna nie jest dostępna, recenzuje Opus — o klasę wyżej albo w trybie „recenzja tą samą klasą”
-z własnymi testami kierownika. Przy każdym zleceniu kierownik wpisuje w `TODO.md` jeden wpis „przydział”:
+z testami kierownika. Testami kierownika jest bramka `kier.py merge`: uruchamia testy z `AGENTS.md`
+na main i cofa scalenie, gdy są czerwone albo nie wykonał się żaden test (zero testów, same pominięte);
+osobny przebieg w worktree przed scaleniem kierownik pomija tylko, gdy recenzent podał liczby
+passed/failed/skipped zgodne z raportem wykonawcy. Przy każdym zleceniu kierownik wpisuje w `TODO.md` jeden wpis „przydział”:
 kto był autorem, jakie ryzyko, czego reguła wymaga i kogo wybrał — od razu widać, czy trzyma się
 zasad. Inna rodzina jest dodawana zawsze przy zmianach dotyczących bezpieczeństwa,
 danych, pieniędzy lub kontraktów zewnętrznych, przy sprzecznych sygnałach, po dwóch nieudanych rundach

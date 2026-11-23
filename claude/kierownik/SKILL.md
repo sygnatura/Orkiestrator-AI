@@ -125,8 +125,8 @@ For the next task of the current stage (by dependencies):
 5. **Merge** (when ZALICZONE), in the main directory on a clean main (commit your own changes first):
    `KIER merge T-NNN --push --opis "<opis>"` — merge --no-ff, the AGENTS.md tests on main, push, cleanup of the
    task's worktrees and branches. A changed tracked file undoes the merge, so write nothing in the main directory
-   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 → main is back where it
-   was, the task returns to W TOKU (a fix round). Exit 4 → CONFLICT below. Other exits: its `DALEJ:` line.
+   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 →
+   the task returns to W TOKU (a fix round). Exit 4 → CONFLICT below. Other exits: its `DALEJ:` line.
 6. **Record**: GOTOWE + an entry in „Zrobione” (sha, executor class/model, number of fix rounds, who verified,
    command → result, scenario, tokens of the executor and reviewer sessions as reported in their completion
    result/notification — „—” when not reported), update the TODO.md header, commit `docs(kierownik): …`. This is
@@ -207,7 +207,7 @@ tool name, so a new, exhausted or cancelled subscription changes only the regist
 | Analysis / reading, summaries, "where is X" | STANDARDOWY; big repo or hard question → MOCNY; trivial → SZYBKI | any (host cheapest) |
 | Implementation (default), hard or risky implementation, any fix after a failed round | MOCNY | any (host cheapest) |
 | Simple implementation: risk NISKIE, typical difficulty, criteria checkable by one command | STANDARDOWY | any (host cheapest) |
-| Review of simple STANDARDOWY work („ścieżka szybka”) | MOCNY | any — host one class above + your own tests (section 8, point 2) |
+| Review of simple STANDARDOWY work („ścieżka szybka”) | MOCNY | any — host one class above + the tests of section 8, point 2 |
 | Review of any other task (also yours) | MOCNY (≥ the author's class) | **other family than the author** first; none usable → host one class above for STANDARDOWY work or for MOCNY work touching security / data / money / an external contract; otherwise the same-class exception |
 | T-NNN specification, routine design question | MOCNY | any (host cheapest) |
 | Stage plan, takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict | NAJMOCNIEJSZY | any (host cheapest) |
@@ -249,7 +249,7 @@ checks its own work; give steps only where order is critical (git, destructive o
 INDEPENDENCE: the reviewer is a new session with a fresh context that gets only the criteria, the diff and the run
 commands — no reasoning or conclusions of the author — and is either another family or one class above the author
 (the same runner row may serve both: Sonnet writes, a fresh Opus reviews). The same-class exception (e.g. a fresh
-Opus reviewing Opus work) relies on the fresh context and your own tests (section 8, point 2); write
+Opus reviewing Opus work) relies on the fresh context and the tests of section 8, point 2; write
 „recenzja tą samą klasą” in „Zrobione” and the stage report. No runner can start a fresh review session at all →
 run the tests and review the diff yourself and write „bez niezależnej recenzji”.
 
@@ -270,10 +270,10 @@ Don't burn MOCNY and NAJMOCNIEJSZY on trivia; don't give SZYBKI risky decisions.
 The executor's report is a declaration. Evidence is what has been checked independently:
 1. Formal check (you): commit on the right branch; `git diff --stat <base sha>...task/T-NNN-nazwa` within
    the task scope; the executor did not change TODO.md, PROJEKT.md or the criteria; new dependencies justified.
-2. Your own tests in the task worktree (`KIER test --cwd <path from the report>`) — required for „ścieżka
-   szybka”, a CLI reviewer (its tool may skip commands silently), the same-class exception, no reviewer, or when the
-   reviewer's numbers contradict the executor's report. Otherwise the reviewer's run is the evidence before the merge
-   and the tests of `KIER merge` on main are the second, independent one.
+2. Your tests: `KIER merge` tests main; skip `KIER test --cwd <worktree>` before it only when the reviewer reported
+   passed/failed/skipped equal to the executor's report and skipped tests don't concern the task criteria; no
+   numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with fewer passed or more skipped
+   than the reviewer's → no GOTOWE: remove the cause, `KIER test` on main; red or unfixable → FAILURE ON MAIN.
 3. Review (the reviewer chosen per section 7; order B): every criterion checked in action, the usage scenario, the
    diff for scope, weakened tests, needless abstractions, bugs. BLOKUJĄCE remarks (unmet criterion, bug, out of
    scope, weakened test, "for the future" code, secret) → DO POPRAWY. OPCJONALNE remarks → „Pomysły”, not to be
