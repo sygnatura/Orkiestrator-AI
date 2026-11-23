@@ -22,6 +22,12 @@ optymalizacji zużycia tokenów (instrukcje dla modeli po angielsku, komunikacja
 uzasadnienie w [claude/ANALIZA.md](claude/ANALIZA.md), decyzja 12). Oryginał v10 jest w historii Gita i na
 źródłowej gałęzi. Starsze pliki z głównego katalogu zostały przeniesione do archiwum.
 
+Etap E2 (decyzja 17, na liczbach z `docs/pomiary/E2-baza.md`): `kier.py merge` cofa scalenie także wtedy, gdy
+nie wykonał się żaden test (zero testów, same pominięte), i po nieudanym scaleniu lub sprzątaniu podaje w `DALEJ:`
+następny krok; ta bramka jest własnym przebiegiem testów kierownika. Plan prostego etapu (tryb zwarty, bez zadań
+ŚREDNIE/WYSOKIE) pisze sam kierownik i daje do recenzji planu; architekt w klasie NAJMOCNIEJSZY planuje
+przejęcia i etapy z decyzjami.
+
 ## Instalacja i aktualizacja — jedno polecenie
 
 Z głównego katalogu tego repozytorium (Linux, macOS i Windows; Python 3.9+ dla Claude Code — wystarczy systemowy

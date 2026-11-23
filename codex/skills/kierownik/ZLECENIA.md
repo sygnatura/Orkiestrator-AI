@@ -69,7 +69,7 @@ WYNIK do 20 linii: ZALICZONE | DO POPRAWY | ZABLOKOWANE — ID @ SHA;
      Logi: długie wyjście (instalacja, testy, build) kieruj do pliku w katalogu tymczasowym systemu, czytaj kod wyjścia i końcówkę; katalog zmiany ma zostać czysty.
 ```
 
-Reviewer per SKILL section 7 (MOCNY or risky work: another family first); under the v10 exception: fresh context plus your own tests and an explicit record of the
+Reviewer per SKILL section 7 (MOCNY or risky work: another family first); under the v10 exception: fresh context plus the tests of SKILL section 8 and an explicit record of the
 deviation. The reviewer doesn't need the author's report; its evidence comes from its own checks.
 
 ## C. Analyst / architect / plan review

@@ -94,7 +94,7 @@ odczyta ten sam wspólny stan. `codex resume` dotyczy wyłącznie sesji Codex.
 | `kier-analityk` | Odczyt i krótkie streszczenia |
 | `kier-wykonawca` | Jeden task w wskazanym katalogu, commit i raport |
 | `kier-recenzent` | Świeży kontekst, kryteria/diff/scenariusz; bez napraw |
-| `kier-architekt` | Plan, recenzja planu, specyfikacja i diagnoza |
+| `kier-architekt` | Plan (prosty etap — tryb zwarty, bez zadań ŚREDNIE/WYSOKIE — planuje kierownik), recenzja planu, specyfikacja i diagnoza |
 
 Konkretnych modeli nie pinujemy. Rejestr `~/.kierownik/ZESPOL.md` (wzór:
 [ZESPOL_WZOR.md](skills/kierownik/ZESPOL_WZOR.md), procedury:
@@ -103,7 +103,10 @@ Konkretnych modeli nie pinujemy. Rejestr `~/.kierownik/ZESPOL.md` (wzór:
 każdej Twojej subskrypcji, z priorytetem i stanem limitu. TOML ról początkowo
 dziedziczy model; po rozpoznaniu można ustawić `model` i obsługiwany effort.
 Każde zadanie recenzuje najpierw inna rodzina niż autor (Claude CLI, `agy`); gdy żadna nie jest dostępna, wyjątek dopuszcza tę samą klasę/model
-w świeżym kontekście z własnymi testami kierownika i zapisem odstępstwa.
+w świeżym kontekście z testami kierownika i zapisem odstępstwa. Testami kierownika jest bramka `kier.py merge`:
+uruchamia testy z `AGENTS.md` na zintegrowanej wersji i cofa scalenie, gdy są czerwone albo nie wykonał się żaden
+test (zero testów, same pominięte); osobny przebieg przed scaleniem kierownik pomija tylko, gdy recenzent podał
+liczby passed/failed/skipped zgodne z raportem wykonawcy.
 Wykonawca pracuje domyślnie w klasie MOCNY; STANDARDOWY tylko przy prostych zadaniach (ryzyko NISKIE, typowa
 trudność). `agy` bez sandboxa kierownik uruchamia dopiero po Twojej zgodzie zapisanej w rejestrze
 z dopiskiem „(potwierdzona na tej maszynie: <hostname>)”.

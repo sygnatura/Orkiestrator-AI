@@ -38,11 +38,10 @@ with the README install it is `~/.claude/skills/kierownik/`). Read each one ONLY
 - `SZABLONY.md` — project file templates and AGENTS.md/CLAUDE.md rules. When you create or repair those files.
 - `scripts/kier.py` — the git and test mechanics; run it, don't read it. `KIER` below means
   `python3 ${CLAUDE_SKILL_DIR}/scripts/kier.py` (Windows: `py -3 …`). It prints short `KLUCZ: wartość` lines ending
-  in `WYNIK:`; exit 0 OK, 1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed),
-  4 conflict (aborted), 5 merged and green but push failed, 6 merged and green (pushed only with `--push`) but
-  cleanup incomplete. It never forces, overwrites untracked or ignored files, or deletes work. Test commands come
-  only from the `- Testy:` / `- Lint:` lines of AGENTS.md committed on main. A main branch other than origin/HEAD,
-  main or master → add `--main <gałąź>` (recorded in the TODO.md header).
+  in `WYNIK:`; exit 0 OK, 1 tests red or untrustworthy (merge undone), 4 conflict (aborted). Any other exit code:
+  do what its `POWÓD:` and `DALEJ:` lines say. It never forces, overwrites untracked or ignored files, or deletes
+  work. Test commands come only from the `- Testy:` / `- Lint:` lines of AGENTS.md committed on main. A main branch
+  other than origin/HEAD, main or master → add `--main <gałąź>` (recorded in the TODO.md header).
 
 Your team is Claude Code subagents (in `~/.claude/agents/`, each definition holds role, rules, output format, default
 class and effort): `kier-analityk` (read-only summaries), `kier-wykonawca` (implementation in a worktree),
@@ -99,8 +98,8 @@ Statuses in TODO.md: TODO → W TOKU → DO SPRAWDZENIA → GOTOWE; ZABLOKOWANE 
 
 TEST RUNS (all of yours): `KIER test --name <nazwa> [--cwd <katalog>] [--klucz Lint]` — the AGENTS.md command
 from main, full log in `.kierownik/log/`, the real exit code, passed/failed/skipped and the tail (a changed test
-command → commit AGENTS.md on main first). Anything else: plain Bash with output to a log file, exit code, tail. Exit 0 alone is not enough — check the
-counts and skipped tests. Need more of a long log → `grep` it or have a subagent read it.
+command → commit AGENTS.md on main first). Anything else: plain Bash with output to a log file, exit code, tail.
+Exit 0 alone is not enough — check the counts and skipped tests.
 
 For the next task of the current stage (by dependencies):
 1. **Direction**: the task serves the stage goal and PROJEKT.md and is not on the „czego nie robimy”
@@ -126,14 +125,8 @@ For the next task of the current stage (by dependencies):
 5. **Merge** (when ZALICZONE), in the main directory on a clean main (commit your own changes first):
    `KIER merge T-NNN --push --opis "<opis>"` — merge --no-ff, the AGENTS.md tests on main, push, cleanup of the
    task's worktrees and branches. A changed tracked file undoes the merge, so write nothing in the main directory
-   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 → main is back where it was (changes the tests made to tracked files are in
-   a stash it names), the branch stays: the task returns to W TOKU with the log's observations (a fix round).
-   Exit 3 → nothing changed (e.g. the merge would overwrite an ignored local file — it lists them). Exit 4 →
-   CONFLICT below (detected before merging, so main is untouched; with git < 2.38 the conflict may stay open — it
-   says so). Exit 6 → merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why —
-   compare it with the report, secure or delete it by hand, then `KIER cleanup T-NNN`. Exit 5 → fix the push
-   (never force), then `KIER cleanup T-NNN`. Exit 2 after the tests → main still holds the unpushed merge and nothing was touched
-   (undoing would overwrite files the tests left): secure them, then `git stash` and `git reset --keep <before>`.
+   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 →
+   the task returns to W TOKU (a fix round). Exit 4 → CONFLICT below. Other exits: its `DALEJ:` line.
 6. **Record**: GOTOWE + an entry in „Zrobione” (sha, executor class/model, number of fix rounds, who verified,
    command → result, scenario, tokens of the executor and reviewer sessions as reported in their completion
    result/notification — „—” when not reported), update the TODO.md header, commit `docs(kierownik): …`. This is
@@ -174,7 +167,7 @@ END OF STAGE:
    also an other-family review (section 7). Green unit tests are not enough.
 2. Update `docs/PROJEKT.md` (what changed in the system), review AGENTS.md/CLAUDE.md (section 11), move old
    „Zrobione” entries to `docs/DONE.md`.
-3. Draft the next stage plan (tasks with criteria) and decide its „Tryb etapu” (COMPACT MODE above).
+3. The next stage plan (tasks with criteria; author: section 7) and its „Tryb etapu” (COMPACT MODE above).
 4. Stage report to the owner (section 13) asking to accept the next stage plan.
 5. Thread handoff (section 9).
 
@@ -214,10 +207,10 @@ tool name, so a new, exhausted or cancelled subscription changes only the regist
 | Analysis / reading, summaries, "where is X" | STANDARDOWY; big repo or hard question → MOCNY; trivial → SZYBKI | any (host cheapest) |
 | Implementation (default), hard or risky implementation, any fix after a failed round | MOCNY | any (host cheapest) |
 | Simple implementation: risk NISKIE, typical difficulty, criteria checkable by one command | STANDARDOWY | any (host cheapest) |
-| Review of simple STANDARDOWY work („ścieżka szybka”) | MOCNY | any — host one class above + your own tests (section 8, point 2) |
+| Review of simple STANDARDOWY work („ścieżka szybka”) | MOCNY | any — host one class above + the tests of section 8, point 2 |
 | Review of any other task (also yours) | MOCNY (≥ the author's class) | **other family than the author** first; none usable → host one class above for STANDARDOWY work or for MOCNY work touching security / data / money / an external contract; otherwise the same-class exception |
 | T-NNN specification, routine design question | MOCNY | any (host cheapest) |
-| Stage plan, takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict | NAJMOCNIEJSZY | any (host cheapest) |
+| Stage plan (but a stage that meets the zwarty conditions with no task ŚREDNIE/WYSOKIE you plan yourself, then plan review), takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict | NAJMOCNIEJSZY | any (host cheapest) |
 | Plan review | MOCNY | other family than the plan author first |
 | Stage goal verification (also the compact-stage review) | NAJMOCNIEJSZY | any; + other family for an MVP-key stage or one touching security / data / money |
 
@@ -256,7 +249,7 @@ checks its own work; give steps only where order is critical (git, destructive o
 INDEPENDENCE: the reviewer is a new session with a fresh context that gets only the criteria, the diff and the run
 commands — no reasoning or conclusions of the author — and is either another family or one class above the author
 (the same runner row may serve both: Sonnet writes, a fresh Opus reviews). The same-class exception (e.g. a fresh
-Opus reviewing Opus work) relies on the fresh context and your own tests (section 8, point 2); write
+Opus reviewing Opus work) relies on the fresh context and the tests of section 8, point 2; write
 „recenzja tą samą klasą” in „Zrobione” and the stage report. No runner can start a fresh review session at all →
 run the tests and review the diff yourself and write „bez niezależnej recenzji”.
 
@@ -277,10 +270,10 @@ Don't burn MOCNY and NAJMOCNIEJSZY on trivia; don't give SZYBKI risky decisions.
 The executor's report is a declaration. Evidence is what has been checked independently:
 1. Formal check (you): commit on the right branch; `git diff --stat <base sha>...task/T-NNN-nazwa` within
    the task scope; the executor did not change TODO.md, PROJEKT.md or the criteria; new dependencies justified.
-2. Your own tests in the task worktree (`KIER test --cwd <path from the report>`) — required for „ścieżka
-   szybka”, a CLI reviewer (its tool may skip commands silently), the same-class exception, no reviewer, or when the
-   reviewer's numbers contradict the executor's report. Otherwise the reviewer's run is the evidence before the merge
-   and the tests of `KIER merge` on main are the second, independent one.
+2. Your tests: `KIER merge` tests main; skip `KIER test --cwd <worktree>` before it only when the reviewer reported
+   passed/failed/skipped equal to the executor's report and skipped tests don't concern the task criteria; no
+   numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with fewer passed or more skipped
+   than the reviewer's → no GOTOWE: remove the cause, `KIER test` on main; red or unfixable → FAILURE ON MAIN.
 3. Review (the reviewer chosen per section 7; order B): every criterion checked in action, the usage scenario, the
    diff for scope, weakened tests, needless abstractions, bugs. BLOKUJĄCE remarks (unmet criterion, bug, out of
    scope, weakened test, "for the future" code, secret) → DO POPRAWY. OPCJONALNE remarks → „Pomysły”, not to be
@@ -352,9 +345,9 @@ review AGENTS.md/CLAUDE.md on changes of commands, environment or conventions an
 
 ## 12. ORDERS
 
-Templates A (executor), B (reviewer) and C (analysis / plan / plan review / diagnosis) are in `ZLECENIA.md`; an
-order is self-contained, states the REASON and gives established paths and shas. To a `kier-*` subagent give only
-the order content; add the `[CLI]` lines for every external CLI runner and for `general-purpose` (section 1, step 4).
+Templates A, B and C (section 1) are in `ZLECENIA.md`; an order is self-contained, states the REASON and gives
+established paths and shas. To a `kier-*` subagent give only the order content; add the `[CLI]` lines for every
+external CLI runner and for `general-purpose` (section 1, step 4).
 
 ## 13. CONTACT WITH THE OWNER
 

@@ -10,10 +10,11 @@ silently overwrites ignored files.
 Test commands come only from the `- Testy:` / `- Lint:` lines of AGENTS.md as committed on main, never from the
 command line, so a blanket permission for this script doesn't allow arbitrary commands.
 
-Exit codes: 0 OK | 1 tests red or untrustworthy (merge undone) | 2 usage/internal error | 3 refused, nothing changed |
-4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with --push), cleanup
-incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
-merge) and its traceback goes to kier.log, not to the output.
+Exit codes: 0 OK | 1 tests red, none run or untrustworthy (merge undone) | 2 usage/internal error | 3 refused,
+nothing changed | 4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with
+--push), cleanup incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
+merge) and its traceback goes to kier.log, not to the output. After a non-zero exit a `DALEJ:` line, when present,
+says what the lead does next.
 """
 
 from __future__ import annotations  # adnotacje X | None działają też na Pythonie 3.9 (macOS)
@@ -52,9 +53,9 @@ VERIFIED: dict[Path, Path] = {}  # worktree directory → its git admin dir, fix
 
 
 class Stop(Exception):
-    def __init__(self, code: int, result: str, message: str = ''):
+    def __init__(self, code: int, result: str, message: str = '', then: str = ''):
         super().__init__(message)
-        self.code, self.result, self.message = code, result, message
+        self.code, self.result, self.message, self.then = code, result, message, then
 
 
 def out(key: str, value) -> None:
@@ -429,7 +430,15 @@ def count_tests(output: str) -> str:
     return 'nierozpoznane'
 
 
-def run_test(name: str, command: str, cwd: Path, tail: int) -> int:
+def ran_any(output: str) -> bool:
+    """Some recognised summary in the log shows an executed test (passed + failed > 0)."""
+    starts = sorted(found.start() for _, pattern in COUNT_PATTERNS for found in pattern.finditer(output))
+    return bool(re.search(r'^(?:ok|FAIL|--- FAIL)\s', output, re.M)) or any(  # go test: package lines
+        not count_tests(output[start:end]).startswith('passed=0 failed=0')
+        for start, end in zip(starts, starts[1:] + [len(output)]))
+
+
+def run_test(name: str, command: str, cwd: Path, tail: int) -> tuple[int, str]:
     log_path = REPO / '.kierownik' / 'log' / f'{name}.log'
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open('w', encoding='utf-8', errors='replace') as handle:
@@ -445,7 +454,7 @@ def run_test(name: str, command: str, cwd: Path, tail: int) -> int:
     print('--- koniec logu ---')
     print('\n'.join(output.splitlines()[-tail:]))
     print('---')
-    return code
+    return code, counts
 
 
 # ---------------------------------------------------------------- subcommands
@@ -584,7 +593,9 @@ def cmd_ro_check(args) -> int:
         for name in added[:10]:
             out('NOWY PLIK', name)
         raise Stop(3, 'ODMOWA', 'rola odczytu/recenzji zmieniła HEAD, pliki śledzone albo dodała pliki — odrzuć '
-                   'jej wynik')
+                   'jej wynik', f'nie opieraj decyzji na wyniku tej roli; katalog {relative(path)} zostaje zmieniony '
+                   f'(główny katalog bez zmian) — obejrzyj `git -C {path} status`, usuń go (`git worktree remove '
+                   '--force <katalog>`) i uruchom rolę od nowa w świeżym `kier.py worktree --ro`')
     return 0
 
 
@@ -614,17 +625,19 @@ def legacy_revert(main: str, task: str, branch: str) -> str | None:
     return None
 
 
-def undo(before: str, task: str) -> None:
+def undo(before: str, task: str, after: str) -> None:
     """Undo this run's own, unpushed commits on main; changes the tests made to tracked files go to a stash.
     Everything is checked first; if any write could replace something on disk, nothing is touched."""
     merged = text('rev-parse', '--short', 'HEAD')
+    again = 'main trzyma scalenie bez push — nie wypychaj go;'
+    after = f', potem {after}'
     blocked = restore_blocked(REPO) + collisions(REPO, 'HEAD', before, since_merge_base=False)
     for name in blocked[:10]:
         out('ISTNIEJE', name)
     if blocked:
         raise Stop(2, 'BŁĄD', f'main zostaje na {merged} (ze scaleniem, bez push) — testy zmieniły katalog tak, że '
-                   'cofnięcie nadpisałoby pliki; nic nie ruszono: sprawdź `git status`, zabezpiecz pliki i cofnij '
-                   f'ręcznie (`git stash`, `git reset --keep {before[:9]}`)')
+                   'cofnięcie nadpisałoby pliki; nic nie ruszono', f'{again} zabezpiecz pliki z `git status` '
+                   f'(ISTNIEJE), potem `git stash` i `git reset --keep {before[:9]}`{after}')
     if dirty(REPO, untracked=False):
         git('stash', 'push', '-m', f'kier: zmiany testów {task}')
         out('STASH', text('stash', 'list', '-1') + ' (zmiany zrobione przez testy w plikach śledzonych)')
@@ -633,11 +646,12 @@ def undo(before: str, task: str) -> None:
         out('ISTNIEJE', name)
     if late:
         raise Stop(2, 'BŁĄD', f'main zostaje na {merged} (ze scaleniem, bez push; zmiany testów w stashu) — po stashu '
-                   'pojawiły się pliki, które cofnięcie by nadpisało; zabezpiecz je i cofnij ręcznie '
-                   f'(`git reset --keep {before[:9]}`)')
+                   'pojawiły się pliki, które cofnięcie by nadpisało', f'{again} zabezpiecz pliki z ISTNIEJE, potem '
+                   f'`git reset --keep {before[:9]}`{after}')
     if not ok('reset', '--keep', before):
         raise Stop(2, 'BŁĄD', f'main zostaje na {merged} (ze scaleniem, bez push) — nie udało się cofnąć do '
-                   f'{before[:9]}; sprawdź `git status` i cofnij ręcznie')
+                   f'{before[:9]}', f'{again} zabezpiecz pliki z `git status`, potem `git stash` i '
+                   f'`git reset --keep {before[:9]}`{after}')
 
 
 def cmd_merge(args) -> int:
@@ -665,7 +679,7 @@ def cmd_merge(args) -> int:
     predicted = predict_conflicts(REPO, 'HEAD', branch)
     if predicted:
         if revert:
-            undo(before, args.task)
+            undo(before, args.task, f'`kier.py sync {args.task}`')
         out('DALEJ', f'kier.py sync {args.task}')
         refuse_conflicts(predicted, f'{main} bez zmian (konflikt wykryty bez scalania)')
     if git('merge', '--no-ff', '-m', message, branch, check=False).returncode:
@@ -674,25 +688,50 @@ def cmd_merge(args) -> int:
             out('KONFLIKT', name)
         safe_abort(REPO, 'merge')
         if revert:
-            undo(before, args.task)
+            undo(before, args.task, f'`kier.py sync {args.task}`')
         out('DALEJ', f'kier.py sync {args.task}')
         raise Stop(4, 'KONFLIKT', f'{main} bez zmian')
     merge_sha = text('rev-parse', 'HEAD')
     out('MERGE', f'{merge_sha[:9]} {message}')
-    code = run_test(f'{args.task}-main', command, REPO, args.tail)
-    touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
-    for path in touched[:10]:
-        out('ZMIENIONE', path)
-    if code or touched:
-        undo(before, args.task)
+    log_path = relative(REPO / '.kierownik' / 'log' / f'{args.task}-main.log')
+    try:  # a failure before the undo ends leaves the merge on main: say so and how to undo it
+        code, counts = run_test(f'{args.task}-main', command, REPO, args.tail)
+        # zero tests, or every one skipped — in every recognised summary of the log (`a && b` has several)
+        empty = bool(re.search(r'passed=0 failed=0', counts)) and not ran_any((REPO / log_path).read_text(
+            encoding='utf-8', errors='replace'))
+        touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
+        for path in touched[:10]:
+            out('ZMIENIONE', path)
+        if code or touched or empty:
+            undo(before, args.task, f'zadanie wraca do W TOKU (`kier.py fix-round {args.task}`)')
+    except Exception as error:
+        if isinstance(error, Stop) and error.then:
+            raise
+        reason = error.message if isinstance(error, Stop) else crash(error)
+        raise Stop(2, 'BŁĄD', f'main zostaje na {merge_sha[:9]} (ze scaleniem, bez push) — {reason}',
+                   'main trzyma scalenie bez push — nie wypychaj go; zabezpiecz pliki z `git status`, potem '
+                   f'`git stash` i `git reset --keep {before[:9]}`, potem zadanie wraca do W TOKU '
+                   f'(`kier.py fix-round {args.task}`)') from None
+    if code or touched or empty:
         out('COFNIĘTO', f'{main} @ {before[:9]} (bez push — gałąź {branch} zostaje)')
-        reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) — '
-                  'wynik niewiarygodny' if touched else 'testy czerwone')
-        raise Stop(1, 'CZERWONE', reason + '; zadanie wraca do W TOKU z obserwacjami z logu')
+        then = (f'zadanie wraca do W TOKU: `kier.py fix-round {args.task}` i zlecenie A (gałąź istnieje) '
+                f'z obserwacjami z logu {log_path}')
+        if touched:
+            reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) '
+                      '— wynik niewiarygodny')
+        elif empty:
+            reason = 'zero wykonanych testów — wynik niczego nie dowodzi'
+            then = (f'ustal z logu {log_path}, czemu nic się nie wykonało (wszystko pominięte, brak zależności, zła '
+                    f'ścieżka): przyczyna w zadaniu → zadanie wraca do W TOKU (`kier.py fix-round {args.task}`), '
+                    'w środowisku → usuń ją i powtórz merge')
+        else:
+            reason = 'testy czerwone'
+        raise Stop(1, 'CZERWONE', reason, then)
     done = 'scalone i zielone, bez push'
     if args.push and has_remote():
         if not ok('push', 'origin', main):
-            raise Stop(5, 'BŁĄD', f'scalone i zielone, ale `git push origin {main}` się nie udał')
+            raise Stop(5, 'BŁĄD', f'scalone i zielone, ale `git push origin {main}` się nie udał', f'usuń przyczynę '
+                       f'i `git push origin {main}` (nigdy --force), potem `kier.py cleanup {args.task}`')
         out('PUSH', f'origin {main}')
         done = 'scalone, zielone i wypchnięte'
     elif args.push:
@@ -702,10 +741,11 @@ def cmd_merge(args) -> int:
             return cleanup(args.task, branch)
         except Stop as stop:
             if stop.code == 3:
-                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; {stop.message}') from None
+                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; {stop.message}', stop.then) from None
             raise
         except Exception as error:  # the merge stands: a failed cleanup must not look like a failed merge
-            raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; sprzątanie przerwane: {crash(error)}') from None
+            raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; sprzątanie przerwane: {crash(error)}',
+                       leftover_hint(args.task)) from None
     return 0
 
 
@@ -744,8 +784,13 @@ def cleanup(task: str, branch: str | None) -> int:
     git('worktree', 'prune', check=False)
     if refused:
         raise Stop(3, 'ODMOWA', f'część sprzątania odmówiona — {"; ".join(refused)}; --force tylko po wykluczeniu '
-                   'zapomnianej pracy')
+                   'zapomnianej pracy', leftover_hint(task))
     return 0
+
+
+def leftover_hint(task: str) -> str:
+    return (f'porównaj ZOSTAWIONO (albo `git worktree list`) z raportem wykonawcy; zabezpiecz albo usuń to ręcznie, '
+            f'potem `kier.py cleanup {task}`')
 
 
 def cmd_cleanup(args) -> int:
@@ -814,7 +859,7 @@ def cmd_sync(args) -> int:
 
 def cmd_test(args) -> int:
     command = agents_command(args.klucz, main_branch())
-    return run_test(args.name, command, Path(args.cwd).resolve() if args.cwd else REPO, args.tail)
+    return run_test(args.name, command, Path(args.cwd).resolve() if args.cwd else REPO, args.tail)[0]
 
 
 def name(value: str) -> str:
@@ -894,6 +939,8 @@ def main(argv=None) -> int:
     except Stop as stop:
         if stop.message:
             out('POWÓD', stop.message)
+        if stop.then or stop.code == 3:
+            out('DALEJ', stop.then or 'usuń przyczynę z POWÓD (repozytorium bez zmian) i powtórz')
         out('WYNIK', stop.result)
         return stop.code
     except Exception as error:  # a traceback would end with exit 1, which means "tests red" to the lead

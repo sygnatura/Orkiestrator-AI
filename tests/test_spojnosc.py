@@ -19,12 +19,20 @@ PROTOCOL = ('TODO', 'W TOKU', 'DO SPRAWDZENIA', 'GOTOWE', 'ZABLOKOWANE', 'ZALICZ
 ORDER_FIELDS = ('ZADANIE', 'PO CO', 'PRZECZYTAJ', 'ŚRODOWISKO', 'ZAKRES', 'KRYTERIA', 'KONFLIKT', 'NIE',
                 'RECENZJA', 'PYTANIE')
 SHORTCUTS = ('status', 'dalej', 'pomysł:', 'zmiana:', 'zespół:', 'tryb:', 'stop')
-SKILL_LIMIT = 390
+# (lines, bytes) per host, equal to the state after stage E2: lines alone are dodged by making them longer.
+SKILL_LIMITS = {'claude': (383, 33571), 'codex': (318, 27086)}
 # The same rule, word for word, in both skills (whitespace normalised).
 SAME_RULES = (
     'write nothing in the main directory until its `WYNIK:` line',  # T-004: KIER merge undoes on changed files
     'Before a planned handoff collect every running order or wait for it; start no new background order just before '
     'it.',  # T-007: orders must not get lost when the thread is handed off
+    'Any other exit code: do what its `POWÓD:` and `DALEJ:` lines say.',  # T-012: kier.py says what to do next
+    # T-013: the merge gate is the lead's own run; a numbers drop after it means the merge is not verified
+    "only when the reviewer reported passed/failed/skipped equal to the executor's report and skipped tests don't "
+    'concern the task criteria; no numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with '
+    "fewer passed or more skipped than the reviewer's → no GOTOWE: remove the cause, `KIER test` on main;",
+    # T-015: the lead plans a simple stage; the architect (NAJMOCNIEJSZY) only where there are decisions or risk
+    'a stage that meets the zwarty conditions with no task ŚREDNIE/WYSOKIE you plan yourself, then plan review',
 )
 
 
@@ -102,8 +110,10 @@ class SharedFilesTest(unittest.TestCase):
         self.assertEqual(stale, [], f'wersje inne niż {current}')
 
     def test_skill_stays_short(self):
-        for skill in (CLAUDE / 'SKILL.md', CODEX / 'SKILL.md'):
-            self.assertLessEqual(len(read(skill).splitlines()), SKILL_LIMIT, str(skill.relative_to(REPO)))
+        for host, skill in (('claude', CLAUDE / 'SKILL.md'), ('codex', CODEX / 'SKILL.md')):
+            lines, size = SKILL_LIMITS[host]
+            self.assertLessEqual(len(read(skill).splitlines()), lines, f'linie {skill.relative_to(REPO)}')
+            self.assertLessEqual(len(skill.read_bytes()), size, f'bajty {skill.relative_to(REPO)}')
 
     def test_every_role_works_in_the_foreground(self):
         roles = list((REPO / 'claude' / 'agents').glob('kier-*.md')) + list((CODEX / 'roles').glob('kier-*.toml'))

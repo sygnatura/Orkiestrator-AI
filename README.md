@@ -25,7 +25,8 @@ decided, the context fills up and quality drops, the same model both writes and 
 - **Whoever writes code does not approve it.** Every change gets a review in a fresh context. Depending on risk,
   the reviewer is a model from another family (e.g. Codex reviewing Claude's work) or one capability class above
   the author.
-- **Evidence over claims.** Merges run the project's own test command and are undone automatically if it fails.
+- **Evidence over claims.** Merges run the project's own test command and are undone automatically if it fails
+  or runs no test at all (zero tests, or every test skipped).
 - **Small, disposable threads.** The lead delegates reading and implementation so its own context stays short.
 
 ## How it works
@@ -41,7 +42,7 @@ decided, the context fills up and quality drops, the same model both writes and 
              ├─► reviewer (kier-recenzent, fresh context) ── criteria + diff + regression checklist
              │        └─ verdict: ZALICZONE (pass) | DO POPRAWY (fix round) | ZABLOKOWANE (blocked)
              ├─► kier.py merge ── predict conflicts, merge --no-ff, run AGENTS.md tests, push, clean up
-             │        └─ red tests → merge undone, task goes back to a fix round
+             │        └─ red tests or none run → merge undone, task goes back to a fix round
              └─► checkpoint in docs/TODO.md ── the thread can end here without losing anything
 ```
 
@@ -61,14 +62,15 @@ Main parts:
   - It checks that a merge would not overwrite ignored local files.
   - It predicts conflicts with `git merge-tree` before touching the working tree.
   - It reports through short `KEY: value` lines and documented exit codes, e.g. 1 = tests red and the merge was
-    undone, 4 = conflict, 5 = push failed.
+    undone, 4 = conflict, 5 = push failed; after a failed merge or cleanup a `DALEJ:` line says what to do next.
 - **Model registry** (`~/.kierownik/ZESPOL.md`, one per machine, shared by both hosts): which providers and
   models are available, their class and current state (e.g. "out of quota until Friday"). A new or exhausted
   subscription changes only the registry, not the rules.
 - **Two stage modes:**
   - *Compact* — added after the evaluations: for a stage that fits one executor session and needs no design
     decision. One executor implements all tasks (one commit per task), then one review of the whole stage runs in
-    the strongest class.
+    the strongest class. The lead writes the plan of such a stage itself (no task of medium or high risk) and sends it
+    to a plan review; the strongest-class architect plans takeovers and stages with decisions or risk.
   - *Full* — task by task, up to four executors in parallel, with a conflict procedure.
 - **Installer** (`install.py`): installs and upgrades both packages. It recognises files from earlier releases by
   checksum (`install-history.json`), asks before replacing files the user edited, backs up everything it

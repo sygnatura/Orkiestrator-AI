@@ -37,10 +37,9 @@ variable. Paths below are relative to this file; read each file only when its tr
 - `scripts/run_agent.py`: a fresh CLI session in a given role directory.
 - `scripts/kier.py`: git and test mechanics — run it, don't read it. `KIER` below means `python3 <this skill's
   directory>/scripts/kier.py` (Windows: `py -3 …`). Short `KLUCZ: wartość` lines ending in `WYNIK:`; exit 0 OK,
-  1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed), 4 conflict (aborted), 5 green
-  but push failed, 6 merged and green (pushed only with `--push`) but cleanup incomplete. It never forces,
-  overwrites untracked/ignored files or deletes work; test commands come only from the `- Testy:`/`- Lint:` lines
-  of AGENTS.md on main; another main branch → `--main <gałąź>`. If the sandbox blocks its writes to `.git`, record
+  1 tests red or untrustworthy (merge undone), 4 conflict (aborted). Any other exit code: do what its `POWÓD:` and
+  `DALEJ:` lines say. It never forces, overwrites untracked/ignored files or deletes work; test commands come only
+  from the `- Testy:`/`- Lint:` lines of AGENTS.md on main; another main branch → `--main <gałąź>`. If the sandbox blocks its writes to `.git`, record
   it in the registry (smoke test) and do the same steps by hand.
 
 Higher-level instructions, the sandbox, permissions and branch protection still apply. Invoking the skill
@@ -135,13 +134,10 @@ verdict; the task returns to W TOKU. Don't impose statuses or artefacts of the o
 5. **Integration:** only after ZALICZONE, locally on a clean main: `KIER merge T-NNN --push --opis "<opis>"`
    — merge --no-ff, the AGENTS.md tests of that version, a normal push (never force), cleanup of the task's
    worktrees and merged branches. A changed tracked file undoes the merge, so write nothing in the main directory
-   until its `WYNIK:` line: answer the owner at once, record in TODO after it. Exit 3 → nothing changed (e.g. it would overwrite ignored local files). Exit 6 →
-   merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why — compare with the
-   report, never delete unsecured work. Don't delete other people's `worktree-*`.
-6. **Red after merge (exit 1):** main is back where it was (test changes to tracked files in a named stash), nothing pushed
-   (exit 2 instead: undoing would overwrite files the tests left — nothing touched, undo by hand), the branch and its directory stay; the
-   task returns to W TOKU with the log's observations. Conflict (exit 4; it may stay open when aborting would
-   overwrite files — it says so): `KIER sync T-NNN`; clean → merge again;
+   until its `WYNIK:` line: answer the owner at once, record in TODO after it. Never delete unsecured work or other
+   people's `worktree-*`. Other exits: its `DALEJ:` line.
+6. **Red after merge (exit 1):** main is back where it was, nothing pushed; the task returns to W TOKU (a fix
+   round). Conflict (exit 4): `KIER sync T-NNN`; clean → merge again;
    trivial → `sync --keep-conflict`, resolve, commit, `KIER test`, merge; otherwise an order A with the KONFLIKT line
    (ZLECENIA). New review only when the resolution (`git show --remerge-diff`) touches logic or the criteria's area;
    else „konflikt rozwiązany: <pliki>” in „Zrobione”. A pushed merge that turned out wrong: `git revert -m 1` and
@@ -168,7 +164,7 @@ runner can do it all — then one order A and one order B in their stage variant
 reviews and the stage-goal evidence. Conditions, flow and the way back to pełny: ZLECENIA, „Tryb zwarty”.
 
 End of stage: E2E evidence of the stage goal on the integrated version, other family selectively, update PROJEKT
-and rules, append old „Zrobione” to DONE, the architect's draft of the next stage, report and the owner's decision
+and rules, append old „Zrobione” to DONE, the next stage plan (author: section 7), report and the owner's decision
 on the new plan, handoff.
 
 ## 6. AUTONOMY
@@ -197,12 +193,13 @@ Requirements: analyst STANDARDOWY (routine SZYBKI, big/hard analysis MOCNY); exe
 hard/risky work and any fix after a failed round; STANDARDOWY only for a simple task (risk NISKIE, typical
 difficulty, criteria checkable by one command); review of simple STANDARDOWY work („ścieżka szybka”: risk NISKIE,
 typical; never security/auth/data/money/external contracts, a fix after a failed round or conflicting signals):
-MOCNY of any family + your own tests (section 8); **review of any other task (also yours): MOCNY, ≥ the author's
+MOCNY of any family + the tests of section 8; **review of any other task (also yours): MOCNY, ≥ the author's
 class, of another family than the author first** (none usable → a host role one class
 above for STANDARDOWY work, or for MOCNY work touching security/data/money/an external contract; otherwise the
-same-class exception); T-NNN specification and
-routine design MOCNY; stage plan, takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture
-decision, deciding a conflicting verdict NAJMOCNIEJSZY; plan review MOCNY, another family than the plan author first;
+same-class exception); T-NNN specification and routine design MOCNY; stage plan (but a stage that meets the zwarty
+conditions with no task ŚREDNIE/WYSOKIE you plan yourself, then plan review), takeover plan, hard diagnosis,
+PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict NAJMOCNIEJSZY; plan review
+MOCNY, another family than the plan author first;
 stage goal (also the compact-stage review) NAJMOCNIEJSZY, plus another family for an MVP-key stage or one touching security/data/money.
 
 Choosing a runner — before launching, write one assignment line („przydział”) into the task's W TOKU line in TODO:
@@ -227,7 +224,7 @@ Choosing a runner — before launching, write one assignment line („przydział
 The same model with another effort doesn't become another model; never present inheritance as a higher class.
 INDEPENDENCE: the reviewer is a new session with a fresh context (only criteria, diff, commands; no author reasoning)
 and another family or one class above the author; the same runner row may serve both author and reviewer. The
-same-class exception: fresh context, no author reasoning, your own tests, and the record
+same-class exception: fresh context, no author reasoning, the tests of section 8, and the record
 „recenzja tą samą klasą/modelem — <powód>”. Only when no runner can start a fresh review session at all: you run the
 tests and review the diff, record „bez niezależnej recenzji”, never pretend a review happened. Another family is also
 added for security/auth/data/money/external contracts, conflicting signals, two failed rounds, or the goal of an
@@ -245,12 +242,11 @@ TEST RUNS (all of yours): `KIER test --name <nazwa> [--cwd <katalog>] [--klucz L
 main, full log in `.kierownik/log/`, the real exit code, passed/failed/skipped and the tail; other commands with a
 plain shell and a log file. Exit 0 with zero tests is not PASS.
 
-You: version/branch/base, diff scope, unchanged criteria/TODO/PROJEKT, justified dependencies. Your own tests in the
-change directory before the merge for „ścieżka szybka” and whenever the review is not a fresh host role one class
-above the author: a CLI reviewer (its tool may skip commands silently), the same-class exception, no reviewer, or the reviewer's numbers
-contradict the executor's report;
-otherwise the reviewer's run is the pre-merge evidence and your run on the integrated version (section 5, step 5)
-the second.
+You: version/branch/base, diff scope, unchanged criteria/TODO/PROJEKT, justified dependencies. Your tests:
+`KIER merge` tests the integrated version; skip `KIER test --cwd <change directory>` before it only when the reviewer
+reported passed/failed/skipped equal to the executor's report and skipped tests don't concern the task criteria; no
+numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with fewer passed or more skipped than
+the reviewer's → no GOTOWE: remove the cause, `KIER test` on main; red or unfixable → the revert of section 5, step 6.
 
 Reviewer: fresh context, only criteria/diff/commands; doesn't read the author's Postęp/Odkrycia/Wynik as hints.
 Every criterion has a result and evidence from that session. Check that sources and HEAD didn't change during the
