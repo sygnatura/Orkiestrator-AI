@@ -711,6 +711,35 @@ class NextStepTest(Fixture):
         for part in ('zabezpiecz pliki', '`git stash`', f'`git reset --keep {before}`', 'kier.py fix-round T-053'):
             self.assertIn(part, after)
 
+    def test_failed_stash_in_undo_says_merge_stays_secure_and_reset(self):
+        script = 'open("f.txt", "a").write("testy\\n")\nopen(".git/index.lock", "w").close()\n'
+        (self.repo / 't55.py').write_text(script)
+        (self.repo / 'AGENTS.md').write_text(AGENTS.replace(TEST, f'"{sys.executable}" t55.py'))
+        self.git('add', 't55.py', 'AGENTS.md')
+        self.git('commit', '-qm', 'test: t55')
+        before = self.git('rev-parse', '--short=9', 'HEAD')
+        self.task('T-055', 'x', 'a\n', 'A\n')
+        code, output = self.kier('merge', 'T-055', '--no-cleanup')
+        self.assertEqual(code, 2, output)
+        self.assertIn('WYNIK: BŁĄD', output)
+        self.assertIn('(ze scaleniem, bez push)', self.line(output, 'POWÓD'))
+        after = self.line(output, 'DALEJ')
+        for part in ('bez push', 'zabezpiecz pliki', f'`git reset --keep {before}`', 'kier.py fix-round T-055'):
+            self.assertIn(part, after)
+
+    def test_ro_check_refusal_says_the_role_directory_changed(self):
+        self.task('T-056', 'r', 'a\n', 'A\n')
+        code, output = self.kier('worktree', '--rec', 'T-056')
+        self.assertEqual(code, 0, output)
+        rec = self.repo / '.kierownik/wt/T-056-rec'
+        (rec / 'f.txt').write_text('zmiana\n')
+        code, output = self.kier('ro-check', str(rec), '--sha', self.git('rev-parse', 'task/T-056-r'))
+        self.assertEqual(code, 3, output)
+        after = self.line(output, 'DALEJ')
+        self.assertNotIn('repozytorium bez zmian', after)
+        self.assertIn('T-056-rec', after)
+        self.assertIn('kier.py worktree --ro', after)
+
     def test_refusal_says_nothing_changed(self):
         self.task('T-054', 'x', 'a\n', 'A\n')
         (self.repo / 'f.txt').write_text('local\n')

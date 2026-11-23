@@ -585,7 +585,9 @@ def cmd_ro_check(args) -> int:
         for name in added[:10]:
             out('NOWY PLIK', name)
         raise Stop(3, 'ODMOWA', 'rola odczytu/recenzji zmieniła HEAD, pliki śledzone albo dodała pliki — odrzuć '
-                   'jej wynik')
+                   'jej wynik', f'nie opieraj decyzji na wyniku tej roli; katalog {relative(path)} zostaje zmieniony '
+                   f'(główny katalog bez zmian) — obejrzyj `git -C {path} status`, usuń go (`git worktree remove '
+                   '--force <katalog>`) i uruchom rolę od nowa w świeżym `kier.py worktree --ro`')
     return 0
 
 
@@ -683,15 +685,25 @@ def cmd_merge(args) -> int:
         raise Stop(4, 'KONFLIKT', f'{main} bez zmian')
     merge_sha = text('rev-parse', 'HEAD')
     out('MERGE', f'{merge_sha[:9]} {message}')
-    code, counts = run_test(f'{args.task}-main', command, REPO, args.tail)
-    empty = bool(re.search(r'passed=0 failed=0', counts))  # zero tests, or every one skipped
-    touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
-    for path in touched[:10]:
-        out('ZMIENIONE', path)
+    log_path = relative(REPO / '.kierownik' / 'log' / f'{args.task}-main.log')
+    try:  # a failure before the undo ends leaves the merge on main: say so and how to undo it
+        code, counts = run_test(f'{args.task}-main', command, REPO, args.tail)
+        empty = bool(re.search(r'passed=0 failed=0', counts))  # zero tests, or every one skipped
+        touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
+        for path in touched[:10]:
+            out('ZMIENIONE', path)
+        if code or touched or empty:
+            undo(before, args.task, f'zadanie wraca do W TOKU (`kier.py fix-round {args.task}`)')
+    except Exception as error:
+        if isinstance(error, Stop) and error.then:
+            raise
+        reason = error.message if isinstance(error, Stop) else crash(error)
+        raise Stop(2, 'BŁĄD', f'main zostaje na {merge_sha[:9]} (ze scaleniem, bez push) — {reason}',
+                   'main trzyma scalenie bez push — nie wypychaj go; zabezpiecz pliki z `git status`, potem '
+                   f'`git stash` i `git reset --keep {before[:9]}`, potem zadanie wraca do W TOKU '
+                   f'(`kier.py fix-round {args.task}`)') from None
     if code or touched or empty:
-        undo(before, args.task, f'zadanie wraca do W TOKU (`kier.py fix-round {args.task}`)')
         out('COFNIĘTO', f'{main} @ {before[:9]} (bez push — gałąź {branch} zostaje)')
-        log_path = relative(REPO / '.kierownik' / 'log' / f'{args.task}-main.log')
         then = (f'zadanie wraca do W TOKU: `kier.py fix-round {args.task}` i zlecenie A (gałąź istnieje) '
                 f'z obserwacjami z logu {log_path}')
         if touched:
