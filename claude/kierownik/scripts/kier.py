@@ -433,8 +433,9 @@ def count_tests(output: str) -> str:
 def ran_any(output: str) -> bool:
     """Some recognised summary in the log shows an executed test (passed + failed > 0)."""
     starts = sorted(found.start() for _, pattern in COUNT_PATTERNS for found in pattern.finditer(output))
-    return any(not count_tests(output[start:end]).startswith('passed=0 failed=0')
-               for start, end in zip(starts, starts[1:] + [len(output)]))
+    return bool(re.search(r'^(?:ok|FAIL|--- FAIL)\s', output, re.M)) or any(  # go test: package lines
+        not count_tests(output[start:end]).startswith('passed=0 failed=0')
+        for start, end in zip(starts, starts[1:] + [len(output)]))
 
 
 def run_test(name: str, command: str, cwd: Path, tail: int) -> tuple[int, str]:

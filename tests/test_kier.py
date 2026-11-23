@@ -804,6 +804,15 @@ class NoTestsRunTest(Fixture):
         self.assertIn('UWAGA: zero testów — wynik niczego nie dowodzi', output)
         self.assertNotIn('COFNIĘTO', output)
 
+    def test_executed_tests_are_seen_in_any_summary_of_the_log(self):
+        skipped = 'Ran 1 test in 0.001s\n\nOK (skipped=1)\n'
+        self.assertFalse(kier.ran_any(skipped))
+        self.assertFalse(kier.ran_any('Ran 0 tests in 0.000s\n\nOK\n'))
+        for executed in ('ok  \texample.com/pkg\t0.01s\n', 'FAIL\texample.com/pkg\t0.01s\n',
+                         '===== 1 failed in 0.1s =====\n', '===== 3 passed in 0.1s =====\n'):
+            self.assertTrue(kier.ran_any(executed + skipped), executed)
+            self.assertTrue(kier.ran_any(skipped + executed), executed)
+
     def test_unrecognised_counts_and_the_test_subcommand_keep_their_behaviour(self):
         self.task('T-062', 'x', 'a\n', 'A\n')
         code, output = self.kier('merge', 'T-062')
