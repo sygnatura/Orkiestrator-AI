@@ -94,7 +94,7 @@ odczyta ten sam wspólny stan. `codex resume` dotyczy wyłącznie sesji Codex.
 | `kier-analityk` | Odczyt i krótkie streszczenia |
 | `kier-wykonawca` | Jeden task w wskazanym katalogu, commit i raport |
 | `kier-recenzent` | Świeży kontekst, kryteria/diff/scenariusz; bez napraw |
-| `kier-architekt` | Plan, recenzja planu, specyfikacja i diagnoza |
+| `kier-architekt` | Plan (prosty etap — tryb zwarty, bez zadań ŚREDNIE/WYSOKIE — planuje kierownik), recenzja planu, specyfikacja i diagnoza |
 
 Konkretnych modeli nie pinujemy. Rejestr `~/.kierownik/ZESPOL.md` (wzór:
 [ZESPOL_WZOR.md](skills/kierownik/ZESPOL_WZOR.md), procedury:

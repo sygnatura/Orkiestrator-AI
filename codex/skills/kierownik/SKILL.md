@@ -164,7 +164,7 @@ runner can do it all — then one order A and one order B in their stage variant
 reviews and the stage-goal evidence. Conditions, flow and the way back to pełny: ZLECENIA, „Tryb zwarty”.
 
 End of stage: E2E evidence of the stage goal on the integrated version, other family selectively, update PROJEKT
-and rules, append old „Zrobione” to DONE, the architect's draft of the next stage, report and the owner's decision
+and rules, append old „Zrobione” to DONE, the next stage plan (author: section 7), report and the owner's decision
 on the new plan, handoff.
 
 ## 6. AUTONOMY
@@ -196,9 +196,10 @@ typical; never security/auth/data/money/external contracts, a fix after a failed
 MOCNY of any family + the tests of section 8; **review of any other task (also yours): MOCNY, ≥ the author's
 class, of another family than the author first** (none usable → a host role one class
 above for STANDARDOWY work, or for MOCNY work touching security/data/money/an external contract; otherwise the
-same-class exception); T-NNN specification and
-routine design MOCNY; stage plan, takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture
-decision, deciding a conflicting verdict NAJMOCNIEJSZY; plan review MOCNY, another family than the plan author first;
+same-class exception); T-NNN specification and routine design MOCNY; stage plan (but a stage that meets the zwarty
+conditions with no task ŚREDNIE/WYSOKIE you plan yourself, then plan review), takeover plan, hard diagnosis,
+PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict NAJMOCNIEJSZY; plan review
+MOCNY, another family than the plan author first;
 stage goal (also the compact-stage review) NAJMOCNIEJSZY, plus another family for an MVP-key stage or one touching security/data/money.
 
 Choosing a runner — before launching, write one assignment line („przydział”) into the task's W TOKU line in TODO:

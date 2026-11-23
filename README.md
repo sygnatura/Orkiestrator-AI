@@ -69,7 +69,8 @@ Main parts:
 - **Two stage modes:**
   - *Compact* — added after the evaluations: for a stage that fits one executor session and needs no design
     decision. One executor implements all tasks (one commit per task), then one review of the whole stage runs in
-    the strongest class.
+    the strongest class. The lead writes the plan of such a stage itself (no task of medium or high risk) and sends it
+    to a plan review; the strongest-class architect plans takeovers and stages with decisions or risk.
   - *Full* — task by task, up to four executors in parallel, with a conflict procedure.
 - **Installer** (`install.py`): installs and upgrades both packages. It recognises files from earlier releases by
   checksum (`install-history.json`), asks before replacing files the user edited, backs up everything it

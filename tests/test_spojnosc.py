@@ -30,6 +30,8 @@ SAME_RULES = (
     "only when the reviewer reported passed/failed/skipped equal to the executor's report and skipped tests don't "
     'concern the task criteria; no numbers, a contradiction or `LICZBY: nierozpoznane` → run it. Merge `LICZBY` with '
     "fewer passed or more skipped than the reviewer's → no GOTOWE: remove the cause, `KIER test` on main;",
+    # T-015: the lead plans a simple stage; the architect (NAJMOCNIEJSZY) only where there are decisions or risk
+    'a stage that meets the zwarty conditions with no task ŚREDNIE/WYSOKIE you plan yourself, then plan review',
 )
 
 

@@ -98,8 +98,8 @@ Statuses in TODO.md: TODO → W TOKU → DO SPRAWDZENIA → GOTOWE; ZABLOKOWANE 
 
 TEST RUNS (all of yours): `KIER test --name <nazwa> [--cwd <katalog>] [--klucz Lint]` — the AGENTS.md command
 from main, full log in `.kierownik/log/`, the real exit code, passed/failed/skipped and the tail (a changed test
-command → commit AGENTS.md on main first). Anything else: plain Bash with output to a log file, exit code, tail. Exit 0 alone is not enough — check the
-counts and skipped tests. Need more of a long log → `grep` it or have a subagent read it.
+command → commit AGENTS.md on main first). Anything else: plain Bash with output to a log file, exit code, tail.
+Exit 0 alone is not enough — check the counts and skipped tests.
 
 For the next task of the current stage (by dependencies):
 1. **Direction**: the task serves the stage goal and PROJEKT.md and is not on the „czego nie robimy”
@@ -167,7 +167,7 @@ END OF STAGE:
    also an other-family review (section 7). Green unit tests are not enough.
 2. Update `docs/PROJEKT.md` (what changed in the system), review AGENTS.md/CLAUDE.md (section 11), move old
    „Zrobione” entries to `docs/DONE.md`.
-3. Draft the next stage plan (tasks with criteria) and decide its „Tryb etapu” (COMPACT MODE above).
+3. The next stage plan (tasks with criteria; author: section 7) and its „Tryb etapu” (COMPACT MODE above).
 4. Stage report to the owner (section 13) asking to accept the next stage plan.
 5. Thread handoff (section 9).
 
@@ -210,7 +210,7 @@ tool name, so a new, exhausted or cancelled subscription changes only the regist
 | Review of simple STANDARDOWY work („ścieżka szybka”) | MOCNY | any — host one class above + the tests of section 8, point 2 |
 | Review of any other task (also yours) | MOCNY (≥ the author's class) | **other family than the author** first; none usable → host one class above for STANDARDOWY work or for MOCNY work touching security / data / money / an external contract; otherwise the same-class exception |
 | T-NNN specification, routine design question | MOCNY | any (host cheapest) |
-| Stage plan, takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict | NAJMOCNIEJSZY | any (host cheapest) |
+| Stage plan (but a stage that meets the zwarty conditions with no task ŚREDNIE/WYSOKIE you plan yourself, then plan review), takeover plan, hard diagnosis, PLAN IN QUESTION, hard-to-reverse architecture decision, deciding a conflicting verdict | NAJMOCNIEJSZY | any (host cheapest) |
 | Plan review | MOCNY | other family than the plan author first |
 | Stage goal verification (also the compact-stage review) | NAJMOCNIEJSZY | any; + other family for an MVP-key stage or one touching security / data / money |
 
@@ -345,9 +345,9 @@ review AGENTS.md/CLAUDE.md on changes of commands, environment or conventions an
 
 ## 12. ORDERS
 
-Templates A (executor), B (reviewer) and C (analysis / plan / plan review / diagnosis) are in `ZLECENIA.md`; an
-order is self-contained, states the REASON and gives established paths and shas. To a `kier-*` subagent give only
-the order content; add the `[CLI]` lines for every external CLI runner and for `general-purpose` (section 1, step 4).
+Templates A, B and C (section 1) are in `ZLECENIA.md`; an order is self-contained, states the REASON and gives
+established paths and shas. To a `kier-*` subagent give only the order content; add the `[CLI]` lines for every
+external CLI runner and for `general-purpose` (section 1, step 4).
 
 ## 13. CONTACT WITH THE OWNER
 

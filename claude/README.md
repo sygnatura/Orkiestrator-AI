@@ -104,7 +104,9 @@ Powód: Opus kosztuje dziś tylko dwa razy więcej niż Sonnet, a każda nieudan
 recenzja i kontekst kierownika — liczy się koszt ukończonego zadania ([ANALIZA.md](ANALIZA.md), decyzja 14).
 Przy każdym wywołaniu kierownik może też podnieść effort (Claude Code ≥ 2.1.292).
 Klasę NAJMOCNIEJSZY (dziś Fable) kierownik zostawia na rzadkie, decydujące kroki: plan etapu, przejęcie
-projektu, trudną diagnozę, rozstrzygnięcie sprzecznego werdyktu i weryfikację celu etapu.
+projektu, trudną diagnozę, rozstrzygnięcie sprzecznego werdyktu i weryfikację celu etapu. Plan prostego etapu
+(spełnia warunki trybu zwartego, żadne zadanie nie ma ryzyka ŚREDNIE/WYSOKIE) kierownik pisze sam i daje do recenzji
+planu — najpierw innej rodzinie.
 
 Niezależność weryfikacji: recenzent startuje ze świeżym kontekstem i widzi tylko kryteria, diff
 i polecenia — nie rozumowanie autora — i jest albo z innej rodziny, albo o klasę wyżej. Każde zadanie
