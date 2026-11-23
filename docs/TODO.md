@@ -4,19 +4,23 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 3/8 GOTOWE (T-016 odłożone); bramka właściciela po K-1.
-Tryb etapu: pełny — bramka decyzji właściciela po mierniku (T-010, T-011); partia reguł T-012–T-017 zwarta po „tryb: zwarty” właściciela
-Ostatni zweryfikowany: 760e253 (scalenie T-011; testy 111 + 22 na main)
-W toku: brak
-Blokady: instalacja nowej wersji na maszynie wstrzymana — w CDI trwa sesja kierownika (recenzja E22); czeka na właściciela.
-Następny krok: decyzja właściciela (pyt. 2–3) → zlecenie zwarte T-012, T-013, T-015, T-017 (kier-wykonawca opus) → recenzja fable + codex.
+Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 3/8 GOTOWE (T-016 odłożone, T-014 pominięte wg K-1); bramka K-1 przyjęta (właściciel 2026-11-23).
+Tryb etapu: zwarty dla partii reguł T-012, T-013, T-015, T-017 (zgoda właściciela 2026-11-23); część 1 była pełna
+Ostatni zweryfikowany: e2b7ae5 (poprawka KONTROLA T-011; testy 112 + 22 na main)
+W toku: E2-etap (T-012, T-013, T-015, T-017) | kier-wykonawca opus | worktree Claude, gałąź task/E2-etap od 3acbf5a | W TOKU
+  przydział wykonawca E2: autor —, ryzyko ŚREDNIE (T-013) → wymagane MOCNY, dowolna → claude-sub opus
+Blokady: brak
+Następny krok: raport wykonawcy E2-etap → kontrola formalna → recenzja zwarta fable + codex → K-2 → scalenie bez push → koniec E2.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
 - Commity po angielsku (konwencja repo), pliki projektu i komunikaty po polsku.
 - Rejestr: ~/.kierownik/ZESPOL.md (agy z hosta Claude Code nie używany — odmowy klasyfikatora).
-- Instalacja na maszynie (`python3 install.py`): raz, po zaliczonej recenzji E1, gdy żadna sesja kierownika nie scala (właściciel 2026-11-21).
+- Instalacja na maszynie: E1 zainstalowane 2026-11-23 na polecenie właściciela (kopia: ~/.kierownik/backups/20261123-125214);
+  kolejne wydanie (E2) — zainstalować po scaleniu etapu, „masz zgodę do reszty” (2026-11-23).
 - T-009 zatwierdzone przez właściciela (2026-11-21).
+- Decyzje właściciela 2026-11-23 (E2 pyt. 2–4): partia T-012, T-013, T-015, T-017 zwarta, zamknięcie „skutek niepotwierdzony
+  do pilota”; evale nie (rekomendacja przyjęta „zgodą do reszty”); instalacja E1 — zrobiona.
 - Zgoda właściciela 2026-11-22 (E2 pyt. 1): miernik czyta z transkryptów Claude Code i `.kierownik/*.err` trzech projektów
   tylko liczniki tokenów, model, czas, typ agenta; wypisuje sumy, bez treści rozmów.
 
@@ -27,8 +31,8 @@ Część 1 — miernik (pełny, po kolei):
 - [x] T-011 | miernik: tokeny wg roli z transkryptów Claude Code i `.kierownik/*.err` | T-010 + zgoda (pyt. 1) | ŚREDNIE | GOTOWE 760e253
 - [x] K-1 (kierownik) | punkt odniesienia → `docs/pomiary/E2-baza.md`: P1 pominąć (0/21), P3 i P4 robić, dieta porzucić | GOTOWE
 Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” właściciela):
-- [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | T-014 P1 wady zastane
-      → OPCJONALNE | T-015 P4 plan prostego etapu pisze kierownik | (T-016 P2a ODŁOŻONE, nie w E2) | T-017 strażnik długości SKILL.md
+- [ ] T-012 `DALEJ:` w kier.py, SKILL.md bez opisu kodów | T-013 P3 bramka merge = testy kierownika | (T-014 P1 POMINIĘTE — K-1: 0/21)
+      | T-015 P4 plan prostego etapu pisze kierownik | (T-016 P2a ODŁOŻONE, nie w E2) | T-017 strażnik długości SKILL.md
 - [ ] K-2 (kierownik) | ślepy sprawdzian scenariuszowy S6–S14
 
 ## Następne etapy
@@ -36,9 +40,7 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
 - E4 — Dokumentacja użytkownika i wydanie: odinstalowanie, troubleshooting, „kiedy nie używać”, CHANGELOG, decyzja o GitHubie.
 
 ## Pytania do właściciela
-- (2026-11-21) Instalacja E1 na maszynie teraz czy po zakończeniu sesji CDI? Rekomendacja: po E22 w CDI.
-- (2026-11-22) E2 pyt. 2: wg K-1 robić T-012, T-013 (P3), T-015 (P4), T-017; pominąć T-014 (P1), dietę; T-016 odłożone;
-  `tryb: zwarty` dla tej partii; zamknięcie „skutek niepotwierdzony do pilota”. Rekomendacja: tak. pyt. 3: evale — nie teraz.
+- brak
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
@@ -55,6 +57,8 @@ Część 2 — reguły (po bramce; jedno zlecenie zwarte za „tryb: zwarty” w
       runda 1 kierownik (mediana ułamkowa, `type` nie-napis, zerwane .err) | rec. codex gpt-6.1-sol DO POPRAWY (K3, K9, regresja .err)
       → po poprawce sondy recenzenta 5/5 | dowód: KIER merge → 111 + 22 passed; scenariusz: cdi --od 2026-10-23 → 19 sesji,
       KOSZT 569.97 USD, KONTROLA w wyniku | tokeny: wyk. 12k + 79k, rec. codex 64k
+      | po scaleniu: kierownik b9e4bb2 (merge e2b7ae5) — KONTROLA tylko sesje z cost-state (było TransAI +40%) → 112 + 22 passed;
+      K-1 → docs/pomiary/E2-baza.md (3acbf5a), próba ręczna kier-analityk sonnet ~107k
 - [x] T-010 | merge 4408e7a (01bdd22, 648f2ca, c174ee7, 56bc1f8) | wyk. kier-wykonawca sonnet → rundy 1–2 opus, runda 3 kierownik
       (1 linia: powody etykiet dla `*`/`1.`) | 3 rundy: K10 brak README mimo raportu + kryteria v2 K11–K12 (recenzja planu);
       wpisy `*`/`1.` i kontynuacje (potwierdzone na DONE.md cdi, rekruter); segmentacja powodów | rec. codex gpt-6.1-sol ×2
