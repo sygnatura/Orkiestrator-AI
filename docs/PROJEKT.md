@@ -1,5 +1,5 @@
 # Orkiestrator-AI — opis systemu
-Aktualizacja: po etapie E1 (2026-11-21); baza z GitHub sygnatura/Orkiestrator-AI @ 05dc6e0
+Aktualizacja: po etapie E2 (2026-11-23); baza z GitHub sygnatura/Orkiestrator-AI @ 05dc6e0
 
 ## Cel
 Problem: jedna sesja agenta (Claude Code, Codex) gubi stan projektu, sama sprawdza własną pracę i nie
@@ -27,19 +27,22 @@ Kryterium sukcesu (właściciel 2026-11-21): w realnych projektach, na etap: 0 u
    `kier.py env` → przejęcie (START_PROJEKTU.md / PRZEJECIE.md) albo wznowienie z `docs/PROJEKT.md` + `docs/TODO.md`.
 3. Pętla: zadanie → zlecenie A (wykonawca w worktree, `task/T-NNN`) → zlecenie B (recenzent świeży, inna rodzina
    albo klasa wyżej) → `kier.py merge` (testy z AGENTS.md na main, cofnięcie przy czerwonych) → wpis w TODO.md.
-   Tryb zwarty: jeden wykonawca + jedna recenzja na etap.
-4. `kier.py` (stdlib, 833 linie, identyczny w obu pakietach): env, worktree, ro-check, merge, cleanup, fix-round,
-   sync, test; wyjście `KLUCZ: wartość` + `WYNIK:`, kody 0–6.
+   Tryb zwarty: jeden wykonawca + jedna recenzja na etap. Bramka `merge` cofa też przebieg bez wykonanych testów
+   i zastępuje powtórne testy kierownika, gdy recenzent podał liczby zgodne z raportem (E2).
+4. `kier.py` (stdlib, 956 linii, identyczny w obu pakietach): env, worktree, ro-check, merge, cleanup, fix-round,
+   sync, test; wyjście `KLUCZ: wartość` + `WYNIK:`, kody 0–6; przy kodzie ≠ 0 linie `POWÓD:` i `DALEJ:` (co zrobić).
 5. Codex: `run_agent.py` uruchamia role TOML jako procesy `codex exec`, odrzuca zmiany ról read-only.
 
 ## Moduły
-- `claude/kierownik/SKILL.md` (390 l., limit testu 390) + ZLECENIA, SZABLONY, START_PROJEKTU, ZESPOL_*, URUCHAMIANIE_CLI
+- `claude/kierownik/SKILL.md` (383 l./33 571 B, limit testu w liniach i bajtach) + ZLECENIA, SZABLONY, START_PROJEKTU, ZESPOL_*, URUCHAMIANIE_CLI
 - `claude/agents/kier-{analityk,wykonawca,recenzent,architekt}.md` — role z modelem i effort domyślnym
-- `codex/skills/kierownik/` — SKILL.md (313 l.), PRZEJECIE.md, roles/*.toml, scripts/run_agent.py, agents/openai.yaml
+- `codex/skills/kierownik/` — SKILL.md (318 l./27 086 B), PRZEJECIE.md, roles/*.toml, scripts/run_agent.py, agents/openai.yaml
 - `install.py`, `install-history.json`, `codex/install.py` — instalacja i aktualizacja
-- `tests/` (83 testy), `codex/tests/` (22) — CI: Linux/Windows/macOS × 3.11/3.13 + macOS systemowy 3.9
+- `tests/` (124 testy), `codex/tests/` (22) — CI: Linux/Windows/macOS × 3.11/3.13 + macOS systemowy 3.9
 - `evals/` — zestawy 1–3 (projekt testowy, ukryte testy, sondy), `przygotuj.py` → sesja ręczna → `ocen.py` → `zestaw.py`
-- `claude/ANALIZA.md` — 16 decyzji projektowych z uzasadnieniem; `codex/docs/` — walidacja portu (z v10)
+- `narzedzia/miernik.py` (nieinstalowany) — miernik praktyki: Git, pliki stanu, tokeny według roli z transkryptów
+  Claude Code i `.kierownik/*.err` (same liczniki); punkt odniesienia: `docs/pomiary/E2-baza.md`
+- `claude/ANALIZA.md` — 17 decyzji projektowych z uzasadnieniem; `codex/docs/` — walidacja portu (z v10)
 
 ## Uruchamianie i testy
 Polecenia w AGENTS.md. Ręczny scenariusz: `python3 install.py --dry-run`, potem `/kierownik` w projekcie
@@ -51,7 +54,7 @@ testowym (np. kopia z `evals/przygotuj.py`). Evale opisuje `evals/README.md`.
 - Repo: prowadzone LOKALNIE, push na GitHub zablokowany (`pushurl no_push`) do decyzji właściciela.
 
 ## Stan funkcjonalny
-- Działa (potwierdzone): testy 83 + 22 OK (Python 3.14; Python 3.9: test_kier + test_spojnosc 60 OK przez `uv`, recenzja E1);
+- Działa (potwierdzone): testy 124 + 22 OK (Python 3.9: test_kier 59 OK przez `uv`, E2); wcześniej 83 + 22 OK (Python 3.14; Python 3.9: test_kier + test_spojnosc 60 OK przez `uv`, recenzja E1);
   realne użycie v12/v13 w CDI (E1–E22, ~155 zadań), TransAI (E1–E4, ~137), rekruter (E1–E8, ~38).
 - E1 „Naprawa” (scalone 81a5340): kier.py — kod 1 tylko dla testów (nieusuwalny plik → 6, wyjątek → 2), cleanup nazywa
   blokadę worktree, env wskazuje pozostałości scalonych zadań i ostrzega o plikach stanu > 150 linii / „Zrobione” > 10,
@@ -59,16 +62,22 @@ testowym (np. kopia z `evals/przygotuj.py`). Evale opisuje `evals/README.md`.
   przekazanie wątku zbiera zlecenia, W TOKU zapisuje miejsce wyniku, zgoda stała nie jest pytana ponownie, jedna linia
   po scaleniu; ZESPOL_PROCEDURY B.2: runner odrzucony przez host nie jest ponawiany; szablony bez starzejących się pól;
   dokumentacja bez starych wersji (strażnik w test_spojnosc).
+- E2 „Tańsza pętla” (scalone 2bfa18d): miernik i punkt odniesienia z 3 projektów; `DALEJ:` w kier.py zamiast opisu
+  kodów w SKILL.md; bramka merge cofa przebieg bez wykonanych testów (każde podsumowanie w logu); kierownik pomija
+  własny przebieg przed scaleniem, gdy liczby recenzenta zgadzają się z raportem (porównanie z `LICZBY` po scaleniu);
+  plan prostego etapu pisze kierownik + recenzja planu inną rodziną. Skutek (jakość weryfikacji, koszt) NIEPOTWIERDZONY
+  do pilota: pierwszy zamknięty etap realnego projektu po instalacji → miernik wobec E2-baza.md.
 - Nie potwierdzone: Windows; skuteczność nowych reguł w długim wątku (pilot w realnym projekcie po instalacji).
 - Znane drobiazgi (Pomysły w TODO.md): `kier.py test` z poleceniem `a && b` pokazuje w LICZBY tylko ostatnie podsumowanie.
-- Instalacja na tej maszynie: nadal wersja sprzed E1 (czeka na decyzję właściciela).
+- Instalacja na tej maszynie: E2 (2026-11-23, kopia poprzedniej: ~/.kierownik/backups/20261123-134134).
 
 ## Decyzje i ograniczenia
-- 16 decyzji w `claude/ANALIZA.md` (skill zamiast promptu, dwa pliki stanu, klasy modeli, rejestr wielu
+- 17 decyzji w `claude/ANALIZA.md` (17: co E2 zmienił na liczbach z miernika, czego nie bez evali) (skill zamiast promptu, dwa pliki stanu, klasy modeli, rejestr wielu
   dostawców, wykonawca MOCNY, kier.py, tryb zwarty). Kierownik to instrukcje, nie program — zachowanie LLM
   testowane tylko evalami.
 
 ## Pułapki
 - Kierownik pracujący nad tym repo sam działa na zainstalowanej kopii pakietu — zmiany w repo nie wpływają na
   bieżącą sesję, dopóki właściciel nie uruchomi `install.py`.
-- `SKILL_LIMIT` w teście = dokładnie obecna długość SKILL.md: każda dopisana linia wymaga skrócenia innej.
+- Limity SKILL.md w teście (linie i bajty, osobno dla hosta) = dokładnie obecna długość: każda dopisana linia
+  albo bajt wymaga skrócenia gdzie indziej.
