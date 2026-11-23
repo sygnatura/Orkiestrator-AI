@@ -430,6 +430,13 @@ def count_tests(output: str) -> str:
     return 'nierozpoznane'
 
 
+def ran_any(output: str) -> bool:
+    """Some recognised summary in the log shows an executed test (passed + failed > 0)."""
+    starts = sorted(found.start() for _, pattern in COUNT_PATTERNS for found in pattern.finditer(output))
+    return any(not count_tests(output[start:end]).startswith('passed=0 failed=0')
+               for start, end in zip(starts, starts[1:] + [len(output)]))
+
+
 def run_test(name: str, command: str, cwd: Path, tail: int) -> tuple[int, str]:
     log_path = REPO / '.kierownik' / 'log' / f'{name}.log'
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -688,7 +695,9 @@ def cmd_merge(args) -> int:
     log_path = relative(REPO / '.kierownik' / 'log' / f'{args.task}-main.log')
     try:  # a failure before the undo ends leaves the merge on main: say so and how to undo it
         code, counts = run_test(f'{args.task}-main', command, REPO, args.tail)
-        empty = bool(re.search(r'passed=0 failed=0', counts))  # zero tests, or every one skipped
+        # zero tests, or every one skipped — in every recognised summary of the log (`a && b` has several)
+        empty = bool(re.search(r'passed=0 failed=0', counts)) and not ran_any((REPO / log_path).read_text(
+            encoding='utf-8', errors='replace'))
         touched = [path for _, path in status_entries(REPO, '--untracked-files=no')]
         for path in touched[:10]:
             out('ZMIENIONE', path)

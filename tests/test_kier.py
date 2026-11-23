@@ -786,6 +786,24 @@ class NoTestsRunTest(Fixture):
         self.assertIn('LICZBY: passed=0 failed=0 skipped=2', output)
         self.assert_undone(code, output, before, path)
 
+    def test_compound_command_with_executed_tests_then_only_skipped_is_kept(self):
+        passing = 'import unittest\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        pass\n\n' \
+                  '    def test_b(self):\n        pass\n\nunittest.main()\n'
+        skipped = 'import unittest\n\nclass T(unittest.TestCase):\n    @unittest.skip("brak")\n' \
+                  '    def test_a(self):\n        pass\n\nunittest.main()\n'
+        (self.repo / 'ok.py').write_text(passing)
+        (self.repo / 'skip.py').write_text(skipped)
+        both = f'"{sys.executable}" ok.py && "{sys.executable}" skip.py'
+        (self.repo / 'AGENTS.md').write_text(AGENTS.replace(TEST, both))
+        self.git('add', 'ok.py', 'skip.py', 'AGENTS.md')
+        self.git('commit', '-qm', 'test: T-063')
+        self.task('T-063', 'x', 'a\n', 'A\n')
+        code, output = self.kier('merge', 'T-063', '--no-cleanup')
+        self.assertEqual(code, 0, output)
+        self.assertIn('LICZBY: passed=0 failed=0 skipped=1', output)
+        self.assertIn('UWAGA: zero testów — wynik niczego nie dowodzi', output)
+        self.assertNotIn('COFNIĘTO', output)
+
     def test_unrecognised_counts_and_the_test_subcommand_keep_their_behaviour(self):
         self.task('T-062', 'x', 'a\n', 'A\n')
         code, output = self.kier('merge', 'T-062')
