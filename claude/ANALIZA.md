@@ -286,6 +286,32 @@ Zestaw ma być w pełni zgodny z mechaniką Claude Code i nie może być przypis
    tryb zwarty zostaje domyślny dla etapów w jednej sesji; nie ma danych, które uzasadniałyby kierownika w projektach
    tej skali dla samej jakości (evals/README.md, „Wyniki serii 4”). Granica opłacalności (projekt ponad jedną sesję
    czytania kodu, decyzje niewidoczne w kodzie, wielu dostawców) pozostaje do zmierzenia.
+17. **(v13, etap E2) Tańsza pętla — bez evali, na liczbach z praktyki.** Punkt odniesienia `docs/pomiary/E2-baza.md`
+   (miernik `narzedzia/miernik.py` na trzech projektach, okno 2026-10-23…11-22): kierownik to 19–59% output
+   i 25–84% wszystkich tokenów Claude Code; mediana kontekstu kierownika 126–167 tys. tokenów; plan etapu zwartego
+   (kier-architekt Fable z recenzją planu) to 17% tokenów etapu w E18 i E19 cdi (w E20–E22 do 36%);
+   w 21 zadaniach z ≥ 2 rundami żadnej rundy nie wywołała wada zastana niezwiązana z kryterium (0/21).
+   - **`DALEJ:` w `kier.py`** (T-012): po kodzie ≠ 0 skrypt sam mówi, co dalej (1 → `fix-round` i log,
+     5 → push bez `--force`, potem `cleanup`, 6 → porównaj `ZOSTAWIONO` z raportem, 2 po nieudanym cofnięciu →
+     zabezpiecz, `git stash`, `git reset --keep`, 3 → usuń przyczynę). SKILL.md opisuje już tylko kody 0, 1 i 4.
+   - **Bramka `merge` odrzuca przebieg bez wykonanych testów** (T-013): `passed=0 failed=0` (zero testów albo same
+     pominięte) cofa scalenie przed push i sprzątaniem, kod 1. Bramka jest własnym przebiegiem kierownika:
+     `KIER test` w worktree przed scaleniem odpada, gdy recenzent podał passed/failed/skipped zgodne z raportem
+     wykonawcy, a pominięte testy nie dotyczą kryteriów. Ubytek po scaleniu (mniej passed, więcej skipped niż
+     u recenzenta) kierownik ocenia po `LICZBY` bramki — flagi `--min-passed` nie ma, bo `LICZBY` dla `a && b`
+     liczy tylko ostatnie podsumowanie.
+   - **Plan prostego etapu pisze kierownik** (T-015): etap spełniający warunki trybu zwartego, bez zadań
+     ŚREDNIE/WYSOKIE → plan kierownika i recenzja planu (MOCNY, inna rodzina pierwsza); przejęcie, decyzja
+     projektowa, PLAN IN QUESTION → `kier-architekt` NAJMOCNIEJSZY jak dotąd.
+   - **Strażnik długości SKILL.md w liniach i bajtach** (T-017), osobno dla hosta, równy stanowi po E2: Claude
+     383 linie / 33 571 B (było 390 / 34 408), Codex 318 / 27 086 (było 322 / 27 442). Sam limit linii był
+     obchodzony wydłużaniem linii.
+   - **Bez zmian (wymagałyby evali albo nie przeszły progu):** wady zastane jako OPCJONALNE w recenzji
+     powtórnej (T-014, 0/21 rund od wady zastanej — pominięte), inna rodzina tylko przy ryzyku (T-016,
+     odłożone), recenzja zwarta inną rodziną zamiast NAJMOCNIEJSZY i głęboka dieta SKILL.md (SKILL.md to
+     ~5–7% kontekstu kierownika, poniżej progu 10%). Mapa weryfikacji dla bezpieczeństwa, danych, pieniędzy
+     i kontraktów zewnętrznych bez zmian. Skutek (jakość weryfikacji i koszt) niepotwierdzony do pilota:
+     pierwszy zamknięty etap realnego projektu po instalacji, miernik wobec tej bazy.
 
 ## 4. Czy to ma sens — uczciwa ocena
 

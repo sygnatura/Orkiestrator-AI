@@ -62,7 +62,7 @@ Main parts:
   - It checks that a merge would not overwrite ignored local files.
   - It predicts conflicts with `git merge-tree` before touching the working tree.
   - It reports through short `KEY: value` lines and documented exit codes, e.g. 1 = tests red and the merge was
-    undone, 4 = conflict, 5 = push failed; after a failure a `DALEJ:` line says what the lead does next.
+    undone, 4 = conflict, 5 = push failed; after a failed merge or cleanup a `DALEJ:` line says what to do next.
 - **Model registry** (`~/.kierownik/ZESPOL.md`, one per machine, shared by both hosts): which providers and
   models are available, their class and current state (e.g. "out of quota until Friday"). A new or exhausted
   subscription changes only the registry, not the rules.
