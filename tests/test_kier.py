@@ -650,6 +650,76 @@ class ReviewFindingsTest(Fixture):
             self.kier('worktree', '../../poza', 'x')
 
 
+class NextStepTest(Fixture):
+    """T-012: after a non-zero exit of `merge`/`cleanup` the script itself says what the lead does next."""
+
+    add_file = ReviewFindingsTest.add_file
+
+    def line(self, output, key):
+        return next(line for line in output.splitlines() if line.startswith(f'{key}: '))
+
+    def test_red_tests_name_the_fix_round_and_the_log(self):
+        self.task('T-050', 'zle', 'c\n', 'BAD\n')
+        code, output = self.kier('merge', 'T-050', '--push')
+        self.assertEqual(code, 1, output)
+        self.assertIn('WYNIK: CZERWONE', output)
+        after = self.line(output, 'DALEJ')
+        self.assertIn('W TOKU', after)
+        self.assertIn('`kier.py fix-round T-050`', after)
+        self.assertIn('.kierownik/log/T-050-main.log', after)
+
+    def test_failed_push_says_never_force_then_cleanup(self):
+        self.task('T-051', 'push', 'a\n', 'A\n')
+        self.git('remote', 'set-url', '--push', 'origin', str(self.repo.parent / 'brak.git'))
+        code, output = self.kier('merge', 'T-051', '--push')
+        self.assertEqual(code, 5, output)
+        self.assertIn('WYNIK: BŁĄD', output)
+        after = self.line(output, 'DALEJ')
+        self.assertIn('nigdy --force', after)
+        self.assertIn('`kier.py cleanup T-051`', after)
+
+    def test_incomplete_cleanup_says_compare_secure_then_cleanup(self):
+        path = self.task('T-052', 'p', 'a\n', 'A\n')
+        (path / 'private').mkdir()
+        (path / 'private/work.py').write_text('praca\n')
+        code, output = self.kier('merge', 'T-052')
+        self.assertEqual(code, 6, output)
+        lines = output.splitlines()
+        self.assertEqual(lines[-1], 'WYNIK: SPRZĄTANIE NIEPEŁNE')
+        after = self.line(output, 'DALEJ')
+        self.assertLess(lines.index(self.line(output, 'ZOSTAWIONO')), lines.index(after))
+        for part in ('ZOSTAWIONO', 'raportem wykonawcy', 'zabezpiecz albo usuń', '`kier.py cleanup T-052`'):
+            self.assertIn(part, after)
+        code, output = self.kier('cleanup', 'T-052')
+        self.assertEqual(code, 3, output)
+        self.assertIn('`kier.py cleanup T-052`', self.line(output, 'DALEJ'))
+
+    def test_failed_undo_says_secure_stash_and_reset(self):
+        (self.repo / 't53.py').write_text('import shutil, sys\nowner = open("private/owner.txt").read()\n'
+                                          'shutil.rmtree("private")\nopen("private", "w").write(owner)\nsys.exit(1)\n')
+        (self.repo / 'AGENTS.md').write_text(AGENTS.replace(TEST, f'"{sys.executable}" t53.py'))
+        self.git('add', 't53.py', 'AGENTS.md')
+        self.git('commit', '-qm', 'test: t53')
+        before = self.git('rev-parse', '--short=9', 'HEAD')
+        self.add_file('T-053', 't', 'private/tracked.py', 'śledzony\n')
+        (self.repo / 'private').mkdir()
+        (self.repo / 'private/owner.txt').write_text('praca właściciela\n')
+        code, output = self.kier('merge', 'T-053', '--no-cleanup')
+        self.assertEqual(code, 2, output)
+        self.assertIn('WYNIK: BŁĄD', output)
+        after = self.line(output, 'DALEJ')
+        for part in ('zabezpiecz pliki', '`git stash`', f'`git reset --keep {before}`', 'kier.py fix-round T-053'):
+            self.assertIn(part, after)
+
+    def test_refusal_says_nothing_changed(self):
+        self.task('T-054', 'x', 'a\n', 'A\n')
+        (self.repo / 'f.txt').write_text('local\n')
+        code, output = self.kier('merge', 'T-054')
+        self.assertEqual(code, 3, output)
+        self.assertIn('WYNIK: ODMOWA', output)
+        self.assertIn('repozytorium bez zmian', self.line(output, 'DALEJ'))
+
+
 class CountTests(unittest.TestCase):
     def test_known_runner_summaries(self):
         cases = {

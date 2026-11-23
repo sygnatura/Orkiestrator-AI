@@ -37,10 +37,9 @@ variable. Paths below are relative to this file; read each file only when its tr
 - `scripts/run_agent.py`: a fresh CLI session in a given role directory.
 - `scripts/kier.py`: git and test mechanics — run it, don't read it. `KIER` below means `python3 <this skill's
   directory>/scripts/kier.py` (Windows: `py -3 …`). Short `KLUCZ: wartość` lines ending in `WYNIK:`; exit 0 OK,
-  1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed), 4 conflict (aborted), 5 green
-  but push failed, 6 merged and green (pushed only with `--push`) but cleanup incomplete. It never forces,
-  overwrites untracked/ignored files or deletes work; test commands come only from the `- Testy:`/`- Lint:` lines
-  of AGENTS.md on main; another main branch → `--main <gałąź>`. If the sandbox blocks its writes to `.git`, record
+  1 tests red or untrustworthy (merge undone), 4 conflict (aborted). Any other exit code: do what its `POWÓD:` and
+  `DALEJ:` lines say. It never forces, overwrites untracked/ignored files or deletes work; test commands come only
+  from the `- Testy:`/`- Lint:` lines of AGENTS.md on main; another main branch → `--main <gałąź>`. If the sandbox blocks its writes to `.git`, record
   it in the registry (smoke test) and do the same steps by hand.
 
 Higher-level instructions, the sandbox, permissions and branch protection still apply. Invoking the skill
@@ -135,13 +134,10 @@ verdict; the task returns to W TOKU. Don't impose statuses or artefacts of the o
 5. **Integration:** only after ZALICZONE, locally on a clean main: `KIER merge T-NNN --push --opis "<opis>"`
    — merge --no-ff, the AGENTS.md tests of that version, a normal push (never force), cleanup of the task's
    worktrees and merged branches. A changed tracked file undoes the merge, so write nothing in the main directory
-   until its `WYNIK:` line: answer the owner at once, record in TODO after it. Exit 3 → nothing changed (e.g. it would overwrite ignored local files). Exit 6 →
-   merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why — compare with the
-   report, never delete unsecured work. Don't delete other people's `worktree-*`.
-6. **Red after merge (exit 1):** main is back where it was (test changes to tracked files in a named stash), nothing pushed
-   (exit 2 instead: undoing would overwrite files the tests left — nothing touched, undo by hand), the branch and its directory stay; the
-   task returns to W TOKU with the log's observations. Conflict (exit 4; it may stay open when aborting would
-   overwrite files — it says so): `KIER sync T-NNN`; clean → merge again;
+   until its `WYNIK:` line: answer the owner at once, record in TODO after it. Never delete unsecured work or other
+   people's `worktree-*`. Other exits: its `DALEJ:` line.
+6. **Red after merge (exit 1):** main is back where it was, nothing pushed; the task returns to W TOKU (a fix
+   round). Conflict (exit 4): `KIER sync T-NNN`; clean → merge again;
    trivial → `sync --keep-conflict`, resolve, commit, `KIER test`, merge; otherwise an order A with the KONFLIKT line
    (ZLECENIA). New review only when the resolution (`git show --remerge-diff`) touches logic or the criteria's area;
    else „konflikt rozwiązany: <pliki>” in „Zrobione”. A pushed merge that turned out wrong: `git revert -m 1` and

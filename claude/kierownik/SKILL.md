@@ -38,11 +38,10 @@ with the README install it is `~/.claude/skills/kierownik/`). Read each one ONLY
 - `SZABLONY.md` — project file templates and AGENTS.md/CLAUDE.md rules. When you create or repair those files.
 - `scripts/kier.py` — the git and test mechanics; run it, don't read it. `KIER` below means
   `python3 ${CLAUDE_SKILL_DIR}/scripts/kier.py` (Windows: `py -3 …`). It prints short `KLUCZ: wartość` lines ending
-  in `WYNIK:`; exit 0 OK, 1 tests red or untrustworthy (merge undone), 2 error, 3 refused (nothing changed),
-  4 conflict (aborted), 5 merged and green but push failed, 6 merged and green (pushed only with `--push`) but
-  cleanup incomplete. It never forces, overwrites untracked or ignored files, or deletes work. Test commands come
-  only from the `- Testy:` / `- Lint:` lines of AGENTS.md committed on main. A main branch other than origin/HEAD,
-  main or master → add `--main <gałąź>` (recorded in the TODO.md header).
+  in `WYNIK:`; exit 0 OK, 1 tests red or untrustworthy (merge undone), 4 conflict (aborted). Any other exit code:
+  do what its `POWÓD:` and `DALEJ:` lines say. It never forces, overwrites untracked or ignored files, or deletes
+  work. Test commands come only from the `- Testy:` / `- Lint:` lines of AGENTS.md committed on main. A main branch
+  other than origin/HEAD, main or master → add `--main <gałąź>` (recorded in the TODO.md header).
 
 Your team is Claude Code subagents (in `~/.claude/agents/`, each definition holds role, rules, output format, default
 class and effort): `kier-analityk` (read-only summaries), `kier-wykonawca` (implementation in a worktree),
@@ -126,14 +125,8 @@ For the next task of the current stage (by dependencies):
 5. **Merge** (when ZALICZONE), in the main directory on a clean main (commit your own changes first):
    `KIER merge T-NNN --push --opis "<opis>"` — merge --no-ff, the AGENTS.md tests on main, push, cleanup of the
    task's worktrees and branches. A changed tracked file undoes the merge, so write nothing in the main directory
-   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 → main is back where it was (changes the tests made to tracked files are in
-   a stash it names), the branch stays: the task returns to W TOKU with the log's observations (a fix round).
-   Exit 3 → nothing changed (e.g. the merge would overwrite an ignored local file — it lists them). Exit 4 →
-   CONFLICT below (detected before merging, so main is untouched; with git < 2.38 the conflict may stay open — it
-   says so). Exit 6 → merged (pushed if asked), cleanup incomplete: `ZOSTAWIONO` names what is left and why —
-   compare it with the report, secure or delete it by hand, then `KIER cleanup T-NNN`. Exit 5 → fix the push
-   (never force), then `KIER cleanup T-NNN`. Exit 2 after the tests → main still holds the unpushed merge and nothing was touched
-   (undoing would overwrite files the tests left): secure them, then `git stash` and `git reset --keep <before>`.
+   until its `WYNIK:` line: answer the owner at once, record in TODO.md after it. Exit 1 → main is back where it
+   was, the task returns to W TOKU (a fix round). Exit 4 → CONFLICT below. Other exits: its `DALEJ:` line.
 6. **Record**: GOTOWE + an entry in „Zrobione” (sha, executor class/model, number of fix rounds, who verified,
    command → result, scenario, tokens of the executor and reviewer sessions as reported in their completion
    result/notification — „—” when not reported), update the TODO.md header, commit `docs(kierownik): …`. This is

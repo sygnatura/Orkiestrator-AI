@@ -25,6 +25,7 @@ SAME_RULES = (
     'write nothing in the main directory until its `WYNIK:` line',  # T-004: KIER merge undoes on changed files
     'Before a planned handoff collect every running order or wait for it; start no new background order just before '
     'it.',  # T-007: orders must not get lost when the thread is handed off
+    'Any other exit code: do what its `POWÓD:` and `DALEJ:` lines say.',  # T-012: kier.py says what to do next
 )
 
 

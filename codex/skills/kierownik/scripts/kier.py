@@ -13,7 +13,8 @@ command line, so a blanket permission for this script doesn't allow arbitrary co
 Exit codes: 0 OK | 1 tests red or untrustworthy (merge undone) | 2 usage/internal error | 3 refused, nothing changed |
 4 conflict, aborted | 5 merged and green, but push failed | 6 merged and green (pushed with --push), cleanup
 incomplete | `test`: the command's own exit code. An unexpected exception ends with 2 (6 during the cleanup after a
-merge) and its traceback goes to kier.log, not to the output.
+merge) and its traceback goes to kier.log, not to the output. After a non-zero exit a `DALEJ:` line, when present,
+says what the lead does next.
 """
 
 from __future__ import annotations  # adnotacje X | None działają też na Pythonie 3.9 (macOS)
@@ -52,9 +53,9 @@ VERIFIED: dict[Path, Path] = {}  # worktree directory → its git admin dir, fix
 
 
 class Stop(Exception):
-    def __init__(self, code: int, result: str, message: str = ''):
+    def __init__(self, code: int, result: str, message: str = '', then: str = ''):
         super().__init__(message)
-        self.code, self.result, self.message = code, result, message
+        self.code, self.result, self.message, self.then = code, result, message, then
 
 
 def out(key: str, value) -> None:
@@ -614,17 +615,19 @@ def legacy_revert(main: str, task: str, branch: str) -> str | None:
     return None
 
 
-def undo(before: str, task: str) -> None:
+def undo(before: str, task: str, after: str) -> None:
     """Undo this run's own, unpushed commits on main; changes the tests made to tracked files go to a stash.
     Everything is checked first; if any write could replace something on disk, nothing is touched."""
     merged = text('rev-parse', '--short', 'HEAD')
+    again = 'main trzyma scalenie bez push — nie wypychaj go;'
+    after = f', potem {after}'
     blocked = restore_blocked(REPO) + collisions(REPO, 'HEAD', before, since_merge_base=False)
     for name in blocked[:10]:
         out('ISTNIEJE', name)
     if blocked:
         raise Stop(2, 'BŁĄD', f'main zostaje na {merged} (ze scaleniem, bez push) — testy zmieniły katalog tak, że '
-                   'cofnięcie nadpisałoby pliki; nic nie ruszono: sprawdź `git status`, zabezpiecz pliki i cofnij '
-                   f'ręcznie (`git stash`, `git reset --keep {before[:9]}`)')
+                   'cofnięcie nadpisałoby pliki; nic nie ruszono', f'{again} zabezpiecz pliki z `git status` '
+                   f'(ISTNIEJE), potem `git stash` i `git reset --keep {before[:9]}`{after}')
     if dirty(REPO, untracked=False):
         git('stash', 'push', '-m', f'kier: zmiany testów {task}')
         out('STASH', text('stash', 'list', '-1') + ' (zmiany zrobione przez testy w plikach śledzonych)')
@@ -633,11 +636,12 @@ def undo(before: str, task: str) -> None:
         out('ISTNIEJE', name)
     if late:
         raise Stop(2, 'BŁĄD', f'main zostaje na {merged} (ze scaleniem, bez push; zmiany testów w stashu) — po stashu '
-                   'pojawiły się pliki, które cofnięcie by nadpisało; zabezpiecz je i cofnij ręcznie '
-                   f'(`git reset --keep {before[:9]}`)')
+                   'pojawiły się pliki, które cofnięcie by nadpisało', f'{again} zabezpiecz pliki z ISTNIEJE, potem '
+                   f'`git reset --keep {before[:9]}`{after}')
     if not ok('reset', '--keep', before):
         raise Stop(2, 'BŁĄD', f'main zostaje na {merged} (ze scaleniem, bez push) — nie udało się cofnąć do '
-                   f'{before[:9]}; sprawdź `git status` i cofnij ręcznie')
+                   f'{before[:9]}', f'{again} zabezpiecz pliki z `git status`, potem `git stash` i '
+                   f'`git reset --keep {before[:9]}`{after}')
 
 
 def cmd_merge(args) -> int:
@@ -665,7 +669,7 @@ def cmd_merge(args) -> int:
     predicted = predict_conflicts(REPO, 'HEAD', branch)
     if predicted:
         if revert:
-            undo(before, args.task)
+            undo(before, args.task, f'`kier.py sync {args.task}`')
         out('DALEJ', f'kier.py sync {args.task}')
         refuse_conflicts(predicted, f'{main} bez zmian (konflikt wykryty bez scalania)')
     if git('merge', '--no-ff', '-m', message, branch, check=False).returncode:
@@ -674,7 +678,7 @@ def cmd_merge(args) -> int:
             out('KONFLIKT', name)
         safe_abort(REPO, 'merge')
         if revert:
-            undo(before, args.task)
+            undo(before, args.task, f'`kier.py sync {args.task}`')
         out('DALEJ', f'kier.py sync {args.task}')
         raise Stop(4, 'KONFLIKT', f'{main} bez zmian')
     merge_sha = text('rev-parse', 'HEAD')
@@ -684,15 +688,18 @@ def cmd_merge(args) -> int:
     for path in touched[:10]:
         out('ZMIENIONE', path)
     if code or touched:
-        undo(before, args.task)
+        undo(before, args.task, f'zadanie wraca do W TOKU (`kier.py fix-round {args.task}`)')
         out('COFNIĘTO', f'{main} @ {before[:9]} (bez push — gałąź {branch} zostaje)')
         reason = ('pliki śledzone zmieniły się w trakcie testów (testy albo równoległa edycja w katalogu głównym) — '
                   'wynik niewiarygodny' if touched else 'testy czerwone')
-        raise Stop(1, 'CZERWONE', reason + '; zadanie wraca do W TOKU z obserwacjami z logu')
+        raise Stop(1, 'CZERWONE', reason,
+                   f'zadanie wraca do W TOKU: `kier.py fix-round {args.task}` i zlecenie A (gałąź istnieje) '
+                   f'z obserwacjami z logu {relative(REPO / ".kierownik" / "log" / f"{args.task}-main.log")}')
     done = 'scalone i zielone, bez push'
     if args.push and has_remote():
         if not ok('push', 'origin', main):
-            raise Stop(5, 'BŁĄD', f'scalone i zielone, ale `git push origin {main}` się nie udał')
+            raise Stop(5, 'BŁĄD', f'scalone i zielone, ale `git push origin {main}` się nie udał', f'usuń przyczynę '
+                       f'i `git push origin {main}` (nigdy --force), potem `kier.py cleanup {args.task}`')
         out('PUSH', f'origin {main}')
         done = 'scalone, zielone i wypchnięte'
     elif args.push:
@@ -702,10 +709,11 @@ def cmd_merge(args) -> int:
             return cleanup(args.task, branch)
         except Stop as stop:
             if stop.code == 3:
-                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; {stop.message}') from None
+                raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; {stop.message}', stop.then) from None
             raise
         except Exception as error:  # the merge stands: a failed cleanup must not look like a failed merge
-            raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; sprzątanie przerwane: {crash(error)}') from None
+            raise Stop(6, 'SPRZĄTANIE NIEPEŁNE', f'{done}; sprzątanie przerwane: {crash(error)}',
+                       leftover_hint(args.task)) from None
     return 0
 
 
@@ -744,8 +752,13 @@ def cleanup(task: str, branch: str | None) -> int:
     git('worktree', 'prune', check=False)
     if refused:
         raise Stop(3, 'ODMOWA', f'część sprzątania odmówiona — {"; ".join(refused)}; --force tylko po wykluczeniu '
-                   'zapomnianej pracy')
+                   'zapomnianej pracy', leftover_hint(task))
     return 0
+
+
+def leftover_hint(task: str) -> str:
+    return (f'porównaj ZOSTAWIONO (albo `git worktree list`) z raportem wykonawcy; zabezpiecz albo usuń to ręcznie, '
+            f'potem `kier.py cleanup {task}`')
 
 
 def cmd_cleanup(args) -> int:
@@ -894,6 +907,8 @@ def main(argv=None) -> int:
     except Stop as stop:
         if stop.message:
             out('POWÓD', stop.message)
+        if stop.then or stop.code == 3:
+            out('DALEJ', stop.then or 'usuń przyczynę z POWÓD (repozytorium bez zmian) i powtórz')
         out('WYNIK', stop.result)
         return stop.code
     except Exception as error:  # a traceback would end with exit 1, which means "tests red" to the lead
