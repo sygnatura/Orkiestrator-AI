@@ -7,8 +7,10 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E2 — Tańsza pętla: ROZPOCZĘTY (właściciel 2026-11-21 „zacznij etap E2”), 3/8 GOTOWE (T-016 odłożone, T-014 pominięte wg K-1); bramka K-1 przyjęta (właściciel 2026-11-23).
 Tryb etapu: zwarty dla partii reguł T-012, T-013, T-015, T-017 (zgoda właściciela 2026-11-23); część 1 była pełna
 Ostatni zweryfikowany: e2b7ae5 (poprawka KONTROLA T-011; testy 112 + 22 na main)
-W toku: E2-etap (T-012, T-013, T-015, T-017) | kier-wykonawca opus | worktree Claude, gałąź task/E2-etap od 3acbf5a | W TOKU
-  przydział wykonawca E2: autor —, ryzyko ŚREDNIE (T-013) → wymagane MOCNY, dowolna → claude-sub opus
+W toku: E2-etap runda 1 | kier-wykonawca opus | worktree Claude, gałąź task/E2-etap @ 6e69764 | W TOKU
+  przydział wykonawca E2 runda 1: poprawka po nieudanej rundzie → MOCNY → claude-sub opus; recenzja rundy: codex-cli
+  gpt-6.1-sol (inna rodzina) | kryteria v2: docs/tasks/E2.md sekcja 10 | runda 0: fable DO POPRAWY (B1 T-013 zero testów
+  przy `a && b`), codex DO POPRAWY (T-012 kod 2 bez DALEJ przy nieudanym stash), K-2 zalicza 6/6 (różnicuje S7, S11, S17)
 Blokady: brak
 Następny krok: raport wykonawcy E2-etap → kontrola formalna → recenzja zwarta fable + codex → K-2 → scalenie bez push → koniec E2.
 Ustalenia:
