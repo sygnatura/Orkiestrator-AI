@@ -189,7 +189,7 @@ rm -rf ~/.kierownik/backups
 ```
 
 **5. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu). Czwarte i piąte polecenie
-to krok 3 dla `.codex/config.toml` projektu (kopia, `diff`, sprawdzenie; przywracanie tak samo). Ostatnie usuwa
+to krok 3 dla `.codex/config.toml` projektu (kopia w `$kp`, `diff`, sprawdzenie; przywracanie: `cp -p "$kp" .codex/config.toml`). Ostatnie usuwa
 `.codex/config.toml` tylko wtedy, gdy jest pusty (powstał przy instalacji i miał same role); kopia zostaje.
 Bez `.codex/config.toml` pomiń trzy ostatnie polecenia.
 
@@ -197,7 +197,7 @@ Bez `.codex/config.toml` pomiń trzy ostatnie polecenia.
 rm -rf .agents/skills/kierownik
 rm -rf .agents/backups/kierownik-*
 rmdir .agents/backups .agents/skills .agents 2>/dev/null
-k=.codex/config.toml.przed-usunieciem-$(date +%Y%m%d-%H%M%S) && [ ! -e "$k" ] && cp -p .codex/config.toml "$k" && awk '/^[[:space:]]*\[/ { kier = ($0 ~ /^[[:space:]]*\[[[:space:]]*agents\.kier-[a-z]+[[:space:]]*\]/) } kier || /^# Kierownik Codex.* — role$/ { next } /^[[:space:]]*$/ { puste = puste $0 "\n"; next } { printf "%s%s\n", puste, $0; puste = "" }' "$k" > .codex/config.toml && diff "$k" .codex/config.toml
+kp=.codex/config.toml.przed-usunieciem-$(date +%Y%m%d-%H%M%S) && [ ! -e "$kp" ] && cp -p .codex/config.toml "$kp" && awk '/^[[:space:]]*\[/ { kier = ($0 ~ /^[[:space:]]*\[[[:space:]]*agents\.kier-[a-z]+[[:space:]]*\]/) } kier || /^# Kierownik Codex.* — role$/ { next } /^[[:space:]]*$/ { puste = puste $0 "\n"; next } { printf "%s%s\n", puste, $0; puste = "" }' "$kp" > .codex/config.toml && diff "$kp" .codex/config.toml
 python3 -c "import tomllib, pathlib; c = tomllib.loads(pathlib.Path('.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
 if [ -f .codex/config.toml ] && [ ! -s .codex/config.toml ]; then rm .codex/config.toml; fi
 ```
