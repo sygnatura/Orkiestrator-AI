@@ -48,6 +48,11 @@ itself; keep `[CLI: AGENTS.md]` for runners whose smoke test didn't show it. Aft
 or tracked files changed) → reject the result; new untracked files (test caches) are allowed and listed as UWAGA.
 Cleanup removes only worktrees you created for that order under `<repo>/.kierownik/wt/` (`kier.py cleanup T-NNN`
 after the merge; `git worktree remove <that directory>` for `-ro` directories). Never remove the shared/cloud checkout, the main directory, or any worktree you didn't create.
+Docker in Codex: `-s workspace-write` blocks `docker.sock` and the network, and `docker buildx` can't write
+`~/.docker/buildx`. When the order's tests need Docker and the codex-cli registry row records „zgoda … Docker … TAK
+<data> (potwierdzona na tej maszynie: <hostname>)”, start it as `BUILDX_CONFIG=/tmp/buildx-<T-NNN> codex exec …
+-c sandbox_workspace_write.network_access=true …` — that gives the agent the Docker daemon (the whole machine) and
+the Internet. No consent → no flag; the Docker checks stay NIE SPRAWDZONO.
 Executor commits: a CLI sandbox may protect Git metadata (a worktree's gitdir lives in the main `.git`), so the commit
 can fail. The order says: commit if Git allows; if it refuses, leave the changes uncommitted and say so in the report.
 The lead then checks `git -C <katalog roli> status --short` against the report and commits them itself
