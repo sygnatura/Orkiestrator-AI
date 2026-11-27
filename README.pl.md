@@ -37,8 +37,8 @@ przejęcia i etapy z decyzjami.
 - **Praca lokalna, która wymaga izolacji, a nie da się założyć worktree** (np. katalog bez własnego repo).
   Wykonawcy pracują w osobnych worktree; we wspólnym checkoucie działa tylko jeden zapisujący agent naraz.
 - **Koszt.** Pomiar z [docs/pomiary/E2-baza.md](docs/pomiary/E2-baza.md), 30 dni (2026-10-23 … 2026-11-22),
-  trzy projekty właściciela: tokeny output Claude Code / tokeny przebiegów CLI (Codex) **na scalenie** — cdi
-  137k / 123k (47 scaleń), TransAI 107k / 67k (101 scaleń), rekruter 35k / 85k (6 scaleń).
+  trzy projekty właściciela: tokeny output Claude Code / tokeny przebiegów CLI (Codex) **na scalenie** — projekt A
+  137k / 123k (47 scaleń), projekt B 107k / 67k (101 scaleń), projekt C 35k / 85k (6 scaleń).
 
 ## Instalacja i aktualizacja — jedno polecenie
 

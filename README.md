@@ -119,7 +119,7 @@ owner. Instructions addressed to models are in English to save tokens.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests        # 73 tests: installer, kier.py, consistency, eval harness
+python3 -m unittest discover -s tests        # 124 tests: installer, kier.py, consistency, eval harness
 python3 -m unittest discover -s codex/tests  # 22 tests: Codex installer and CLI adapter
 ```
 

@@ -32,7 +32,7 @@ Ustalenia:
 
 ## E3 — Zlecenia CLI (ZAMKNIĘTY 2026-11-27, 4fce877; zawężony przez właściciela do T-018 po K-3)
 - [x] K-3 analiza awarii CLI: gubienia wyników brak; powtarzalne awarie piaskownicy Codex (buildx, sieć/docker.sock,
-      commit) — dwie ostatnie już obsłużone; obejścia TransAI nie dotyczą CLI. | T-018 reguła Docker w Codex.
+      commit) — dwie ostatnie już obsłużone; obejścia projektu B nie dotyczą CLI. | T-018 reguła Docker w Codex.
 
 ## E4 — Dokumentacja użytkownika (ZAMKNIĘTY 2026-11-27, 42548d6 + 3f101ba)
 - [x] T-019 odinstalowanie | T-020 gdy coś nie działa | T-021 kiedy nie używać | T-022 CHANGELOG — README.pl.md, CHANGELOG.md.
@@ -62,7 +62,7 @@ Ustalenia:
   zwięzłe; S12 — kiedy biblioteka to „heavy dependency” (luka sprzed E2). Z recenzji E2 (fable, opcjonalne): §5 krok 5
   „Exit 1 → fix round” a `DALEJ:` przy zerze testów z przyczyną w środowisku; §8 pkt 2 — punkt odniesienia `LICZBY`,
   gdy kierownik sam testował przed scaleniem; ogólny błąd git (kod 2 poza cofaniem) bez `DALEJ:` (wykonawca).
-- Pliki stanu w projektach daleko ponad 150 linii (TransAI TODO.md 571, cdi AGENTS.md 253) — ostrzeżenie env działa od
+- Pliki stanu w projektach daleko ponad 150 linii (projekt B TODO.md 571, projekt A AGENTS.md 253) — ostrzeżenie env działa od
   instalacji E1/E2; sprawdzić w pilocie, czy kierownicy je skracają.
 
 ## Zrobione (10 ostatnich; starsze w docs/DONE.md)

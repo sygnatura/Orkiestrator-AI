@@ -20,7 +20,7 @@ TODO = """# TODO
       bez recenzji innej rodziny — decyzja właściciela; przeklasyfikowano: T-1/K2
 - [x] T-002 | 0 rund | wyk. 1,5k i 2 mln tokenów
       bez recenzji innej rodziny — decyzja właściciela
-- [x] T-003 | CDI-73 runda, 600 rund, nic więcej
+- [x] T-003 | A-73 runda, 600 rund, nic więcej
 - [x] T-004 | rundy 3 | 10k
 """
 DONE = """# Zrobione
@@ -127,7 +127,7 @@ class MiernikTest(unittest.TestCase):
             self.assertEqual(d[k], "wystąpień 1, zadań 1, poza wpisem z ID 0")
 
     def test_k4_rundy(self):
-        # T-001: 1; T-002: 0; T-003 i CDI-73 (to samo ID-podobne w pierwszej linii): bez danych
+        # T-001: 1; T-002: 0; T-003 i A-73 (to samo ID-podobne w pierwszej linii): bez danych
         # (73 i 600 pomijane); T-004: 3; DONE T-000: 2
         d = parse(self.m().stdout)
         self.assertEqual(d["ZADANIA"], "6 unikalnych ID we wpisach (TODO.md „Zrobione” + docs/DONE.md), "
@@ -280,7 +280,7 @@ class MiernikWpisyTest(unittest.TestCase):
 
     def test_wcieta_lista_pod_akapitem_i_kryteria_we_wpisie(self):
         # wcięte pozycje pod akapitem to osobne wpisy; numerowane kryteria wcięte pod wpisem to jego kontynuacja
-        d = self.m("## Zrobione\n", "W toku:\n  * CDI-1 | 1 runda\n    10k\n  * CDI-2 | 2 rundy\n"
+        d = self.m("## Zrobione\n", "W toku:\n  * A-1 | 1 runda\n    10k\n  * A-2 | 2 rundy\n"
                    "- T-005 | GOTOWE\n  1. kryterium 3 rundy\n  2. kryterium 20k\n")
         self.assertEqual(d["ZADANIA"], self.zadania(3))
         self.assertEqual(d["RUNDY"], "0: 0, 1: 1, 2: 1, ≥3: 1, bez danych: 0 (zadań 3)")

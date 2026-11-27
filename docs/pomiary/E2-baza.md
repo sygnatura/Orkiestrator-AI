@@ -1,10 +1,10 @@
 # E2 — punkt odniesienia (K-1), 2026-11-22
-Źródło: `python3 narzedzia/miernik.py /home/sebastian/<projekt>` (main @ e2b7ae5) — cała historia oraz
+Źródło: `python3 narzedzia/miernik.py ~/<projekt>` (main @ e2b7ae5) — cała historia oraz
 `--od 2026-10-23 --do 2026-11-22` (tokeny: całe sesje Claude Code rozpoczęte w oknie). Same liczby zbiorcze.
 Liczby z wpisów („Zrobione” + DONE.md) to całą historię, na unikalne zadanie (mianownik ZADANIA), nie wobec scaleń.
 
 ## Git i pliki stanu
-| | cdi | TransAI | rekruter |
+| | A | B | C |
 |---|---|---|---|
 | commity (cała historia) | 1209 | 832 | 154 |
 | `docs(kierownik)` cała historia / 30 dni | 38% / 50% | 60% / 60% | 49% / 47% |
@@ -15,11 +15,11 @@ Liczby z wpisów („Zrobione” + DONE.md) to całą historię, na unikalne zad
 | zadania „bez recenzji innej rodziny” (wystąpień) | 10 (14) | 24 (38) | 4 (6) |
 | najczęstszy powód | Codex wyłączony przez właściciela | decyzja właściciela | różne (po 1) |
 
-Pokrycie: w cdi wpisy obejmują 58 zadań przy 126 scaleniach (DONE.md cdi nie zawiera większości zadań);
-rundy znane dla 19 z 58 (cdi), 78 z 121 (TransAI), 5 z 36 (rekruter).
+Pokrycie: w projekcie A wpisy obejmują 58 zadań przy 126 scaleniach (DONE.md projektu A nie zawiera większości zadań);
+rundy znane dla 19 z 58 (projekt A), 78 z 121 (projekt B), 5 z 36 (projekt C).
 
 ## Tokeny — ostatnie 30 dni (2026-10-23 … 2026-11-22)
-| | cdi | TransAI | rekruter |
+| | A | B | C |
 |---|---|---|---|
 | sesje | 19 | 19 | 4 |
 | koszt USD (cost-state) | 569.97 | 828.76 | 16.46 |
@@ -32,17 +32,17 @@ rundy znane dla 19 z 58 (cdi), 78 z 121 (TransAI), 5 z 36 (rekruter).
 
 KONTROLA (output z ról wobec cost-state, te same sesje): fable, opus, sonnet w granicach −1,8%…+0,0% we wszystkich
 projektach; haiku −100% — wywołania wewnętrzne Claude Code bez rekordów w transkryptach (< 0,6 USD). Pierwsza
-wersja miernika liczyła role także z sesji bez cost-state (TransAI do +40%) — poprawione przed pomiarem (e2b7ae5).
+wersja miernika liczyła role także z sesji bez cost-state (projekt B do +40%) — poprawione przed pomiarem (e2b7ae5).
 Udział „wszystkich tokenów” przeważa cache-read (tańszy ~10×) — do kosztu bliższy jest udział w output i USD na model.
 
 ## Próba ręczna (rundy ≥ 2, plany etapów zwartych)
 kier-analityk sonnet, 2026-11-22; źródła: TODO.md, DONE.md, `.kierownik/*rec*.md`, opisy commitów `fix` (bez własnego diffowania).
-- Rundy: 21 zadań z ≥ 2 rundami (cdi 11, TransAI 7, rekruter 4 — w rekruterze wszystkie). Kolejną rundę wywołał błąd
+- Rundy: 21 zadań z ≥ 2 rundami (projekt A 11, projekt B 7, projekt C 4 — w projekcie C wszystkie). Kolejną rundę wywołał błąd
   wprowadzony przez zmianę albo poprzednią rundę (ZMIANA) lub niespełnione kryterium (KRYTERIUM); w kilku przypadkach
-  luka specyfikacji → kryteria v2 (TransAI T-027, T-033). Wada zastana niezwiązana z kryterium: **0 z 21**; stara luka,
-  od której zależało kryterium: 2 (CDI-73, T-027). Wady zastane recenzenci zgłaszali jako OPCJONALNE (cdi: 5 recenzji)
+  luka specyfikacji → kryteria v2 (projekt B T-027, T-033). Wada zastana niezwiązana z kryterium: **0 z 21**; stara luka,
+  od której zależało kryterium: 2 (A-73, T-027). Wady zastane recenzenci zgłaszali jako OPCJONALNE (projekt A: 5 recenzji)
   — nie wywołały rund.
-- Etapy zwarte: tylko cdi (E17–E24); plan zawsze kier-architekt fable. Udział planu (z recenzją planu) w tokenach etapu:
+- Etapy zwarte: tylko projekt A (E17–E24); plan zawsze kier-architekt fable. Udział planu (z recenzją planu) w tokenach etapu:
   E18 17%, E19 17%, E20 26% (sam v1 14%), E21 32% (v1 18%), E22 36% (v1 19,5%; plan całego programu E22–E26);
   E17, E24 bez danych. Tokeny z wpisów TODO.md i `.err`, nie USD.
 
@@ -56,6 +56,6 @@ kier-analityk sonnet, 2026-11-22; źródła: TODO.md, DONE.md, `.kierownik/*rec*
 | głęboka dieta SKILL.md | SKILL.md ≥ 10% mediany kontekstu kierownika | ~8,6 tys. [?] / 126–167 tys. = 5–7% | porzucić |
 | T-012 `DALEJ:`, T-017 strażnik długości | bez progu | — | robić |
 
-Obserwacje poza progami: pliki stanu wielokrotnie ponad limitem 150 linii (TransAI TODO.md 571, cdi AGENTS.md 253) —
-ostrzeżenie `kier.py env` z E1 jeszcze niezainstalowane; kierownik to 25% (cdi), 46% (TransAI), 84% (rekruter)
+Obserwacje poza progami: pliki stanu wielokrotnie ponad limitem 150 linii (projekt B TODO.md 571, projekt A AGENTS.md 253) —
+ostrzeżenie `kier.py env` z E1 jeszcze niezainstalowane; kierownik to 25% (projekt A), 46% (projekt B), 84% (projekt C)
 wszystkich tokenów Claude Code w oknie (z cache-read).

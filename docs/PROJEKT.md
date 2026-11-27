@@ -5,12 +5,12 @@ Aktualizacja: po etapie E2 (2026-11-23); baza z GitHub sygnatura/Orkiestrator-AI
 Problem: jedna sesja agenta (Claude Code, Codex) gubi stan projektu, sama sprawdza własną pracę i nie
   przeżywa limitów subskrypcji. Właściciel chce oddać projekt „kierownikowi”, który planuje, deleguje,
   niezależnie weryfikuje, scala i wraca tylko z decyzjami.
-Użytkownik: właściciel (polskojęzyczny), kilka projektów naraz na jednej maszynie (CDI, TransAI, rekruter),
+Użytkownik: właściciel (polskojęzyczny), kilka projektów naraz na jednej maszynie (projekty A, B, C),
   subskrypcje Claude Max, OpenAI (Codex), Google (agy); także inni użytkownicy z GitHuba (README po angielsku).
 MVP: działa i jest używane — v13 w obu hostach, instalator, kier.py, testy, evale.
 Kluczowe założenie: niezależna recenzja i stan w plikach dają projektom większą niezawodność niż zwykła sesja,
   przy akceptowalnym narzucie kosztu. Częściowo potwierdzone: praktyka (recenzja Codex łapie błędy przepuszczone
-  przez Fable — CDI E16/E20/E21, TransAI T-050); NIEPOTWIERDZONE w evalach (sufit: wszystkie konfiguracje 100%
+  przez Fable — projekt A E16/E20/E21, projekt B T-050); NIEPOTWIERDZONE w evalach (sufit: wszystkie konfiguracje 100%
   zadań, narzut 4–6× kosztu, tryb zwarty ~1/3 trybu pełnego).
 Czego NIE robimy (do odwołania, właściciel 2026-11-21): własny serwer/usługa/GUI; hosty inne niż Claude Code
   i Codex (poza CLI z rejestru); tryb PR z CI; rejestr i routing w kodzie; nowe zestawy evali.
@@ -55,7 +55,7 @@ testowym (np. kopia z `evals/przygotuj.py`). Evale opisuje `evals/README.md`.
 
 ## Stan funkcjonalny
 - Działa (potwierdzone): testy 124 + 22 OK (Python 3.9: test_kier 59 OK przez `uv`, E2); wcześniej 83 + 22 OK (Python 3.14; Python 3.9: test_kier + test_spojnosc 60 OK przez `uv`, recenzja E1);
-  realne użycie v12/v13 w CDI (E1–E22, ~155 zadań), TransAI (E1–E4, ~137), rekruter (E1–E8, ~38).
+  realne użycie v12/v13 w projekcie A (E1–E22, ~155 zadań), projekt B (E1–E4, ~137), projekt C (E1–E8, ~38).
 - E1 „Naprawa” (scalone 81a5340): kier.py — kod 1 tylko dla testów (nieusuwalny plik → 6, wyjątek → 2), cleanup nazywa
   blokadę worktree, env wskazuje pozostałości scalonych zadań i ostrzega o plikach stanu > 150 linii / „Zrobione” > 10,
   cofnięte scalenie wymienia zmienione pliki; SKILL.md obu hostów: bez zapisu w katalogu głównym w trakcie KIER merge,

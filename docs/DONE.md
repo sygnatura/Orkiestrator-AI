@@ -14,15 +14,15 @@ Starsze wpisy „Zrobione” z docs/TODO.md (najnowsze na górze).
 
 - [x] T-011 | merge 760e253 (5145fb3, 67f77a8) | wyk. kier-wykonawca opus (pierwszy raport pusty → dokończone po SendMessage);
       runda 1 kierownik (mediana ułamkowa, `type` nie-napis, zerwane .err) | rec. codex gpt-6.1-sol DO POPRAWY (K3, K9, regresja .err)
-      → po poprawce sondy recenzenta 5/5 | dowód: KIER merge → 111 + 22 passed; scenariusz: cdi --od 2026-10-23 → 19 sesji,
+      → po poprawce sondy recenzenta 5/5 | dowód: KIER merge → 111 + 22 passed; scenariusz: projekt A --od 2026-10-23 → 19 sesji,
       KOSZT 569.97 USD, KONTROLA w wyniku | tokeny: wyk. 12k + 79k, rec. codex 64k
-      | po scaleniu: kierownik b9e4bb2 (merge e2b7ae5) — KONTROLA tylko sesje z cost-state (było TransAI +40%) → 112 + 22 passed;
+      | po scaleniu: kierownik b9e4bb2 (merge e2b7ae5) — KONTROLA tylko sesje z cost-state (było projekt B +40%) → 112 + 22 passed;
       K-1 → docs/pomiary/E2-baza.md (3acbf5a), próba ręczna kier-analityk sonnet ~107k
 - [x] T-010 | merge 4408e7a (01bdd22, 648f2ca, c174ee7, 56bc1f8) | wyk. kier-wykonawca sonnet → rundy 1–2 opus, runda 3 kierownik
       (1 linia: powody etykiet dla `*`/`1.`) | 3 rundy: K10 brak README mimo raportu + kryteria v2 K11–K12 (recenzja planu);
-      wpisy `*`/`1.` i kontynuacje (potwierdzone na DONE.md cdi, rekruter); segmentacja powodów | rec. codex gpt-6.1-sol ×2
+      wpisy `*`/`1.` i kontynuacje (potwierdzone na DONE.md projektu A i projektu C); segmentacja powodów | rec. codex gpt-6.1-sol ×2
       (DO POPRAWY, DO POPRAWY: tylko K3) + sondy recenzenta 7/7 po poprawce kierownika | dowód: KIER merge → 102 + 22 passed;
-      scenariusz: miernik na cdi/TransAI/rekruter → kod 0, `git status` repo bez zmian | tokeny: wyk. 41k + 40k + 45k,
+      scenariusz: miernik na A/B/C → kod 0, `git status` repo bez zmian | tokeny: wyk. 41k + 40k + 45k,
       rec. codex 79k + 98k; plan E2: architekt 149k + 200k, recenzja planu codex 111k
 - [x] E1 zamknięty | 81a5340 | tryb zwarty, 1 runda poprawek (T-007 Codex §4, + szablon W toku, env przy nieczytelnym pliku) |
       wyk. kier-wykonawca opus effort high; rec. fable (NAJMOCNIEJSZY) ZALICZONE 9/9 + codex gpt-6.1-sol DO POPRAWY → runda 1 → ZALICZONE |

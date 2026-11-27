@@ -289,7 +289,7 @@ Zestaw ma być w pełni zgodny z mechaniką Claude Code i nie może być przypis
 17. **(v13, etap E2) Tańsza pętla — bez evali, na liczbach z praktyki.** Punkt odniesienia `docs/pomiary/E2-baza.md`
    (miernik `narzedzia/miernik.py` na trzech projektach, okno 2026-10-23…11-22): kierownik to 19–59% output
    i 25–84% wszystkich tokenów Claude Code; mediana kontekstu kierownika 126–167 tys. tokenów; plan etapu zwartego
-   (kier-architekt Fable z recenzją planu) to 17% tokenów etapu w E18 i E19 cdi (w E20–E22 do 36%);
+   (kier-architekt Fable z recenzją planu) to 17% tokenów etapu w E18 i E19 projektu A (w E20–E22 do 36%);
    w 21 zadaniach z ≥ 2 rundami żadnej rundy nie wywołała wada zastana niezwiązana z kryterium (0/21).
    - **`DALEJ:` w `kier.py`** (T-012): po kodzie ≠ 0 skrypt sam mówi, co dalej (1 → `fix-round` i log,
      5 → push bez `--force`, potem `cleanup`, 6 → porównaj `ZOSTAWIONO` z raportem, 2 po nieudanym cofnięciu →
