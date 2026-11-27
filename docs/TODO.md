@@ -4,12 +4,12 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E3 — Zlecenia CLI bez gubienia wyników (zaakceptowany 2026-11-27; E2 zamknięty 2bfa18d, skutek NIEPOTWIERDZONY do pilota).
-Tryb etapu: pełny — najpierw analiza, możliwa decyzja projektowa (czy kod w ogóle)
-Ostatni zweryfikowany: 2bfa18d (scalenie E2-etap; testy 124 + 22 na main; zainstalowane na maszynie)
+Etap: E3 ZAMKNIĘTY 2026-11-27 (4fce877); E4 — do zaplanowania po decyzji o GitHubie. E2: skutek NIEPOTWIERDZONY do pilota.
+Tryb etapu: E4 — do ustalenia z planem
+Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
 W toku: brak
 Blokady: brak
-Następny krok: decyzja właściciela na bramce E3 (pytanie niżej) → T-018 albo E4.
+Następny krok: decyzje właściciela (instalacja T-018, GitHub) → plan E4 (kierownik + recenzja planu codex).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -29,29 +29,17 @@ Ustalenia:
 - Pilot (poza zamknięciem): pierwszy zamknięty etap realnego projektu po instalacji → `narzedzia/miernik.py` wobec
   E2-baza.md: rundy na zadanie, tokeny na scalenie, brak scalenia z ubytkiem liczb (K1b). Dopiero wtedy „potwierdzone”.
 
-## E3 — Zlecenia CLI bez gubienia wyników (zaakceptowany przez właściciela 2026-11-27)
-Cel: zlecenia CLI (Codex) bez gubienia wyników i bez ręcznych obejść — tylko jeśli praktyka to uzasadnia.
-Dane: CLI to 61/76/8 przebiegów w 30 dniach (cdi/TransAI/rekruter), 67–123k tokenów na scalenie; TransAI ma własne
-obejścia `watch_seria.sh`, `odzysk.sh`.
-- [x] K-3 (kierownik, kier-analityk MOCNY) | co robią obejścia TransAI, jakie awarie CLI widać w `.kierownik/*.err` i wpisach
-      trzech projektów (gubione wyniki, wiszące procesy, limity) → lista problemów z liczbą wystąpień | — | NISKIE
-      WYNIK K-3 (2026-11-27, kier-analityk opus): gubienia wyników i wiszących procesów brak (140 przebiegów codex w tle,
-      wszystkie „completed”). Powtarzalne (a) — piaskownica Codex: a1 Docker buildx `~/.docker/buildx` read-only (TransAI 15,
-      wszystkie w 30 dniach; Codex obchodzi `BUILDX_CONFIG=/tmp`, nieadresowane w pakiecie); a2 sieć/docker.sock EPERM
-      (13, zero od flagi `network_access` w rejestrze 10-31; szablonu w URUCHAMIANIE_CLI.md brak); a3 commit wykonawcy
-      `index.lock` read-only (cdi 8, adresowane od 10-18). Założenie „Dane” błędne: `watch_seria.sh`, `odzysk.sh` w
-      TransAI nie dotyczą CLI agentów (seria rozmów, sesja kolektora).
-- [ ] Bramka właściciela: ≥ 3 powtarzalne awarie → plan E3 (kier-architekt NAJMOCNIEJSZY, decyzja: kod w kier.py czy
-      reguły w URUCHAMIANIE_CLI.md); mniej → E3 porzucony, przejście do E4.
-- [ ] Pilot E2: odczyt miernika po pierwszym zamkniętym etapie w realnym projekcie (gdy właściciel go zamknie).
+## E3 — Zlecenia CLI (ZAMKNIĘTY 2026-11-27, 4fce877; zawężony przez właściciela do T-018 po K-3)
+- [x] K-3 analiza awarii CLI: gubienia wyników brak; powtarzalne awarie piaskownicy Codex (buildx, sieć/docker.sock,
+      commit) — dwie ostatnie już obsłużone; obejścia TransAI nie dotyczą CLI. | T-018 reguła Docker w Codex.
 
 ## Następne etapy
 - E4 — Dokumentacja użytkownika i wydanie: odinstalowanie, troubleshooting, „kiedy nie używać”, CHANGELOG, decyzja o GitHubie.
 
 ## Pytania do właściciela
-- (2026-11-27) Bramka E3: formalnie 3 powtarzalne awarie, realnie 1 bieżąca. Rekomendacja: zamiast planu E3 jedno małe
-  T-018 (kierownik): w URUCHAMIANIE_CLI.md — gdy testy recenzji/wykonawcy potrzebują Dockera i właściciel się zgodził,
-  flaga `network_access` + `BUILDX_CONFIG` w katalogu roli; potem E3 zamknięty, E4.
+- (2026-11-27) Instalacja T-018 na maszynie (`python3 install.py`; kopia w ~/.kierownik/backups)? Rekomendacja: tak.
+- (2026-11-27) GitHub w E4: (a) zostaje lokalnie, (b) push do github.com/sygnatura/Orkiestrator-AI (prywatne/publiczne?).
+  Od tego zależy zakres README/CHANGELOG. Rekomendacja: (a) do końca E4, decyzja o publikacji na jego koniec.
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
@@ -71,6 +59,10 @@ obejścia `watch_seria.sh`, `odzysk.sh`.
   instalacji E1/E2; sprawdzić w pilocie, czy kierownicy je skracają.
 
 ## Zrobione (10 ostatnich; starsze w docs/DONE.md)
+- [x] E3 zamknięty | T-018 merge 4fce877 (2560b3c) | kierownik sam (5 linii reguły ×2 pliki wspólne, record-release),
+      bez niezależnej recenzji — własna mała poprawka dokumentacji | dowód: KIER merge → 124 + 22 passed; cmp plików
+      wspólnych OK | NIE SPRAWDZONO: przebieg codex z `BUILDX_CONFIG` w poleceniu (Codex sam używał go w poleceniach) |
+      K-3 kier-analityk opus | tokeny: K-3 73k
 - [x] E2 zamknięty | merge 2bfa18d | tryb zwarty (część 2), 1 runda poprawek + poprawka kierownika | recenzja wspólna E2:
       fable (NAJMOCNIEJSZY) DO POPRAWY (B1: zero testów przy `a && b`) + codex gpt-6.1-sol DO POPRAWY (kod 2 bez DALEJ przy
       nieudanym stash) → runda 1 opus (b59a473, 5d0a34a) → codex DO POPRAWY (format go w `ran_any`) → kierownik b67a60f,
