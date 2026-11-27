@@ -7,10 +7,9 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E3 — Zlecenia CLI bez gubienia wyników (zaakceptowany 2026-11-27; E2 zamknięty 2bfa18d, skutek NIEPOTWIERDZONY do pilota).
 Tryb etapu: pełny — najpierw analiza, możliwa decyzja projektowa (czy kod w ogóle)
 Ostatni zweryfikowany: 2bfa18d (scalenie E2-etap; testy 124 + 22 na main; zainstalowane na maszynie)
-W toku: K-3 — kier-analityk opus, tylko odczyt, KATALOG główny @ 21c924f, wynik: raport w wątku kierownika
-  (przydział analiza: autor —, ryzyko NISKIE → wymagane MOCNY (trzy projekty), dowolna → claude-sub opus)
+W toku: brak
 Blokady: brak
-Następny krok: wynik K-3 → bramka właściciela (≥ 3 powtarzalne awarie → plan E3, mniej → E4).
+Następny krok: decyzja właściciela na bramce E3 (pytanie niżej) → T-018 albo E4.
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -34,8 +33,14 @@ Ustalenia:
 Cel: zlecenia CLI (Codex) bez gubienia wyników i bez ręcznych obejść — tylko jeśli praktyka to uzasadnia.
 Dane: CLI to 61/76/8 przebiegów w 30 dniach (cdi/TransAI/rekruter), 67–123k tokenów na scalenie; TransAI ma własne
 obejścia `watch_seria.sh`, `odzysk.sh`.
-- [ ] W TOKU K-3 (kierownik, kier-analityk MOCNY) | co robią obejścia TransAI, jakie awarie CLI widać w `.kierownik/*.err` i wpisach
+- [x] K-3 (kierownik, kier-analityk MOCNY) | co robią obejścia TransAI, jakie awarie CLI widać w `.kierownik/*.err` i wpisach
       trzech projektów (gubione wyniki, wiszące procesy, limity) → lista problemów z liczbą wystąpień | — | NISKIE
+      WYNIK K-3 (2026-11-27, kier-analityk opus): gubienia wyników i wiszących procesów brak (140 przebiegów codex w tle,
+      wszystkie „completed”). Powtarzalne (a) — piaskownica Codex: a1 Docker buildx `~/.docker/buildx` read-only (TransAI 15,
+      wszystkie w 30 dniach; Codex obchodzi `BUILDX_CONFIG=/tmp`, nieadresowane w pakiecie); a2 sieć/docker.sock EPERM
+      (13, zero od flagi `network_access` w rejestrze 10-31; szablonu w URUCHAMIANIE_CLI.md brak); a3 commit wykonawcy
+      `index.lock` read-only (cdi 8, adresowane od 10-18). Założenie „Dane” błędne: `watch_seria.sh`, `odzysk.sh` w
+      TransAI nie dotyczą CLI agentów (seria rozmów, sesja kolektora).
 - [ ] Bramka właściciela: ≥ 3 powtarzalne awarie → plan E3 (kier-architekt NAJMOCNIEJSZY, decyzja: kod w kier.py czy
       reguły w URUCHAMIANIE_CLI.md); mniej → E3 porzucony, przejście do E4.
 - [ ] Pilot E2: odczyt miernika po pierwszym zamkniętym etapie w realnym projekcie (gdy właściciel go zamknie).
@@ -44,7 +49,9 @@ obejścia `watch_seria.sh`, `odzysk.sh`.
 - E4 — Dokumentacja użytkownika i wydanie: odinstalowanie, troubleshooting, „kiedy nie używać”, CHANGELOG, decyzja o GitHubie.
 
 ## Pytania do właściciela
-- brak
+- (2026-11-27) Bramka E3: formalnie 3 powtarzalne awarie, realnie 1 bieżąca. Rekomendacja: zamiast planu E3 jedno małe
+  T-018 (kierownik): w URUCHAMIANIE_CLI.md — gdy testy recenzji/wykonawcy potrzebują Dockera i właściciel się zgodził,
+  flaga `network_access` + `BUILDX_CONFIG` w katalogu roli; potem E3 zamknięty, E4.
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
