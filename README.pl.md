@@ -28,6 +28,18 @@ następny krok; ta bramka jest własnym przebiegiem testów kierownika. Plan pro
 ŚREDNIE/WYSOKIE) pisze sam kierownik i daje do recenzji planu; architekt w klasie NAJMOCNIEJSZY planuje
 przejęcia i etapy z decyzjami.
 
+## Kiedy nie używać
+
+- **Projekt bez Gita albo bez testów.** Kierownik scala tylko przez `kier.py merge`, które uruchamia testy
+  z `AGENTS.md` i cofa scalenie, gdy nie wykonał się żaden test — bez nich nie ma czego zweryfikować.
+- **Jednorazowe drobne zadanie.** Plan, zlecenie, recenzja i checkpoint kosztują więcej niż sama zmiana;
+  zwykła sesja Claude Code lub Codex wystarczy.
+- **Praca lokalna, która wymaga izolacji, a nie da się założyć worktree** (np. katalog bez własnego repo).
+  Wykonawcy pracują w osobnych worktree; we wspólnym checkoucie działa tylko jeden zapisujący agent naraz.
+- **Koszt.** Pomiar z [docs/pomiary/E2-baza.md](docs/pomiary/E2-baza.md), 30 dni (2026-10-23 … 2026-11-22),
+  trzy projekty właściciela: tokeny output Claude Code / tokeny przebiegów CLI (Codex) **na scalenie** — cdi
+  137k / 123k (47 scaleń), TransAI 107k / 67k (101 scaleń), rekruter 35k / 85k (6 scaleń).
+
 ## Instalacja i aktualizacja — jedno polecenie
 
 Z głównego katalogu tego repozytorium (Linux, macOS i Windows; Python 3.9+ dla Claude Code — wystarczy systemowy
@@ -89,6 +101,138 @@ w `docs/TODO.md`. To repozytorium zawiera narzędzia kierownika.
 Przed przełączeniem najlepiej poprosić Claude o zapisanie checkpointu.
 [Instrukcja przejęcia](codex/skills/kierownik/PRZEJECIE.md) opisuje również
 zadania w toku i artefakty, które trzeba przenieść między maszynami.
+
+## Gdy coś nie działa
+
+Objawy z dotychczasowej praktyki. Szczegóły hosta — zgody Claude Code, aktualizacja, migracja starego `ZESPOL.md`
+do rejestru — są w [claude/README.md](claude/README.md) i [codex/README.md](codex/README.md).
+
+| Objaw | Przyczyna | Co zrobić |
+|---|---|---|
+| Kierownik mówi, że nie ma subagentów `kier-*`, i używa `general-purpose` | pakiet niezainstalowany albo sesja sprzed instalacji | `python3 install.py`, potem nowa sesja Claude Code |
+| Claude Code ciągle pyta o zgodę na bezpieczne polecenia | brak uprawnień w `.claude/settings.json` | przyjmij propozycję kierownika (wzór: `claude/kierownik/SZABLONY.md`, sekcja 8) albo tryb auto ([claude/README.md](claude/README.md), „Kiedy kierownik Cię pyta”) |
+| Subagenci zawsze startują w tle, kierownik nie czeka na raport | fork mode Claude Code | `"env": { "CLAUDE_CODE_FORK_SUBAGENT": "0" }` w `settings.json` (SZABLONY.md, sekcja 8), Claude Code od nowa |
+| Kierownik stoi, choć zlecenie w tle już się skończyło | koniec tury przed raportem | wpisz `dalej` |
+| `kier.py merge` kończy się kodem 1, `COFNIĘTO:` | testy na main czerwone albo nie wykonał się żaden test | nic ręcznie: scalenie jest cofnięte, zadanie wraca do rundy poprawek (`kier.py fix-round`); przyczyna w środowisku → `DALEJ:` |
+| `kier.py` kończy się kodem 4 (konflikt) | dwa zadania zmieniły sąsiedni kod | kierownik robi, co mówi `DALEJ:`: `kier.py sync … --keep-conflict` albo `fix-round` i zlecenie z linią `KONFLIKT` |
+| Inny niezerowy kod `kier.py` (2, 3, 5, 6) | odmowa bez zmian, błąd, push albo sprzątanie | linie `POWÓD:` i `DALEJ:` mówią, co dalej; `kier.py` niczego nie wymusza |
+| Kod 5: scalone i zielone, ale push się nie udał | brak dostępu do remote albo push celowo zablokowany | usuń przyczynę i `git push origin main` (nigdy `--force`); repo tylko lokalne → zapisz to w „Ustaleniach” `docs/TODO.md`, kierownik scala bez `--push` |
+| `PLIK:` w wyniku `kier.py env` | plik stanu (`docs/TODO.md`, `docs/PROJEKT.md`, `AGENTS.md`) ponad limit linii | kierownik skraca go przy najbliższym checkpoincie; starsze wpisy do `docs/DONE.md` |
+| Komunikat o limicie lub przeciążeniu (np. „Fable limit”, „Requires usage credits”) | wyczerpana subskrypcja albo model | kierownik zapisuje stan w `~/.kierownik/ZESPOL.md` i przechodzi do innego runnera; odnowiony wcześniej → napisz to kierownikowi: `zespół: <dostawca> znów dostępny` |
+| Host odmawia uruchomienia runnera (np. „Create Unsafe Agents” dla `agy` z Claude Code) | klasyfikator lub polityka hosta | kierownik nie ponawia; wiersz runnera w rejestrze przestaje obejmować ten host (wpis w „Historii zmian”), przywrócisz go przez `zespół: …` |
+| Testy z Dockerem w Codex: `permission denied` na `docker.sock`, błąd `docker buildx` | piaskownica `-s workspace-write` | tylko za zapisaną w rejestrze zgodą: flaga sieci i `BUILDX_CONFIG` (`claude/kierownik/URUCHAMIANIE_CLI.md`); bez zgody sprawdzenia Dockera zostają NIE SPRAWDZONO |
+
+## Odinstalowanie
+
+Nie ma osobnego deinstalatora: pakiet usuwasz poleceniami poniżej (Linux, macOS; w PowerShell te same ścieżki
+pod `$HOME`, usuwane `Remove-Item -Recurse -Force`, a `config.toml` edytujesz w edytorze). Wykonaj je po kolei;
+bez Codex pomiń kroki 2 i 3, bez Claude Code — krok 1.
+
+**Co tworzy lub zmienia instalator:**
+
+| Ścieżka | Kto | Co to jest |
+|---|---|---|
+| `~/.claude/skills/kierownik/` | `install.py` | skill Claude Code z manifestem instalacji `.kierownik-install.json` |
+| `~/.claude/agents/kier-{analityk,wykonawca,recenzent,architekt}.md` | `install.py` | cztery role Claude Code |
+| `~/.kierownik/backups/<data>/` | `install.py` | kopie plików, które instalator nadpisał lub usunął |
+| `~/.agents/skills/kierownik/` | `codex/install.py` | skill Codex z rolami TOML |
+| `~/.agents/backups/kierownik-*/` | `codex/install.py` | poprzednia instalacja Codex sprzed aktualizacji (cały katalog skilla) |
+| `~/.codex/config.toml` | `codex/install.py` | dopisane tabele `[agents.kier-*]` i komentarz `# Kierownik Codex — role` (z v10–v12: `# Kierownik Codex v10 — role`); reszta pliku jest Twoja |
+| `<projekt>/.agents/skills/kierownik/`, `<projekt>/.agents/backups/kierownik-*/`, `<projekt>/.codex/config.toml` | `codex/install.py --project` | to samo dla instalacji projektowej Codex |
+
+**Stary `ZESPOL.md` z v10/v11** leży w katalogu skilla (`~/.claude/skills/kierownik/ZESPOL.md`,
+`~/.agents/skills/kierownik/ZESPOL.md`, po aktualizacji także w `~/.agents/backups/kierownik-*/kierownik/`).
+To Twój stan i źródło migracji do rejestru `~/.kierownik/ZESPOL.md` — kroki 1, 2 i 5 usuwają go razem ze skillem.
+Jeśli rejestr jeszcze nie powstał, a chcesz zachować te dane, najpierw skopiuj plik poza katalogi pakietu, np.
+`cp ~/.agents/skills/kierownik/ZESPOL.md ~/ZESPOL-codex-stary.md`.
+
+**1. Claude Code** — skill (razem z manifestem i ewentualnym starym `ZESPOL.md`) i cztery role:
+
+```bash
+rm -rf ~/.claude/skills/kierownik
+rm -f ~/.claude/agents/kier-analityk.md ~/.claude/agents/kier-wykonawca.md ~/.claude/agents/kier-recenzent.md ~/.claude/agents/kier-architekt.md
+```
+
+**2. Codex** — skill (razem z ewentualnym starym `ZESPOL.md`), kopie poprzednich instalacji (także z kopiami
+`ZESPOL.md`) i puste po nich katalogi (`rmdir` nie usunie katalogu, w którym są Twoje skille):
+
+```bash
+rm -rf ~/.agents/skills/kierownik
+rm -rf ~/.agents/backups/kierownik-*
+rmdir ~/.agents/backups ~/.agents/skills ~/.agents 2>/dev/null
+```
+
+Komunikat `no matches found` (zsh) przy drugim poleceniu znaczy tylko, że kopii nie było.
+
+**3. Role w `config.toml`.** Instalator dopisuje je do pliku, ale go nie archiwizuje. Pierwsze polecenie przy
+każdym uruchomieniu robi nową kopię `config.toml.przed-usunieciem-<data-czas>` (`cp -p`: te same uprawnienia,
+np. 600) i z niej zapisuje z powrotem do istniejącego `config.toml` (uprawnienia i właściciel zostają) wszystko
+poza komentarzem `# Kierownik Codex… — role` i tabelami `[agents.kier-…]`. Tabela trwa od nagłówka do następnego
+nagłówka (`[…]` lub `[[…]]`), więc znika razem z tym, co do niej dopisałeś; reszta pliku zostaje. Na końcu `diff`
+pokazuje usunięte linie (`<`) — mają to być tylko te tabele, komentarz i puste linie. Drugie polecenie to
+sprawdzenie (Python 3.11+): plik się wczytuje, wynik ma być `[]`.
+
+```bash
+k=~/.codex/config.toml.przed-usunieciem-$(date +%Y%m%d-%H%M%S) && [ ! -e "$k" ] && cp -p ~/.codex/config.toml "$k" && awk '/^[[:space:]]*\[/ { kier = ($0 ~ /^[[:space:]]*\[[[:space:]]*agents\.kier-[a-z]+[[:space:]]*\]/) } kier || /^# Kierownik Codex.* — role$/ { next } /^[[:space:]]*$/ { puste = puste $0 "\n"; next } { printf "%s%s\n", puste, $0; puste = "" }' "$k" > ~/.codex/config.toml && diff "$k" ~/.codex/config.toml
+python3 -c "import tomllib, pathlib; c = tomllib.loads((pathlib.Path.home() / '.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
+```
+
+`diff` z usuniętym Twoim ustawieniem, błąd albo niepusta lista → przywróć kopię z tego uruchomienia:
+`cp -p "$k" ~/.codex/config.toml` (w nowym terminalu zamiast `"$k"` najnowsza kopia, czyli ostatnia z
+`ls ~/.codex/config.toml.przed-usunieciem-*`) i usuń te tabele w edytorze. Gdy wszystko działa, kopie możesz
+skasować.
+
+**4. Kopie zapasowe instalatora Claude** (także kopie skilla `architekt` usuniętego z projektów):
+
+```bash
+rm -rf ~/.kierownik/backups
+```
+
+**5. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu). Czwarte i piąte polecenie
+to krok 3 dla `.codex/config.toml` projektu (kopia, `diff`, sprawdzenie; przywracanie tak samo). Ostatnie usuwa
+`.codex/config.toml` tylko wtedy, gdy jest pusty (powstał przy instalacji i miał same role); kopia zostaje.
+Bez `.codex/config.toml` pomiń trzy ostatnie polecenia.
+
+```bash
+rm -rf .agents/skills/kierownik
+rm -rf .agents/backups/kierownik-*
+rmdir .agents/backups .agents/skills .agents 2>/dev/null
+k=.codex/config.toml.przed-usunieciem-$(date +%Y%m%d-%H%M%S) && [ ! -e "$k" ] && cp -p .codex/config.toml "$k" && awk '/^[[:space:]]*\[/ { kier = ($0 ~ /^[[:space:]]*\[[[:space:]]*agents\.kier-[a-z]+[[:space:]]*\]/) } kier || /^# Kierownik Codex.* — role$/ { next } /^[[:space:]]*$/ { puste = puste $0 "\n"; next } { printf "%s%s\n", puste, $0; puste = "" }' "$k" > .codex/config.toml && diff "$k" .codex/config.toml
+python3 -c "import tomllib, pathlib; c = tomllib.loads(pathlib.Path('.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
+if [ -f .codex/config.toml ] && [ ! -s .codex/config.toml ]; then rm .codex/config.toml; fi
+```
+
+Gdy sprawdzenie przeszło, kopie (i pusty po nich katalog) usuwasz sam:
+`rm .codex/config.toml.przed-usunieciem-* && rmdir .codex 2>/dev/null`. Gdy te pliki były w Gicie projektu,
+zatwierdź ich usunięcie commitem.
+
+**Co zostaje** (to nie jest instalacja pakietu):
+- rejestr `~/.kierownik/ZESPOL.md` — modele, limity i Twoje zgody; do zera: `rm -rf ~/.kierownik`;
+- dokumenty i stan prowadzonych projektów: `docs/`, `AGENTS.md`, `CLAUDE.md`, katalog `.kierownik/` w projekcie;
+- Twoje ustawienia, agenci i skille: reszta `~/.codex/config.toml`, inne pliki w `~/.claude/agents/` i
+  `~/.agents/skills/`, katalogi `~/.claude/skills/` i `~/.claude/agents/` (należą do Claude Code);
+- Twoje kopie `config.toml.przed-usunieciem-<data-czas>` w `~/.codex/` i `<projekt>/.codex/` (z katalogiem
+  `<projekt>/.codex/`), dopóki ich nie skasujesz.
+
+**Powrót do kopii zapasowej** (zamiast usuwania, np. po nieudanej aktualizacji):
+- Claude: `~/.kierownik/backups/<data>/` ma tylko pliki nadpisane lub usunięte, w ścieżkach względem katalogu
+  domowego — przywróć wybrany plik, np.
+  `cp ~/.kierownik/backups/<data>/.claude/agents/kier-wykonawca.md ~/.claude/agents/`;
+- Codex: `~/.agents/backups/kierownik-<…>/kierownik/` to cały poprzedni skill —
+  `rm -rf ~/.agents/skills/kierownik && cp -R ~/.agents/backups/kierownik-<…>/kierownik ~/.agents/skills/`;
+- `config.toml`: tylko Twoja kopia z kroku 3 lub 5 (instalator jej nie robi) —
+  `cp -p ~/.codex/config.toml.przed-usunieciem-<data-czas> ~/.codex/config.toml`.
+
+## Roadmap
+
+Co zostało (kolejność jak w `docs/TODO.md`):
+
+1. **Pilot etapu E2** w realnym projekcie: po pierwszym zamkniętym etapie z zainstalowanym wydaniem porównanie
+   `narzedzia/miernik.py` z punktem odniesienia `docs/pomiary/E2-baza.md`; do tego czasu skutek E2 jest niepotwierdzony.
+2. **Decyzja o publikacji na GitHubie** (na razie repozytorium zostaje lokalne), a z nią angielska wersja
+   dokumentacji dla właściciela.
+
+Historia wydań: [CHANGELOG.md](CHANGELOG.md).
 
 ## Gdzie są szczegóły techniczne
 

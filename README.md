@@ -213,16 +213,18 @@ maps the project into `docs/PROJEKT.md` and `docs/TODO.md` and proposes a plan. 
 - `tryb: zwarty|pełny` (compact or full mode).
 
 Per-host details: [claude/README.md](claude/README.md), [codex/README.md](codex/README.md) (Polish).
+When not to use it, troubleshooting and uninstalling (Polish): [README.pl.md](README.pl.md#kiedy-nie-używać),
+[Gdy coś nie działa](README.pl.md#gdy-coś-nie-działa), [Odinstalowanie](README.pl.md#odinstalowanie). Release
+history: [CHANGELOG.md](CHANGELOG.md) (Polish).
 
 ## Roadmap
 
-Not done yet, in rough order of value:
+Not done yet (same order as `docs/TODO.md`):
 
-1. **Evaluate where the lead should pay off:** a larger, longer project (beyond what one session can read) and the
-   Codex-as-reviewer configuration on the owner's machine.
-2. **Registry and routing in code** (`kier.py zespol/route/limit`) instead of rules in the prompt.
-3. **Pull-request mode:** work through PRs and CI instead of merging to a local `main`.
-4. **An English version of the owner-facing documentation.**
+1. **Pilot of stage E2** on a real project: after its first closed stage with the new release installed, compare
+   `narzedzia/miernik.py` with the baseline in `docs/pomiary/E2-baza.md`; until then the effect of E2 is unconfirmed.
+2. **Decision on publishing on GitHub** (the repository is kept local for now) and, with it, an English version of
+   the owner-facing documentation.
 
 ## How this was built with AI
 
