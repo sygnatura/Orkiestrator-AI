@@ -90,6 +90,95 @@ Przed przełączeniem najlepiej poprosić Claude o zapisanie checkpointu.
 [Instrukcja przejęcia](codex/skills/kierownik/PRZEJECIE.md) opisuje również
 zadania w toku i artefakty, które trzeba przenieść między maszynami.
 
+## Odinstalowanie
+
+Nie ma osobnego deinstalatora: pakiet usuwasz poleceniami poniżej (Linux, macOS; w PowerShell te same ścieżki
+pod `$HOME`, usuwane `Remove-Item -Recurse -Force`, a `config.toml` edytujesz w edytorze). Wykonaj je po kolei;
+bez Codex pomiń kroki 1, 3 i 4, bez Claude Code — krok 2.
+
+**Co tworzy lub zmienia instalator:**
+
+| Ścieżka | Kto | Co to jest |
+|---|---|---|
+| `~/.claude/skills/kierownik/` | `install.py` | skill Claude Code z manifestem instalacji `.kierownik-install.json` |
+| `~/.claude/agents/kier-{analityk,wykonawca,recenzent,architekt}.md` | `install.py` | cztery role Claude Code |
+| `~/.kierownik/backups/<data>/` | `install.py` | kopie plików, które instalator nadpisał lub usunął |
+| `~/.agents/skills/kierownik/` | `codex/install.py` | skill Codex z rolami TOML |
+| `~/.agents/backups/kierownik-*/` | `codex/install.py` | poprzednia instalacja Codex sprzed aktualizacji (cały katalog skilla) |
+| `~/.codex/config.toml` | `codex/install.py` | dopisane tabele `[agents.kier-*]` i komentarz `# Kierownik Codex — role`; reszta pliku jest Twoja |
+| `<projekt>/.agents/skills/kierownik/`, `<projekt>/.agents/backups/kierownik-*/`, `<projekt>/.codex/config.toml` | `codex/install.py --project` | to samo dla instalacji projektowej Codex |
+
+**1. Własna kopia `config.toml`.** Instalator dopisuje do niego role, ale go nie archiwizuje — przed edycją:
+
+```bash
+cp ~/.codex/config.toml ~/.codex/config.toml.przed-usunieciem
+```
+
+**2. Claude Code** — skill (razem z manifestem i ewentualnym starym `ZESPOL.md` z v10/v11) i cztery role:
+
+```bash
+rm -rf ~/.claude/skills/kierownik
+rm -f ~/.claude/agents/kier-analityk.md ~/.claude/agents/kier-wykonawca.md ~/.claude/agents/kier-recenzent.md ~/.claude/agents/kier-architekt.md
+```
+
+**3. Codex** — skill, kopie poprzednich instalacji i puste po nich katalogi (`rmdir` nie usunie katalogu,
+w którym są Twoje skille):
+
+```bash
+rm -rf ~/.agents/skills/kierownik
+rm -rf ~/.agents/backups/kierownik-*
+rmdir ~/.agents/backups ~/.agents/skills ~/.agents 2>/dev/null
+```
+
+Komunikat `no matches found` (zsh) przy drugim poleceniu znaczy tylko, że kopii nie było.
+
+**4. Role w `config.toml`** — usuwa komentarz `# Kierownik Codex — role` i każdą tabelę `[agents.kier-*]` od
+nagłówka do linii `config_file` (tak je zapisuje instalator), z kopii z kroku 1. Jeśli dopisywałeś coś do tych
+tabel, usuń je zamiast tego w edytorze. Potem sprawdzenie (Python 3.11+): plik się wczytuje, wynik ma być `[]`.
+
+```bash
+sed -e '/^# Kierownik Codex — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' ~/.codex/config.toml.przed-usunieciem > ~/.codex/config.toml
+python3 -c "import tomllib, pathlib; c = tomllib.loads((pathlib.Path.home() / '.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
+```
+
+Błąd albo niepusta lista → przywróć kopię (`cp ~/.codex/config.toml.przed-usunieciem ~/.codex/config.toml`)
+i usuń te tabele w edytorze. Gdy wszystko działa, kopię możesz skasować.
+
+**5. Kopie zapasowe instalatora Claude** (także kopie skilla `architekt` usuniętego z projektów):
+
+```bash
+rm -rf ~/.kierownik/backups
+```
+
+**6. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu):
+
+```bash
+cp .codex/config.toml .codex/config.toml.przed-usunieciem
+rm -rf .agents/skills/kierownik
+rm -rf .agents/backups/kierownik-*
+rmdir .agents/backups .agents/skills .agents 2>/dev/null
+sed -e '/^# Kierownik Codex — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' .codex/config.toml.przed-usunieciem > .codex/config.toml
+```
+
+Sprawdzenie jak w kroku 4 (z `pathlib.Path('.codex/config.toml')`). Jeśli `config.toml` powstał przy instalacji
+(zostały w nim same puste linie): `rm .codex/config.toml .codex/config.toml.przed-usunieciem && rmdir .codex`.
+Gdy te pliki były w Gicie projektu, zatwierdź ich usunięcie commitem.
+
+**Co zostaje** (to nie jest instalacja pakietu):
+- rejestr `~/.kierownik/ZESPOL.md` — modele, limity i Twoje zgody; do zera: `rm -rf ~/.kierownik`;
+- dokumenty i stan prowadzonych projektów: `docs/`, `AGENTS.md`, `CLAUDE.md`, katalog `.kierownik/` w projekcie;
+- Twoje ustawienia, agenci i skille: reszta `~/.codex/config.toml`, inne pliki w `~/.claude/agents/` i
+  `~/.agents/skills/`, katalogi `~/.claude/skills/` i `~/.claude/agents/` (należą do Claude Code);
+- Twoja kopia `config.toml.przed-usunieciem`, dopóki jej nie skasujesz.
+
+**Powrót do kopii zapasowej** (zamiast usuwania, np. po nieudanej aktualizacji):
+- Claude: `~/.kierownik/backups/<data>/` ma tylko pliki nadpisane lub usunięte, w ścieżkach względem katalogu
+  domowego — przywróć wybrany plik, np.
+  `cp ~/.kierownik/backups/<data>/.claude/agents/kier-wykonawca.md ~/.claude/agents/`;
+- Codex: `~/.agents/backups/kierownik-<…>/kierownik/` to cały poprzedni skill —
+  `rm -rf ~/.agents/skills/kierownik && cp -R ~/.agents/backups/kierownik-<…>/kierownik ~/.agents/skills/`;
+- `config.toml`: tylko Twoja kopia (instalator jej nie robi).
+
 ## Gdzie są szczegóły techniczne
 
 ```text
