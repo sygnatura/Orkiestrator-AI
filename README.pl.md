@@ -28,6 +28,18 @@ następny krok; ta bramka jest własnym przebiegiem testów kierownika. Plan pro
 ŚREDNIE/WYSOKIE) pisze sam kierownik i daje do recenzji planu; architekt w klasie NAJMOCNIEJSZY planuje
 przejęcia i etapy z decyzjami.
 
+## Kiedy nie używać
+
+- **Projekt bez Gita albo bez testów.** Kierownik scala tylko przez `kier.py merge`, które uruchamia testy
+  z `AGENTS.md` i cofa scalenie, gdy nie wykonał się żaden test — bez nich nie ma czego zweryfikować.
+- **Jednorazowe drobne zadanie.** Plan, zlecenie, recenzja i checkpoint kosztują więcej niż sama zmiana;
+  zwykła sesja Claude Code lub Codex wystarczy.
+- **Praca lokalna, która wymaga izolacji, a nie da się założyć worktree** (np. katalog bez własnego repo).
+  Wykonawcy pracują w osobnych worktree; we wspólnym checkoucie działa tylko jeden zapisujący agent naraz.
+- **Koszt.** Pomiar z [docs/pomiary/E2-baza.md](docs/pomiary/E2-baza.md), 30 dni (2026-10-23 … 2026-11-22),
+  trzy projekty właściciela: tokeny output Claude Code / tokeny przebiegów CLI (Codex) **na scalenie** — cdi
+  137k / 123k (47 scaleń), TransAI 107k / 67k (101 scaleń), rekruter 35k / 85k (6 scaleń).
+
 ## Instalacja i aktualizacja — jedno polecenie
 
 Z głównego katalogu tego repozytorium (Linux, macOS i Windows; Python 3.9+ dla Claude Code — wystarczy systemowy
