@@ -211,6 +211,17 @@ Gdy te pliki były w Gicie projektu, zatwierdź ich usunięcie commitem.
   `rm -rf ~/.agents/skills/kierownik && cp -R ~/.agents/backups/kierownik-<…>/kierownik ~/.agents/skills/`;
 - `config.toml`: tylko Twoja kopia (instalator jej nie robi).
 
+## Roadmap
+
+Co zostało (kolejność jak w `docs/TODO.md`):
+
+1. **Pilot etapu E2** w realnym projekcie: po pierwszym zamkniętym etapie z zainstalowanym wydaniem porównanie
+   `narzedzia/miernik.py` z punktem odniesienia `docs/pomiary/E2-baza.md`; do tego czasu skutek E2 jest niepotwierdzony.
+2. **Decyzja o publikacji na GitHubie** (na razie repozytorium zostaje lokalne), a z nią angielska wersja
+   dokumentacji dla właściciela.
+
+Historia wydań: [CHANGELOG.md](CHANGELOG.md).
+
 ## Gdzie są szczegóły techniczne
 
 ```text
