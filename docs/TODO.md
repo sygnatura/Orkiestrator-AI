@@ -7,7 +7,7 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E4 — Dokumentacja użytkownika (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
 Tryb etapu: zwarty — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
-W toku: E4-etap — kier-wykonawca opus effort medium, worktree Claude, gałąź task/E4-etap od <BAZA>, wynik: raport
+W toku: E4-etap — kier-wykonawca opus effort medium, worktree Claude, gałąź task/E4-etap od 2189b2d, wynik: raport
   subagenta + commity na gałęzi (przydział wykonawca E4: autor —, ryzyko NISKIE, tryb zwarty → wymagane MOCNY,
   dowolna → claude-sub opus)
 Blokady: brak
