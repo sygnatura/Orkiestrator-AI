@@ -4,13 +4,14 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E4 — Dokumentacja użytkownika: plan do akceptacji (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
-Tryb etapu: zwarty (proponowany) — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
+Etap: E4 — Dokumentacja użytkownika (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
+Tryb etapu: zwarty — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
-W toku: recenzja planu E4 — codex-cli gpt-6.1-sol, -s read-only, .kierownik/wt/E4-plan-ro @ 44bf5e3, wynik: .kierownik/E4-plan-rec.md
-  (przydział recenzja planu: autor opus/Anthropic → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol)
+W toku: E4-etap — kier-wykonawca opus effort medium, worktree Claude, gałąź task/E4-etap od <BAZA>, wynik: raport
+  subagenta + commity na gałęzi (przydział wykonawca E4: autor —, ryzyko NISKIE, tryb zwarty → wymagane MOCNY,
+  dowolna → claude-sub opus)
 Blokady: brak
-Następny krok: recenzja planu E4 (codex) → akceptacja właściciela → zlecenie A etapu (kier-wykonawca sonnet).
+Następny krok: raport wykonawcy E4 → kontrola formalna → zlecenie B etapu (kier-recenzent fable).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -35,32 +36,42 @@ Ustalenia:
 - [x] K-3 analiza awarii CLI: gubienia wyników brak; powtarzalne awarie piaskownicy Codex (buildx, sieć/docker.sock,
       commit) — dwie ostatnie już obsłużone; obejścia TransAI nie dotyczą CLI. | T-018 reguła Docker w Codex.
 
-## E4 — Dokumentacja użytkownika (plan do akceptacji; autor: kierownik, recenzja planu: codex)
+## E4 — Dokumentacja użytkownika (zaakceptowany 2026-11-27; autor: kierownik, recenzja planu: codex gpt-6.1-sol — 4 BLOKUJĄCE uwzględnione)
 Cel: właściciel albo nowa osoba bez pytania kierownika umie zdecydować, czy pakiet użyć, usunąć go do zera i wyjść
 z typowej awarii. Dokumenty właściciela po polsku w README.pl.md (README.md: tylko odnośnik i aktualna „Roadmap”;
 pełna wersja angielska dopiero przy decyzji o publikacji). Bez zmian kodu i plików instalowanych.
 Wspólne kryterium: oba zestawy testów zielone (`python3 -m unittest discover -s tests && python3 -m unittest discover -s codex/tests`).
-- [ ] T-019 | „Odinstalowanie” w README.pl.md: każda ścieżka, którą tworzy lub zmienia `install.py` (oba hosty, także
-      wpisy w `~/.codex/config.toml` i kopie zapasowe), polecenia usunięcia, co zostaje (rejestr `~/.kierownik/`,
-      pliki w projektach) i powrót do kopii zapasowej | scenariusz: `install.py --home <tmp>` → kroki z sekcji
-      dosłownie → `find <tmp>` pokazuje tylko to, co sekcja nazywa „zostaje”; każda ścieżka z sekcji istniała po
-      instalacji | — | NISKIE | typowa (trudne: config.toml Codex — opis, nie kod; gdy ręczne kroki są ryzykowne → raport)
+- [ ] T-019 | „Odinstalowanie” w README.pl.md: każda ścieżka, którą tworzy lub zmienia `install.py` / `codex/install.py`
+      (Claude: `~/.claude/skills/kierownik/` z `.kierownik-install.json`, 4 × `~/.claude/agents/kier-*.md`,
+      `~/.kierownik/backups/<data>/`; Codex: `~/.agents/skills/kierownik/`, `~/.agents/backups/kierownik-*`, wpisy
+      `agents.kier-*` w `~/.codex/config.toml`; instalacja projektowa: `<projekt>/.agents/…`, `<projekt>/.codex/config.toml`),
+      polecenia usunięcia, co zostaje (rejestr `~/.kierownik/ZESPOL.md`; dokumenty projektu `docs/`, `.kierownik/`
+      ≠ projektowa instalacja pakietu, którą się usuwa), powrót do kopii zapasowej (config.toml: instalator go nie
+      archiwizuje → własna kopia przed ręczną edycją) | scenariusz w katalogu tymczasowym, oba hosty jawnie
+      (`--claude --codex`), dwa warianty: świeża instalacja oraz aktualizacja z ręcznie zmienionym plikiem (powstają
+      kopie) i z projektem; przed instalacją config.toml z cudzym ustawieniem i cudzym agentem/skillem → kroki z sekcji
+      dosłownie → `find` pokazuje tylko to, co sekcja nazywa „zostaje”; config.toml czytany `tomllib` bez błędu, bez
+      `agents.kier-*`, cudze ustawienia równe stanowi początkowemu; każda ścieżka z sekcji istniała w swoim wariancie
+      | — | NISKIE | trudna (warianty instalatora, config.toml — opis, nie kod; gdy ręczne kroki są ryzykowne → raport)
 - [ ] T-020 | „Gdy coś nie działa” w README.pl.md: ≤ 12 objawów → przyczyna → działanie, wyłącznie z praktyki (K-3,
       „Historia zmian” rejestru, `DALEJ:` kier.py, brak agentów `kier-*`, pytania o zgodę / fork mode, push
-      zablokowany); szczegóły hosta odnośnikiem do claude/README.md i codex/README.md, bez kopiowania | każdy wpis
-      ma źródło w repo lub rejestrze-wzorze; każde polecenie z sekcji istnieje (`--help` / grep) | — | NISKIE | typowa
-- [ ] T-021 | „Kiedy nie używać” w README.pl.md (≤ 15 linii): brak Gita/testów, jednorazowe drobne zadanie, koszt
-      etapu z docs/pomiary/E2-baza.md (liczby z pomiaru, nie szacunki), checkout bez worktree | każda liczba ma
-      źródło w E2-baza.md | — | NISKIE | typowa
+      zablokowany); szczegóły hosta (zgody, aktualizacja, migracja rejestru) odnośnikiem do claude/README.md i
+      codex/README.md, bez kopiowania | każdy wpis ma źródło w repo lub rejestrze-wzorze; każde polecenie z sekcji
+      istnieje (`--help` / grep) | — | NISKIE | typowa
+- [ ] T-021 | „Kiedy nie używać” w README.pl.md (≤ 15 linii): brak Gita/testów, jednorazowe drobne zadanie, lokalna
+      praca wymagająca izolacji bez możliwości worktree; koszt jako tokeny na scalenie z docs/pomiary/E2-baza.md
+      (z jednostką, okresem i mianownikiem jak w źródle — nie „koszt etapu”) | każda liczba ma źródło w E2-baza.md
+      | — | NISKIE | typowa
 - [ ] T-022 | CHANGELOG.md (po polsku, w katalogu głównym, nie instalowany): wydania v12, v13, E1–E3 — co zmienia się
-      dla użytkownika, migracja rejestru, sha scalenia; „Roadmap” w README.md i README.pl.md zgodna z TODO.md |
-      każde wydanie ma sha z `git log --merges` i wpis w install-history.json | — | NISKIE | typowa
+      dla użytkownika (z odnośnikiem do README hosta przy migracji rejestru), sha scalenia; „Roadmap” w README.md
+      i README.pl.md zgodna z TODO.md | każde wydanie ma sha z `git log --merges` i jego treść potwierdza
+      `git show <sha>:<plik>`; formatu install-history.json nie rozszerzać | — | NISKIE | typowa
 
 ## Następne etapy
 - Pilot E2 (po etapie realnego projektu); decyzja o publikacji na GitHubie i wersja angielska dokumentacji.
 
 ## Pytania do właściciela
-- (2026-11-27) Akceptacja planu E4 (po recenzji planu)?
+- brak (plan E4: zgoda właściciela z góry 2026-11-27, „jeśli uważasz go za dobry” — warunek: recenzja planu nie zmienia celu ani zakresu)
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
