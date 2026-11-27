@@ -1,5 +1,16 @@
 # DONE — Orkiestrator-AI
 Starsze wpisy „Zrobione” z docs/TODO.md (najnowsze na górze).
+- [x] E2 zamknięty | merge 2bfa18d | tryb zwarty (część 2), 1 runda poprawek + poprawka kierownika | recenzja wspólna E2:
+      fable (NAJMOCNIEJSZY) DO POPRAWY (B1: zero testów przy `a && b`) + codex gpt-6.1-sol DO POPRAWY (kod 2 bez DALEJ przy
+      nieudanym stash) → runda 1 opus (b59a473, 5d0a34a) → codex DO POPRAWY (format go w `ran_any`) → kierownik b67a60f,
+      sondy recenzenta codex 45/0, 21/0, 3/0, 4/0 | dowód: KIER merge → 124 + 22 passed; Python 3.9 test_kier 59 OK (uv);
+      scenariusz: install.py --home <tmp>: czerwone → 1 z DALEJ, zero/pominięte → 1, `a && b` → 0, nieusuwalny plik → 6,
+      nieudany stash → 2 z DALEJ | K-2: kier-analityk opus ×2 (nowy 6/6; stary niejednoznaczny w S17, S11; S7 inaczej) |
+      instalacja na maszynie OK | tokeny: wyk. 232k + 53k, rec. fable 144k, codex 104k + 90k, K-2 44k + 45k
+- [x] T-012 | 10e61a5, b59a473 | recenzja wspólna E2 | `DALEJ:` dla kodów 1/2/3/5/6, SKILL.md 390 → 383 l.
+- [x] T-013 | ac5c2e7, 5d0a34a, b67a60f | recenzja wspólna E2, 2 rundy | bramka zera testów, K1/K1b w §8
+- [x] T-015 | 96fe892 | recenzja wspólna E2 | plan prostego etapu pisze kierownik + recenzja planu
+- [x] T-017 | 6e69764 | recenzja wspólna E2 | limity linii i bajtów obu SKILL.md, decyzja 17 w ANALIZA.md
 
 - [x] T-011 | merge 760e253 (5145fb3, 67f77a8) | wyk. kier-wykonawca opus (pierwszy raport pusty → dokończone po SendMessage);
       runda 1 kierownik (mediana ułamkowa, `type` nie-napis, zerwane .err) | rec. codex gpt-6.1-sol DO POPRAWY (K3, K9, regresja .err)

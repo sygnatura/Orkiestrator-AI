@@ -70,6 +70,8 @@ testowym (np. kopia z `evals/przygotuj.py`). Evale opisuje `evals/README.md`.
 - E3 „Zlecenia CLI” (scalone 4fce877, zawężony po analizie K-3): gubienia wyników CLI w praktyce brak (140 przebiegów
   codex); jedyna bieżąca awaria to piaskownica Codex przy Dockerze → reguła w URUCHAMIANIE_CLI.md (flaga sieci +
   `BUILDX_CONFIG`, tylko za zapisaną zgodą).
+- E4 „Dokumentacja użytkownika” (scalone 42548d6): README.pl.md — odinstalowanie do zera bez utraty danych (sprawdzone
+  w bash/dash, wariant świeży i aktualizacja), „Gdy coś nie działa”, „Kiedy nie używać”; CHANGELOG.md.
 - Nie potwierdzone: Windows; skuteczność nowych reguł w długim wątku (pilot w realnym projekcie po instalacji).
 - Znane drobiazgi (Pomysły w TODO.md): `kier.py test` z poleceniem `a && b` pokazuje w LICZBY tylko ostatnie podsumowanie.
 - Instalacja na tej maszynie: E2 (2026-11-23, kopia poprzedniej: ~/.kierownik/backups/20261123-134134).
