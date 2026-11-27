@@ -126,7 +126,7 @@ do rejestru — są w [claude/README.md](claude/README.md) i [codex/README.md](c
 
 Nie ma osobnego deinstalatora: pakiet usuwasz poleceniami poniżej (Linux, macOS; w PowerShell te same ścieżki
 pod `$HOME`, usuwane `Remove-Item -Recurse -Force`, a `config.toml` edytujesz w edytorze). Wykonaj je po kolei;
-bez Codex pomiń kroki 1, 3 i 4, bez Claude Code — krok 2.
+bez Codex pomiń kroki 2 i 3, bez Claude Code — krok 1.
 
 **Co tworzy lub zmienia instalator:**
 
@@ -137,24 +137,24 @@ bez Codex pomiń kroki 1, 3 i 4, bez Claude Code — krok 2.
 | `~/.kierownik/backups/<data>/` | `install.py` | kopie plików, które instalator nadpisał lub usunął |
 | `~/.agents/skills/kierownik/` | `codex/install.py` | skill Codex z rolami TOML |
 | `~/.agents/backups/kierownik-*/` | `codex/install.py` | poprzednia instalacja Codex sprzed aktualizacji (cały katalog skilla) |
-| `~/.codex/config.toml` | `codex/install.py` | dopisane tabele `[agents.kier-*]` i komentarz `# Kierownik Codex — role`; reszta pliku jest Twoja |
+| `~/.codex/config.toml` | `codex/install.py` | dopisane tabele `[agents.kier-*]` i komentarz `# Kierownik Codex — role` (z v10–v12: `# Kierownik Codex v10 — role`); reszta pliku jest Twoja |
 | `<projekt>/.agents/skills/kierownik/`, `<projekt>/.agents/backups/kierownik-*/`, `<projekt>/.codex/config.toml` | `codex/install.py --project` | to samo dla instalacji projektowej Codex |
 
-**1. Własna kopia `config.toml`.** Instalator dopisuje do niego role, ale go nie archiwizuje — przed edycją:
+**Stary `ZESPOL.md` z v10/v11** leży w katalogu skilla (`~/.claude/skills/kierownik/ZESPOL.md`,
+`~/.agents/skills/kierownik/ZESPOL.md`, po aktualizacji także w `~/.agents/backups/kierownik-*/kierownik/`).
+To Twój stan i źródło migracji do rejestru `~/.kierownik/ZESPOL.md` — kroki 1, 2 i 5 usuwają go razem ze skillem.
+Jeśli rejestr jeszcze nie powstał, a chcesz zachować te dane, najpierw skopiuj plik poza katalogi pakietu, np.
+`cp ~/.agents/skills/kierownik/ZESPOL.md ~/ZESPOL-codex-stary.md`.
 
-```bash
-cp ~/.codex/config.toml ~/.codex/config.toml.przed-usunieciem
-```
-
-**2. Claude Code** — skill (razem z manifestem i ewentualnym starym `ZESPOL.md` z v10/v11) i cztery role:
+**1. Claude Code** — skill (razem z manifestem i ewentualnym starym `ZESPOL.md`) i cztery role:
 
 ```bash
 rm -rf ~/.claude/skills/kierownik
 rm -f ~/.claude/agents/kier-analityk.md ~/.claude/agents/kier-wykonawca.md ~/.claude/agents/kier-recenzent.md ~/.claude/agents/kier-architekt.md
 ```
 
-**3. Codex** — skill, kopie poprzednich instalacji i puste po nich katalogi (`rmdir` nie usunie katalogu,
-w którym są Twoje skille):
+**2. Codex** — skill (razem z ewentualnym starym `ZESPOL.md`), kopie poprzednich instalacji (także z kopiami
+`ZESPOL.md`) i puste po nich katalogi (`rmdir` nie usunie katalogu, w którym są Twoje skille):
 
 ```bash
 rm -rf ~/.agents/skills/kierownik
@@ -164,37 +164,40 @@ rmdir ~/.agents/backups ~/.agents/skills ~/.agents 2>/dev/null
 
 Komunikat `no matches found` (zsh) przy drugim poleceniu znaczy tylko, że kopii nie było.
 
-**4. Role w `config.toml`** — usuwa komentarz `# Kierownik Codex — role` i każdą tabelę `[agents.kier-*]` od
-nagłówka do linii `config_file` (tak je zapisuje instalator), z kopii z kroku 1. Jeśli dopisywałeś coś do tych
-tabel, usuń je zamiast tego w edytorze. Potem sprawdzenie (Python 3.11+): plik się wczytuje, wynik ma być `[]`.
+**3. Role w `config.toml`.** Instalator dopisuje je do pliku, ale go nie archiwizuje. Pierwsze polecenie robi
+własną kopię `config.toml.przed-usunieciem` (istniejącej nie nadpisuje), usuwa komentarz `# Kierownik Codex… — role`
+i każdą tabelę `[agents.kier-*]` od nagłówka do linii `config_file` (tak je zapisuje instalator), zapisując wynik
+do pliku tymczasowego; `config.toml` podmienia dopiero, gdy wszystko się udało. Jeśli dopisywałeś coś do tych
+tabel, usuń je zamiast tego w edytorze. Drugie polecenie to sprawdzenie (Python 3.11+): plik się wczytuje, wynik
+ma być `[]`.
 
 ```bash
-sed -e '/^# Kierownik Codex — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' ~/.codex/config.toml.przed-usunieciem > ~/.codex/config.toml
+{ [ -e ~/.codex/config.toml.przed-usunieciem ] || cp -p ~/.codex/config.toml ~/.codex/config.toml.przed-usunieciem; } && sed -e '/^# Kierownik Codex.* — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' ~/.codex/config.toml > ~/.codex/config.toml.nowy && mv ~/.codex/config.toml.nowy ~/.codex/config.toml
 python3 -c "import tomllib, pathlib; c = tomllib.loads((pathlib.Path.home() / '.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
 ```
 
 Błąd albo niepusta lista → przywróć kopię (`cp ~/.codex/config.toml.przed-usunieciem ~/.codex/config.toml`)
 i usuń te tabele w edytorze. Gdy wszystko działa, kopię możesz skasować.
 
-**5. Kopie zapasowe instalatora Claude** (także kopie skilla `architekt` usuniętego z projektów):
+**4. Kopie zapasowe instalatora Claude** (także kopie skilla `architekt` usuniętego z projektów):
 
 ```bash
 rm -rf ~/.kierownik/backups
 ```
 
-**6. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu):
+**5. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu). Ostatnie polecenie usuwa
+`.codex/config.toml` razem z kopią tylko wtedy, gdy zostały w nim same puste linie (plik powstał przy instalacji):
 
 ```bash
-cp .codex/config.toml .codex/config.toml.przed-usunieciem
 rm -rf .agents/skills/kierownik
 rm -rf .agents/backups/kierownik-*
 rmdir .agents/backups .agents/skills .agents 2>/dev/null
-sed -e '/^# Kierownik Codex — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' .codex/config.toml.przed-usunieciem > .codex/config.toml
+{ [ -e .codex/config.toml.przed-usunieciem ] || cp -p .codex/config.toml .codex/config.toml.przed-usunieciem; } && sed -e '/^# Kierownik Codex.* — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' .codex/config.toml > .codex/config.toml.nowy && mv .codex/config.toml.nowy .codex/config.toml
+if [ -f .codex/config.toml ] && ! grep -q '[^[:space:]]' .codex/config.toml; then rm .codex/config.toml .codex/config.toml.przed-usunieciem && rmdir .codex; fi
 ```
 
-Sprawdzenie jak w kroku 4 (z `pathlib.Path('.codex/config.toml')`). Jeśli `config.toml` powstał przy instalacji
-(zostały w nim same puste linie): `rm .codex/config.toml .codex/config.toml.przed-usunieciem && rmdir .codex`.
-Gdy te pliki były w Gicie projektu, zatwierdź ich usunięcie commitem.
+Gdy `config.toml` zostaje, sprawdzenie jak w kroku 3 (z `pathlib.Path('.codex/config.toml')`). Gdy te pliki były
+w Gicie projektu, zatwierdź ich usunięcie commitem.
 
 **Co zostaje** (to nie jest instalacja pakietu):
 - rejestr `~/.kierownik/ZESPOL.md` — modele, limity i Twoje zgody; do zera: `rm -rf ~/.kierownik`;
