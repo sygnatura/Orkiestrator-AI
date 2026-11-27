@@ -7,8 +7,10 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E4 — Dokumentacja użytkownika (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
 Tryb etapu: zwarty — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
-W toku: recenzja powtórna E4-etap @ 37465b3 (T-019 + scenariusz etapu) — kier-recenzent fable, worktree
-  .claude/worktrees/agent-acfb93e56a38c4a04, wynik: raport subagenta. Runda 1: opus, 1 commit, 124 + 22 OK.
+W toku: E4-etap runda 2 (T-019: tryb 600 → 664 po mv, stara kopia przywraca stary stan, zakres sed bez końca kasuje
+  resztę pliku) — kier-wykonawca opus, worktree Claude, gałąź task/E4-etap @ 37465b3, wynik: raport + commity.
+  Recenzja powtórna fable: B1, B2, komentarz v10 usunięte; 3 nowe BLOKUJĄCE (utrata danych). Kolejna porażka → kier-architekt
+  („opis czy kod”: odinstalowanie w codex/install.py).
 Blokady: brak
 Następny krok: runda 1 T-019 → recenzja powtórna (fable: T-019 + scenariusz) → merge task/E4-etap → koniec etapu (PROJEKT.md, DONE.md, raport).
 Ustalenia:
