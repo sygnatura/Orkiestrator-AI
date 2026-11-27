@@ -7,9 +7,8 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E4 — Dokumentacja użytkownika (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
 Tryb etapu: zwarty — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
-W toku: E4-etap runda 1 (T-019: B1 obcięcie config.toml, B2 ZESPOL.md w skillu Codex, + komentarz „# Kierownik Codex …
-  — role”) — kier-wykonawca opus, worktree Claude, gałąź task/E4-etap @ 47a6b6a, wynik: raport + commity
-  (przydział wykonawca: poprawka po rundzie → MOCNY → claude-sub opus). Recenzja fable: T-020–T-022 ZALICZONE, 102k.
+W toku: recenzja powtórna E4-etap @ 37465b3 (T-019 + scenariusz etapu) — kier-recenzent fable, worktree
+  .claude/worktrees/agent-acfb93e56a38c4a04, wynik: raport subagenta. Runda 1: opus, 1 commit, 124 + 22 OK.
 Blokady: brak
 Następny krok: runda 1 T-019 → recenzja powtórna (fable: T-019 + scenariusz) → merge task/E4-etap → koniec etapu (PROJEKT.md, DONE.md, raport).
 Ustalenia:
