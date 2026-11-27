@@ -90,6 +90,26 @@ Przed przełączeniem najlepiej poprosić Claude o zapisanie checkpointu.
 [Instrukcja przejęcia](codex/skills/kierownik/PRZEJECIE.md) opisuje również
 zadania w toku i artefakty, które trzeba przenieść między maszynami.
 
+## Gdy coś nie działa
+
+Objawy z dotychczasowej praktyki. Szczegóły hosta — zgody Claude Code, aktualizacja, migracja starego `ZESPOL.md`
+do rejestru — są w [claude/README.md](claude/README.md) i [codex/README.md](codex/README.md).
+
+| Objaw | Przyczyna | Co zrobić |
+|---|---|---|
+| Kierownik mówi, że nie ma subagentów `kier-*`, i używa `general-purpose` | pakiet niezainstalowany albo sesja sprzed instalacji | `python3 install.py`, potem nowa sesja Claude Code |
+| Claude Code ciągle pyta o zgodę na bezpieczne polecenia | brak uprawnień w `.claude/settings.json` | przyjmij propozycję kierownika (wzór: `claude/kierownik/SZABLONY.md`, sekcja 8) albo tryb auto ([claude/README.md](claude/README.md), „Kiedy kierownik Cię pyta”) |
+| Subagenci zawsze startują w tle, kierownik nie czeka na raport | fork mode Claude Code | `"env": { "CLAUDE_CODE_FORK_SUBAGENT": "0" }` w `settings.json` (SZABLONY.md, sekcja 8), Claude Code od nowa |
+| Kierownik stoi, choć zlecenie w tle już się skończyło | koniec tury przed raportem | wpisz `dalej` |
+| `kier.py merge` kończy się kodem 1, `COFNIĘTO:` | testy na main czerwone albo nie wykonał się żaden test | nic ręcznie: scalenie jest cofnięte, zadanie wraca do rundy poprawek (`kier.py fix-round`); przyczyna w środowisku → `DALEJ:` |
+| `kier.py` kończy się kodem 4 (konflikt) | dwa zadania zmieniły sąsiedni kod | kierownik robi, co mówi `DALEJ:`: `kier.py sync … --keep-conflict` albo `fix-round` i zlecenie z linią `KONFLIKT` |
+| Inny niezerowy kod `kier.py` (2, 3, 5, 6) | odmowa bez zmian, błąd, push albo sprzątanie | linie `POWÓD:` i `DALEJ:` mówią, co dalej; `kier.py` niczego nie wymusza |
+| Kod 5: scalone i zielone, ale push się nie udał | brak dostępu do remote albo push celowo zablokowany | usuń przyczynę i `git push origin main` (nigdy `--force`); repo tylko lokalne → zapisz to w „Ustaleniach” `docs/TODO.md`, kierownik scala bez `--push` |
+| `PLIK:` w wyniku `kier.py env` | plik stanu (`docs/TODO.md`, `docs/PROJEKT.md`, `AGENTS.md`) ponad limit linii | kierownik skraca go przy najbliższym checkpoincie; starsze wpisy do `docs/DONE.md` |
+| Komunikat o limicie lub przeciążeniu (np. „Fable limit”, „Requires usage credits”) | wyczerpana subskrypcja albo model | kierownik zapisuje stan w `~/.kierownik/ZESPOL.md` i przechodzi do innego runnera; odnowiony wcześniej → napisz to kierownikowi: `zespół: <dostawca> znów dostępny` |
+| Host odmawia uruchomienia runnera (np. „Create Unsafe Agents” dla `agy` z Claude Code) | klasyfikator lub polityka hosta | kierownik nie ponawia; wiersz runnera w rejestrze przestaje obejmować ten host (wpis w „Historii zmian”), przywrócisz go przez `zespół: …` |
+| Testy z Dockerem w Codex: `permission denied` na `docker.sock`, błąd `docker buildx` | piaskownica `-s workspace-write` | tylko za zapisaną w rejestrze zgodą: flaga sieci i `BUILDX_CONFIG` (`claude/kierownik/URUCHAMIANIE_CLI.md`); bez zgody sprawdzenia Dockera zostają NIE SPRAWDZONO |
+
 ## Odinstalowanie
 
 Nie ma osobnego deinstalatora: pakiet usuwasz poleceniami poniżej (Linux, macOS; w PowerShell te same ścieżki
