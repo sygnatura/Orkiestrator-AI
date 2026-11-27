@@ -7,7 +7,8 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E4 — Dokumentacja użytkownika: plan do akceptacji (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
 Tryb etapu: zwarty (proponowany) — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
-W toku: brak
+W toku: recenzja planu E4 — codex-cli gpt-6.1-sol, -s read-only, .kierownik/wt/E4-plan-ro @ 44bf5e3, wynik: .kierownik/E4-plan-rec.md
+  (przydział recenzja planu: autor opus/Anthropic → wymagane MOCNY, inna rodzina → codex-cli gpt-6.1-sol)
 Blokady: brak
 Następny krok: recenzja planu E4 (codex) → akceptacja właściciela → zlecenie A etapu (kier-wykonawca sonnet).
 Ustalenia:
