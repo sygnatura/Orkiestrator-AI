@@ -7,11 +7,12 @@ zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
 Etap: E4 — Dokumentacja użytkownika (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
 Tryb etapu: zwarty — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
-W toku: E4-etap — kier-wykonawca opus effort medium, worktree Claude, gałąź task/E4-etap od 2189b2d, wynik: raport
-  subagenta + commity na gałęzi (przydział wykonawca E4: autor —, ryzyko NISKIE, tryb zwarty → wymagane MOCNY,
-  dowolna → claude-sub opus)
+W toku: recenzja E4-etap @ 47a6b6a — kier-recenzent fable, worktree .claude/worktrees/agent-a663b710af2e5316c, wynik:
+  raport subagenta (przydział recenzja etapu: autor opus/Anthropic → wymagane NAJMOCNIEJSZY → claude-sub fable;
+  bez recenzji innej rodziny — sama dokumentacja, scenariusz usunięcia powtarzany niezależnie w katalogu tymczasowym).
+  Wykonawca: 4 commity, 124 + 22 OK, tokeny 129k.
 Blokady: brak
-Następny krok: raport wykonawcy E4 → kontrola formalna → zlecenie B etapu (kier-recenzent fable).
+Następny krok: werdykt recenzji E4 → merge task/E4-etap → koniec etapu (PROJEKT.md, DONE.md, raport).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
