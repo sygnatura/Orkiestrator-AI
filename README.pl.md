@@ -164,20 +164,23 @@ rmdir ~/.agents/backups ~/.agents/skills ~/.agents 2>/dev/null
 
 Komunikat `no matches found` (zsh) przy drugim poleceniu znaczy tylko, że kopii nie było.
 
-**3. Role w `config.toml`.** Instalator dopisuje je do pliku, ale go nie archiwizuje. Pierwsze polecenie robi
-własną kopię `config.toml.przed-usunieciem` (istniejącej nie nadpisuje), usuwa komentarz `# Kierownik Codex… — role`
-i każdą tabelę `[agents.kier-*]` od nagłówka do linii `config_file` (tak je zapisuje instalator), zapisując wynik
-do pliku tymczasowego; `config.toml` podmienia dopiero, gdy wszystko się udało. Jeśli dopisywałeś coś do tych
-tabel, usuń je zamiast tego w edytorze. Drugie polecenie to sprawdzenie (Python 3.11+): plik się wczytuje, wynik
-ma być `[]`.
+**3. Role w `config.toml`.** Instalator dopisuje je do pliku, ale go nie archiwizuje. Pierwsze polecenie przy
+każdym uruchomieniu robi nową kopię `config.toml.przed-usunieciem-<data-czas>` (`cp -p`: te same uprawnienia,
+np. 600) i z niej zapisuje z powrotem do istniejącego `config.toml` (uprawnienia i właściciel zostają) wszystko
+poza komentarzem `# Kierownik Codex… — role` i tabelami `[agents.kier-…]`. Tabela trwa od nagłówka do następnego
+nagłówka (`[…]` lub `[[…]]`), więc znika razem z tym, co do niej dopisałeś; reszta pliku zostaje. Na końcu `diff`
+pokazuje usunięte linie (`<`) — mają to być tylko te tabele, komentarz i puste linie. Drugie polecenie to
+sprawdzenie (Python 3.11+): plik się wczytuje, wynik ma być `[]`.
 
 ```bash
-{ [ -e ~/.codex/config.toml.przed-usunieciem ] || cp -p ~/.codex/config.toml ~/.codex/config.toml.przed-usunieciem; } && sed -e '/^# Kierownik Codex.* — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' ~/.codex/config.toml > ~/.codex/config.toml.nowy && mv ~/.codex/config.toml.nowy ~/.codex/config.toml
+k=~/.codex/config.toml.przed-usunieciem-$(date +%Y%m%d-%H%M%S) && [ ! -e "$k" ] && cp -p ~/.codex/config.toml "$k" && awk '/^[[:space:]]*\[/ { kier = ($0 ~ /^[[:space:]]*\[[[:space:]]*agents\.kier-[a-z]+[[:space:]]*\]/) } kier || /^# Kierownik Codex.* — role$/ { next } /^[[:space:]]*$/ { puste = puste $0 "\n"; next } { printf "%s%s\n", puste, $0; puste = "" }' "$k" > ~/.codex/config.toml && diff "$k" ~/.codex/config.toml
 python3 -c "import tomllib, pathlib; c = tomllib.loads((pathlib.Path.home() / '.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
 ```
 
-Błąd albo niepusta lista → przywróć kopię (`cp ~/.codex/config.toml.przed-usunieciem ~/.codex/config.toml`)
-i usuń te tabele w edytorze. Gdy wszystko działa, kopię możesz skasować.
+`diff` z usuniętym Twoim ustawieniem, błąd albo niepusta lista → przywróć kopię z tego uruchomienia:
+`cp -p "$k" ~/.codex/config.toml` (w nowym terminalu zamiast `"$k"` najnowsza kopia, czyli ostatnia z
+`ls ~/.codex/config.toml.przed-usunieciem-*`) i usuń te tabele w edytorze. Gdy wszystko działa, kopie możesz
+skasować.
 
 **4. Kopie zapasowe instalatora Claude** (także kopie skilla `architekt` usuniętego z projektów):
 
@@ -185,26 +188,31 @@ i usuń te tabele w edytorze. Gdy wszystko działa, kopię możesz skasować.
 rm -rf ~/.kierownik/backups
 ```
 
-**5. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu). Ostatnie polecenie usuwa
-`.codex/config.toml` razem z kopią tylko wtedy, gdy zostały w nim same puste linie (plik powstał przy instalacji):
+**5. Instalacja projektowa Codex** (tylko jeśli była; w katalogu głównym projektu). Czwarte i piąte polecenie
+to krok 3 dla `.codex/config.toml` projektu (kopia, `diff`, sprawdzenie; przywracanie tak samo). Ostatnie usuwa
+`.codex/config.toml` tylko wtedy, gdy jest pusty (powstał przy instalacji i miał same role); kopia zostaje.
+Bez `.codex/config.toml` pomiń trzy ostatnie polecenia.
 
 ```bash
 rm -rf .agents/skills/kierownik
 rm -rf .agents/backups/kierownik-*
 rmdir .agents/backups .agents/skills .agents 2>/dev/null
-{ [ -e .codex/config.toml.przed-usunieciem ] || cp -p .codex/config.toml .codex/config.toml.przed-usunieciem; } && sed -e '/^# Kierownik Codex.* — role$/d' -e '/^\[agents\.kier-[a-z]*\]$/,/^config_file = /d' .codex/config.toml > .codex/config.toml.nowy && mv .codex/config.toml.nowy .codex/config.toml
-if [ -f .codex/config.toml ] && ! grep -q '[^[:space:]]' .codex/config.toml; then rm .codex/config.toml .codex/config.toml.przed-usunieciem && rmdir .codex; fi
+k=.codex/config.toml.przed-usunieciem-$(date +%Y%m%d-%H%M%S) && [ ! -e "$k" ] && cp -p .codex/config.toml "$k" && awk '/^[[:space:]]*\[/ { kier = ($0 ~ /^[[:space:]]*\[[[:space:]]*agents\.kier-[a-z]+[[:space:]]*\]/) } kier || /^# Kierownik Codex.* — role$/ { next } /^[[:space:]]*$/ { puste = puste $0 "\n"; next } { printf "%s%s\n", puste, $0; puste = "" }' "$k" > .codex/config.toml && diff "$k" .codex/config.toml
+python3 -c "import tomllib, pathlib; c = tomllib.loads(pathlib.Path('.codex/config.toml').read_text(encoding='utf-8')); print([k for k in c.get('agents', {}) if k.startswith('kier-')])"
+if [ -f .codex/config.toml ] && [ ! -s .codex/config.toml ]; then rm .codex/config.toml; fi
 ```
 
-Gdy `config.toml` zostaje, sprawdzenie jak w kroku 3 (z `pathlib.Path('.codex/config.toml')`). Gdy te pliki były
-w Gicie projektu, zatwierdź ich usunięcie commitem.
+Gdy sprawdzenie przeszło, kopie (i pusty po nich katalog) usuwasz sam:
+`rm .codex/config.toml.przed-usunieciem-* && rmdir .codex 2>/dev/null`. Gdy te pliki były w Gicie projektu,
+zatwierdź ich usunięcie commitem.
 
 **Co zostaje** (to nie jest instalacja pakietu):
 - rejestr `~/.kierownik/ZESPOL.md` — modele, limity i Twoje zgody; do zera: `rm -rf ~/.kierownik`;
 - dokumenty i stan prowadzonych projektów: `docs/`, `AGENTS.md`, `CLAUDE.md`, katalog `.kierownik/` w projekcie;
 - Twoje ustawienia, agenci i skille: reszta `~/.codex/config.toml`, inne pliki w `~/.claude/agents/` i
   `~/.agents/skills/`, katalogi `~/.claude/skills/` i `~/.claude/agents/` (należą do Claude Code);
-- Twoja kopia `config.toml.przed-usunieciem`, dopóki jej nie skasujesz.
+- Twoje kopie `config.toml.przed-usunieciem-<data-czas>` w `~/.codex/` i `<projekt>/.codex/` (z katalogiem
+  `<projekt>/.codex/`), dopóki ich nie skasujesz.
 
 **Powrót do kopii zapasowej** (zamiast usuwania, np. po nieudanej aktualizacji):
 - Claude: `~/.kierownik/backups/<data>/` ma tylko pliki nadpisane lub usunięte, w ścieżkach względem katalogu
@@ -212,7 +220,8 @@ w Gicie projektu, zatwierdź ich usunięcie commitem.
   `cp ~/.kierownik/backups/<data>/.claude/agents/kier-wykonawca.md ~/.claude/agents/`;
 - Codex: `~/.agents/backups/kierownik-<…>/kierownik/` to cały poprzedni skill —
   `rm -rf ~/.agents/skills/kierownik && cp -R ~/.agents/backups/kierownik-<…>/kierownik ~/.agents/skills/`;
-- `config.toml`: tylko Twoja kopia (instalator jej nie robi).
+- `config.toml`: tylko Twoja kopia z kroku 3 lub 5 (instalator jej nie robi) —
+  `cp -p ~/.codex/config.toml.przed-usunieciem-<data-czas> ~/.codex/config.toml`.
 
 ## Roadmap
 
