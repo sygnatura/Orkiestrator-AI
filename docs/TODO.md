@@ -11,8 +11,8 @@ W toku: brak
 Blokady: brak
 Następny krok: decyzja właściciela o kolejnym etapie (pytanie niżej); bez niej — nic do zrobienia poza pilotem E2.
 Ustalenia:
-- Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
-  Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
+- 2026-11-27 właściciel zgodził się na publikację: nazwy projektów zanonimizowane (bce06ef, wariant b — historia nadal
+  je zawiera), push przez SSH (`git@github.com:sygnatura/Orkiestrator-AI.git`), origin/main = main. Odtąd `KIER merge --push`.
 - Commity po angielsku (konwencja repo), pliki projektu i komunikaty po polsku.
 - Rejestr: ~/.kierownik/ZESPOL.md (agy z hosta Claude Code nie używany — odmowy klasyfikatora).
 - Instalacja na maszynie: E2 zainstalowane 2026-11-23 (kopie: ~/.kierownik/backups/20261123-125214 przed E1,
@@ -39,16 +39,15 @@ Ustalenia:
   Plików instalowanych nie zmieniono → instalacja na maszynie niepotrzebna.
 
 ## Następne etapy
-- Pilot E2 (po etapie realnego projektu); decyzja o publikacji na GitHubie i wersja angielska dokumentacji.
+- Pilot E2 (po etapie realnego projektu); wersja angielska dokumentacji (repo już opublikowane).
 
 ## Pytania do właściciela
 - (2026-11-27) Co dalej po E4? Plan z PROJEKT.md jest wyczerpany poza pilotem E2. Rekomendacja: pauza do pilota E2
   (pierwszy zamknięty etap realnego projektu → miernik); kandydat potem: decyzja o publikacji + wersja angielska.
 
 ## Pomysły (niezatwierdzone)
-- Z E4 (2026-11-27): README.md „Tests and CI” ma stare liczby testów; „Getting started” z `git clone` z GitHuba; instalator
-  Codex mógłby oznaczać koniec swojego bloku w config.toml; README.pl.md:41–42 nazwy prywatnych projektów — przed publikacją;
-  CHANGELOG.md:36 angielski README i MIT weszły 975551e, nie tym scaleniem (drobne).
+- Z E4 (2026-11-27): „Getting started” z `git clone` z GitHuba; instalator
+  Codex mógłby oznaczać koniec swojego bloku w config.toml; CHANGELOG.md:36 angielski README i MIT weszły 975551e, nie tym scaleniem (drobne).
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
 - Troubleshooting po sprzątaniu worktree już w E1 (recenzja planu Codex, 2026-11-21) — raczej E4.
 - `kier.py test` przy `a && b` pokazuje w LICZBY tylko ostatnie podsumowanie (kierownik, E1) — warto sumować; bramka zera
