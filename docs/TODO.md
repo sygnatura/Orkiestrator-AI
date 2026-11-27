@@ -4,12 +4,13 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E2 — Tańsza pętla: ZAMKNIĘTY 2026-11-23 (2bfa18d; wdrożone, skutek NIEPOTWIERDZONY do pilota); E3 — szkic do akceptacji.
-Tryb etapu: E3 — pełny (proponowany): najpierw analiza, możliwa decyzja projektowa (czy kod w ogóle)
+Etap: E3 — Zlecenia CLI bez gubienia wyników (zaakceptowany 2026-11-27; E2 zamknięty 2bfa18d, skutek NIEPOTWIERDZONY do pilota).
+Tryb etapu: pełny — najpierw analiza, możliwa decyzja projektowa (czy kod w ogóle)
 Ostatni zweryfikowany: 2bfa18d (scalenie E2-etap; testy 124 + 22 na main; zainstalowane na maszynie)
-W toku: brak
+W toku: K-3 — kier-analityk opus, tylko odczyt, KATALOG główny @ 21c924f, wynik: raport w wątku kierownika
+  (przydział analiza: autor —, ryzyko NISKIE → wymagane MOCNY (trzy projekty), dowolna → claude-sub opus)
 Blokady: brak
-Następny krok: akceptacja szkicu E3 przez właściciela → K-3 analiza (kier-analityk) → plan.
+Następny krok: wynik K-3 → bramka właściciela (≥ 3 powtarzalne awarie → plan E3, mniej → E4).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -29,11 +30,11 @@ Ustalenia:
 - Pilot (poza zamknięciem): pierwszy zamknięty etap realnego projektu po instalacji → `narzedzia/miernik.py` wobec
   E2-baza.md: rundy na zadanie, tokeny na scalenie, brak scalenia z ubytkiem liczb (K1b). Dopiero wtedy „potwierdzone”.
 
-## E3 — szkic (do akceptacji właściciela)
+## E3 — Zlecenia CLI bez gubienia wyników (zaakceptowany przez właściciela 2026-11-27)
 Cel: zlecenia CLI (Codex) bez gubienia wyników i bez ręcznych obejść — tylko jeśli praktyka to uzasadnia.
 Dane: CLI to 61/76/8 przebiegów w 30 dniach (cdi/TransAI/rekruter), 67–123k tokenów na scalenie; TransAI ma własne
 obejścia `watch_seria.sh`, `odzysk.sh`.
-- [ ] K-3 (kierownik, kier-analityk MOCNY) | co robią obejścia TransAI, jakie awarie CLI widać w `.kierownik/*.err` i wpisach
+- [ ] W TOKU K-3 (kierownik, kier-analityk MOCNY) | co robią obejścia TransAI, jakie awarie CLI widać w `.kierownik/*.err` i wpisach
       trzech projektów (gubione wyniki, wiszące procesy, limity) → lista problemów z liczbą wystąpień | — | NISKIE
 - [ ] Bramka właściciela: ≥ 3 powtarzalne awarie → plan E3 (kier-architekt NAJMOCNIEJSZY, decyzja: kod w kier.py czy
       reguły w URUCHAMIANIE_CLI.md); mniej → E3 porzucony, przejście do E4.
@@ -43,7 +44,7 @@ obejścia `watch_seria.sh`, `odzysk.sh`.
 - E4 — Dokumentacja użytkownika i wydanie: odinstalowanie, troubleshooting, „kiedy nie używać”, CHANGELOG, decyzja o GitHubie.
 
 ## Pytania do właściciela
-- (2026-11-23) Akceptacja szkicu E3 (K-3 analiza awarii CLI → bramka → plan albo porzucenie)? Rekomendacja: tak.
+- brak
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
