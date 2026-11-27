@@ -4,12 +4,12 @@ Prowadzi kierownik. Agenci: wyłącznie odczyt.
 ## Stan
 Cel: pakiet „kierownik” daje realnym projektom niezawodność (niezależna recenzja, stan w plikach) bez gubienia
 zleceń i scaleń, przy koszcie etapu nie wyższym niż dziś.
-Etap: E3 ZAMKNIĘTY 2026-11-27 (4fce877); E4 — do zaplanowania po decyzji o GitHubie. E2: skutek NIEPOTWIERDZONY do pilota.
-Tryb etapu: E4 — do ustalenia z planem
+Etap: E4 — Dokumentacja użytkownika: plan do akceptacji (E3 zamknięty 4fce877). E2: skutek NIEPOTWIERDZONY do pilota.
+Tryb etapu: zwarty (proponowany) — same dokumenty, jedna sesja wykonawcy, bez decyzji projektowej
 Ostatni zweryfikowany: 4fce877 (scalenie T-018; testy 124 + 22 na main; na maszynie zainstalowane E2)
 W toku: brak
 Blokady: brak
-Następny krok: decyzje właściciela (instalacja T-018, GitHub) → plan E4 (kierownik + recenzja planu codex).
+Następny krok: recenzja planu E4 (codex) → akceptacja właściciela → zlecenie A etapu (kier-wykonawca sonnet).
 Ustalenia:
 - Repo lokalne, push ZABLOKOWANY (`pushurl no_push`) do decyzji właściciela → `KIER merge` zawsze bez `--push`.
   Historia z github.com/sygnatura/Orkiestrator-AI (katalog był kopią z ZIP).
@@ -18,6 +18,7 @@ Ustalenia:
 - Instalacja na maszynie: E2 zainstalowane 2026-11-23 (kopie: ~/.kierownik/backups/20261123-125214 przed E1,
   …-134134 przed E2). Kolejne wydania: instalacja po scaleniu etapu tylko za zgodą właściciela.
 - T-009 zatwierdzone przez właściciela (2026-11-21).
+- Decyzje właściciela 2026-11-27: T-018 zainstalowane przez właściciela; GitHub w E4 — (a) zostaje lokalnie.
 - Decyzje właściciela 2026-11-23 (E2 pyt. 2–4): partia T-012, T-013, T-015, T-017 zwarta, zamknięcie „skutek niepotwierdzony
   do pilota”; evale nie (rekomendacja przyjęta „zgodą do reszty”); instalacja E1 — zrobiona.
 - Zgoda właściciela 2026-11-22 (E2 pyt. 1): miernik czyta z transkryptów Claude Code i `.kierownik/*.err` trzech projektów
@@ -33,13 +34,32 @@ Ustalenia:
 - [x] K-3 analiza awarii CLI: gubienia wyników brak; powtarzalne awarie piaskownicy Codex (buildx, sieć/docker.sock,
       commit) — dwie ostatnie już obsłużone; obejścia TransAI nie dotyczą CLI. | T-018 reguła Docker w Codex.
 
+## E4 — Dokumentacja użytkownika (plan do akceptacji; autor: kierownik, recenzja planu: codex)
+Cel: właściciel albo nowa osoba bez pytania kierownika umie zdecydować, czy pakiet użyć, usunąć go do zera i wyjść
+z typowej awarii. Dokumenty właściciela po polsku w README.pl.md (README.md: tylko odnośnik i aktualna „Roadmap”;
+pełna wersja angielska dopiero przy decyzji o publikacji). Bez zmian kodu i plików instalowanych.
+Wspólne kryterium: oba zestawy testów zielone (`python3 -m unittest discover -s tests && python3 -m unittest discover -s codex/tests`).
+- [ ] T-019 | „Odinstalowanie” w README.pl.md: każda ścieżka, którą tworzy lub zmienia `install.py` (oba hosty, także
+      wpisy w `~/.codex/config.toml` i kopie zapasowe), polecenia usunięcia, co zostaje (rejestr `~/.kierownik/`,
+      pliki w projektach) i powrót do kopii zapasowej | scenariusz: `install.py --home <tmp>` → kroki z sekcji
+      dosłownie → `find <tmp>` pokazuje tylko to, co sekcja nazywa „zostaje”; każda ścieżka z sekcji istniała po
+      instalacji | — | NISKIE | typowa (trudne: config.toml Codex — opis, nie kod; gdy ręczne kroki są ryzykowne → raport)
+- [ ] T-020 | „Gdy coś nie działa” w README.pl.md: ≤ 12 objawów → przyczyna → działanie, wyłącznie z praktyki (K-3,
+      „Historia zmian” rejestru, `DALEJ:` kier.py, brak agentów `kier-*`, pytania o zgodę / fork mode, push
+      zablokowany); szczegóły hosta odnośnikiem do claude/README.md i codex/README.md, bez kopiowania | każdy wpis
+      ma źródło w repo lub rejestrze-wzorze; każde polecenie z sekcji istnieje (`--help` / grep) | — | NISKIE | typowa
+- [ ] T-021 | „Kiedy nie używać” w README.pl.md (≤ 15 linii): brak Gita/testów, jednorazowe drobne zadanie, koszt
+      etapu z docs/pomiary/E2-baza.md (liczby z pomiaru, nie szacunki), checkout bez worktree | każda liczba ma
+      źródło w E2-baza.md | — | NISKIE | typowa
+- [ ] T-022 | CHANGELOG.md (po polsku, w katalogu głównym, nie instalowany): wydania v12, v13, E1–E3 — co zmienia się
+      dla użytkownika, migracja rejestru, sha scalenia; „Roadmap” w README.md i README.pl.md zgodna z TODO.md |
+      każde wydanie ma sha z `git log --merges` i wpis w install-history.json | — | NISKIE | typowa
+
 ## Następne etapy
-- E4 — Dokumentacja użytkownika i wydanie: odinstalowanie, troubleshooting, „kiedy nie używać”, CHANGELOG, decyzja o GitHubie.
+- Pilot E2 (po etapie realnego projektu); decyzja o publikacji na GitHubie i wersja angielska dokumentacji.
 
 ## Pytania do właściciela
-- (2026-11-27) Instalacja T-018 na maszynie (`python3 install.py`; kopia w ~/.kierownik/backups)? Rekomendacja: tak.
-- (2026-11-27) GitHub w E4: (a) zostaje lokalnie, (b) push do github.com/sygnatura/Orkiestrator-AI (prywatne/publiczne?).
-  Od tego zależy zakres README/CHANGELOG. Rekomendacja: (a) do końca E4, decyzja o publikacji na jego koniec.
+- (2026-11-27) Akceptacja planu E4 (po recenzji planu)?
 
 ## Pomysły (niezatwierdzone)
 - `kier.py merge` zgłasza KONFLIKT, gdy `git merge` zawiedzie z innego powodu (np. brak `user.name`) (architekt, 2026-11-21) — drobne, rzadkie.
